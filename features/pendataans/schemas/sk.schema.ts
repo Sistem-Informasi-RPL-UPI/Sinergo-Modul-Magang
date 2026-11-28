@@ -39,7 +39,8 @@ export const sksListQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(15),
 });
 
-export const generateSkSchema = z.object({
+export const generateSingleSkSchema = z.object({
+  batchSemester: z.literal(false).optional(),
   pendataanId: z.string().uuid("ID pendataan magang tidak sah."),
   jenisSks: z
     .array(jenisDokumenSkEnum)
@@ -62,6 +63,24 @@ export const generateSkSchema = z.object({
     })
     .optional(),
 });
+
+export const generateBatchSemesterSkSchema = z.object({
+  batchSemester: z.literal(true),
+  semesterId: z.string().uuid("ID periode semester tidak sah.").optional(),
+  jenisSks: z
+    .array(jenisDokumenSkEnum)
+    .min(1, "Pilih minimal satu jenis dokumen SK untuk digenerasi.")
+    .max(3, "Maksimal 3 jenis dokumen SK.")
+    .refine((items) => new Set(items).size === items.length, {
+      message: "Daftar jenis dokumen SK tidak boleh mengandung duplikasi.",
+    })
+    .optional(),
+});
+
+export const generateSkSchema = z.union([
+  generateBatchSemesterSkSchema,
+  generateSingleSkSchema,
+]);
 
 export const unduhSkQuerySchema = z.object({
   download: z.enum(["0", "1"]).optional(),

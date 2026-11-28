@@ -8,7 +8,7 @@ import { jsonSuccess } from "@/utils/api-response";
 export async function GET(request: NextRequest) {
   try {
     const auth = await requireApiSession({
-      allowedRoles: ["DOSEN", "KAPRODI"],
+      allowedRoles: ["DOSEN"],
     });
     if (!auth.ok) {
       return auth.response;

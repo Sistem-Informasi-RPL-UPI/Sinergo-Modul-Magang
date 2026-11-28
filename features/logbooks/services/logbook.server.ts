@@ -109,7 +109,7 @@ function mapLogbookItemDto(row: LogbookWithRelations): LogbookItemDto {
   };
 }
 
-function computeLogbookSummaryStats(
+export function computeLogbookSummaryStats(
   entries: ReadonlyArray<{
     mingguKe: number;
     statusValidasi: StatusValidasiLogbook;
@@ -269,6 +269,7 @@ export async function listLogbooks(
         ...(targetSemesterId ? { semesterId: targetSemesterId } : {}),
       },
       include: {
+        semester: true,
         dosenPembimbing: {
           select: {
             id: true,
@@ -301,6 +302,13 @@ export async function listLogbooks(
       tanggalMulai: toYyyyMmDd(ownPendataan.tanggalMulai),
       tanggalSelesai: toYyyyMmDd(ownPendataan.tanggalSelesai),
       statusPendataan: ownPendataan.statusPendataan,
+      semester: {
+        id: ownPendataan.semester.id,
+        kodeSemester: ownPendataan.semester.kodeSemester,
+        namaSemester: ownPendataan.semester.namaSemester,
+        jenisSemester: ownPendataan.semester.jenisSemester,
+        isAktif: ownPendataan.semester.isAktif,
+      },
       dosenPembimbing: ownPendataan.dosenPembimbing,
     };
     periodForStats = {
@@ -311,6 +319,7 @@ export async function listLogbooks(
     const requestedPendataan = await prisma.pendataanMagang.findUnique({
       where: { id: query.pendataanId },
       include: {
+        semester: true,
         dosenPembimbing: {
           select: {
             id: true,
@@ -350,6 +359,13 @@ export async function listLogbooks(
       tanggalMulai: toYyyyMmDd(requestedPendataan.tanggalMulai),
       tanggalSelesai: toYyyyMmDd(requestedPendataan.tanggalSelesai),
       statusPendataan: requestedPendataan.statusPendataan,
+      semester: {
+        id: requestedPendataan.semester.id,
+        kodeSemester: requestedPendataan.semester.kodeSemester,
+        namaSemester: requestedPendataan.semester.namaSemester,
+        jenisSemester: requestedPendataan.semester.jenisSemester,
+        isAktif: requestedPendataan.semester.isAktif,
+      },
       dosenPembimbing: requestedPendataan.dosenPembimbing,
     };
     periodForStats = {

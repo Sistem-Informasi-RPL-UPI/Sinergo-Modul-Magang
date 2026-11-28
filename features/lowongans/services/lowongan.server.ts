@@ -36,7 +36,7 @@ const PROGRAM_MBKM_ORDER: ReadonlyArray<{
   { jenisProgram: JenisProgramMbkm.KM, labelProgram: "Kampus Mengajar" },
   { jenisProgram: JenisProgramMbkm.IISMA, labelProgram: "IISMA" },
   { jenisProgram: JenisProgramMbkm.WMK, labelProgram: "Wirausaha Merdeka" },
-  { jenisProgram: JenisProgramMbkm.PM, labelProgram: "Proyek Kemanusiaan" },
+  { jenisProgram: JenisProgramMbkm.PM, labelProgram: "Praktisi Mengajar (PM)" },
   { jenisProgram: JenisProgramMbkm.RISET, labelProgram: "Riset / Penelitian MBKM" },
 ];
 
@@ -139,6 +139,7 @@ export async function listLowongans(
             { judulLowongan: { contains: query.q } },
             { namaInstansi: { contains: query.q } },
             { posisiBidang: { contains: query.q } },
+            { lokasiModeKerja: { contains: query.q } },
           ],
         }
       : {}),
@@ -179,6 +180,7 @@ export async function listLowongans(
       ? prisma.lowonganMagang.findMany({
           select: {
             statusLowongan: true,
+            sumberLowongan: true,
             jumlahPelamar: true,
             namaInstansi: true,
           },
@@ -210,9 +212,11 @@ export async function listLowongans(
         drafLowongan += 1;
       }
       totalPelamar += item.jumlahPelamar;
-      const normalizedInstansi = item.namaInstansi.trim().toLowerCase();
-      if (normalizedInstansi) {
-        uniqueMitra.add(normalizedInstansi);
+      if (item.sumberLowongan === SumberLowongan.MITRA_KAMPUS) {
+        const normalizedInstansi = item.namaInstansi.trim().toLowerCase();
+        if (normalizedInstansi) {
+          uniqueMitra.add(normalizedInstansi);
+        }
       }
     }
 
@@ -569,7 +573,7 @@ export async function getAnalitikMbkmKaprodi(
   }
 
   const mahasiswaPerAngkatan = Array.from(angkatanMap.entries())
-    .sort(([a], [b]) => a - b)
+    .sort(([a], [b]) => b - a)
     .map(([angkatan, counts]) => ({
       angkatan,
       magang: counts.magang,

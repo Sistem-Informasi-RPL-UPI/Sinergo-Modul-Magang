@@ -20,7 +20,7 @@ export async function PATCH(
 ) {
   try {
     const auth = await requireApiSession({
-      allowedRoles: ["DOSEN", "KAPRODI"],
+      allowedRoles: ["DOSEN"],
     });
     if (!auth.ok) {
       return auth.response;

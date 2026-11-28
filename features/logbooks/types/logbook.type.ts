@@ -42,6 +42,14 @@ export interface LogbookItemDto {
   updatedAt: string;
 }
 
+export interface LogbookSemesterRefDto {
+  id: string;
+  kodeSemester: string;
+  namaSemester: string;
+  jenisSemester: string;
+  isAktif: boolean;
+}
+
 export interface LogbookPendataanContextDto {
   id: string;
   namaInstansi: string;
@@ -49,6 +57,7 @@ export interface LogbookPendataanContextDto {
   tanggalMulai: string;
   tanggalSelesai: string;
   statusPendataan: StatusPendataan;
+  semester: LogbookSemesterRefDto;
   dosenPembimbing: LogbookDosenRefDto;
 }
 

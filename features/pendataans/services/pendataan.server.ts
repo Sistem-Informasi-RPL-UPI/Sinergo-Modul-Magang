@@ -316,13 +316,15 @@ export async function saveOrSubmitMahasiswaPendataan(
       where: { id: input.dosenPembimbingId },
       select: { id: true, statusAktif: true },
     }),
-    prisma.mataKuliah.findMany({
-      where: {
-        id: { in: input.matakuliahIds },
-        isKonversiMbkm: true,
-      },
-      select: { id: true, sks: true },
-    }),
+    input.matakuliahIds.length > 0
+      ? prisma.mataKuliah.findMany({
+          where: {
+            id: { in: input.matakuliahIds },
+            isKonversiMbkm: true,
+          },
+          select: { id: true, sks: true },
+        })
+      : Promise.resolve([]),
   ]);
 
   if (!dosenPembimbing || !dosenPembimbing.statusAktif) {
@@ -423,9 +425,13 @@ export async function saveOrSubmitMahasiswaPendataan(
     await tx.konversiMataKuliah.deleteMany({
       where: {
         pendataanId: pendataan.id,
-        matakuliahId: {
-          notIn: input.matakuliahIds,
-        },
+        ...(input.matakuliahIds.length > 0
+          ? {
+              matakuliahId: {
+                notIn: input.matakuliahIds,
+              },
+            }
+          : {}),
       },
     });
 

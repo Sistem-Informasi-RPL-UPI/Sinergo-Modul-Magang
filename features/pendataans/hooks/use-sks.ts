@@ -54,9 +54,13 @@ export function useGenerateDrafSkMutation() {
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: skQueryKeys.all }),
         queryClient.invalidateQueries({ queryKey: pendataanQueryKeys.all }),
-        queryClient.invalidateQueries({
-          queryKey: pendataanQueryKeys.rekapDetail(variables.pendataanId),
-        }),
+        ...(variables.batchSemester !== true
+          ? [
+              queryClient.invalidateQueries({
+                queryKey: pendataanQueryKeys.rekapDetail(variables.pendataanId),
+              }),
+            ]
+          : []),
         queryClient.invalidateQueries({ queryKey: authQueryKeys.profileMe }),
       ]);
     },

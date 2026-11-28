@@ -180,10 +180,10 @@ export async function plotDosenKunjungForPendataan(
     throw new ApiHttpError(404, "Data pendataan magang tidak ditemukan.");
   }
 
-  if (existing.statusPendataan !== StatusPendataan.TERVERIFIKASI) {
+  if (existing.statusPendataan === StatusPendataan.DRAF) {
     throw new ApiHttpError(
       400,
-      "Penetapan Pembimbing Lapangan (Dosen Kunjung) hanya dapat dilakukan pada pendataan yang telah terverifikasi.",
+      "Penetapan Pembimbing Lapangan (Dosen Kunjung) hanya dapat dilakukan pada pendataan yang telah dikirimkan oleh mahasiswa.",
     );
   }
 
@@ -311,7 +311,119 @@ export async function generateDrafDokumenSks(
   context: ApiAuthContext,
   input: GenerateSkInput,
 ): Promise<GenerateSkResponseDto> {
-  const savedSkIds = await prisma.$transaction(async (tx) => {
+  if (input.batchSemester === true) {
+    const semester = input.semesterId
+      ? await prisma.periodeSemester.findUnique({
+          where: { id: input.semesterId },
+        })
+      : await prisma.periodeSemester.findFirst({
+          where: { isAktif: true },
+          orderBy: { kodeSemester: "desc" },
+        });
+
+    if (!semester) {
+      throw new ApiHttpError(
+        404,
+        "Periode semester yang diminta tidak ditemukan.",
+      );
+    }
+
+    const batchResult = await prisma.$transaction(async (tx) => {
+      const verifiedPendataans = await tx.pendataanMagang.findMany({
+        where: {
+          semesterId: semester.id,
+          statusPendataan: StatusPendataan.TERVERIFIKASI,
+        },
+        include: {
+          mahasiswa: {
+            select: { nim: true },
+          },
+          dokumenSks: true,
+        },
+        orderBy: { createdAt: "asc" },
+      });
+
+      let currentCount = await tx.dokumenSk.count();
+      const now = new Date();
+      const createdIds: string[] = [];
+
+      for (const pendataan of verifiedPendataans) {
+        const existingJenisSet = new Set(
+          pendataan.dokumenSks.map((sk) => sk.jenisSk),
+        );
+        const targetJenisList: JenisDokumenSk[] = input.jenisSks ?? [
+          JenisDokumenSk.SK_PENUGASAN,
+          JenisDokumenSk.SK_PEMBIMBING,
+          ...(pendataan.dosenKunjungId
+            ? [JenisDokumenSk.SK_KUNJUNG_LAPANGAN]
+            : []),
+        ];
+
+        for (const jenisSk of targetJenisList) {
+          if (existingJenisSet.has(jenisSk)) {
+            continue;
+          }
+          if (
+            jenisSk === JenisDokumenSk.SK_KUNJUNG_LAPANGAN &&
+            !pendataan.dosenKunjungId
+          ) {
+            continue;
+          }
+
+          currentCount += 1;
+          const nomorSk = buildAutoNomorSk(
+            jenisSk,
+            pendataan.mahasiswa.nim,
+            currentCount,
+          );
+
+          const created = await tx.dokumenSk.create({
+            data: {
+              pendataanId: pendataan.id,
+              generatedByUserId: context.user.id,
+              nomorSk,
+              jenisSk,
+              fileSkUrl: "/api/sks/pending/unduh",
+              statusPengesahan: StatusPengesahanSk.DRAF_MENUNGGU,
+              tanggalDibuat: now,
+            },
+          });
+
+          await tx.dokumenSk.update({
+            where: { id: created.id },
+            data: { fileSkUrl: buildCanonicalSkDownloadUrl(created.id) },
+          });
+
+          createdIds.push(created.id);
+        }
+      }
+
+      return {
+        processedPendataanCount: verifiedPendataans.length,
+        createdIds,
+      };
+    });
+
+    const batchRows =
+      batchResult.createdIds.length > 0
+        ? await prisma.dokumenSk.findMany({
+            where: { id: { in: batchResult.createdIds } },
+            include: skDetailInclude,
+            orderBy: { tanggalDibuat: "asc" },
+          })
+        : [];
+
+    return {
+      mode: "BATCH_SEMESTER",
+      pendataanId: null,
+      semesterId: semester.id,
+      processedPendataanCount: batchResult.processedPendataanCount,
+      generatedCount: batchRows.length,
+      items: batchRows.map(mapDokumenSkDetailDto),
+    };
+  }
+
+  const singleTransaction = await prisma.$transaction(async (tx) => {
     const pendataan = await tx.pendataanMagang.findUnique({
       where: { id: input.pendataanId },
       include: {
@@ -408,17 +520,23 @@ export async function generateDrafDokumenSks(
       ids.push(upserted.id);
     }
 
-    return ids;
+    return {
+      semesterId: pendataan.semesterId,
+      ids,
+    };
   });
 
   const rows = await prisma.dokumenSk.findMany({
-    where: { id: { in: savedSkIds } },
+    where: { id: { in: singleTransaction.ids } },
     include: skDetailInclude,
     orderBy: { tanggalDibuat: "asc" },
   });
 
   return {
+    mode: "SINGLE",
     pendataanId: input.pendataanId,
+    semesterId: singleTransaction.semesterId,
+    processedPendataanCount: 1,
     generatedCount: rows.length,
     items: rows.map(mapDokumenSkDetailDto),
   };

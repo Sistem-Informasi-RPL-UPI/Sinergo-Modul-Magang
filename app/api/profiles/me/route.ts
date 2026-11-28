@@ -5,6 +5,7 @@ import {
   StatusValidasiLogbook,
 } from "@prisma/client";
 import type { CurrentUserProfileDto } from "@/features/auths/types/auth.type";
+import { computeLogbookSummaryStats } from "@/features/logbooks/services/logbook.server";
 import { requireApiSession } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
 import { handleApiError } from "@/utils/api-error";
@@ -42,23 +43,32 @@ export async function GET() {
     ]);
 
     const [
-      logbookPerluRevisi,
+      ownActivePendataan,
       bimbinganLogbookMenunggu,
       pendataanMenungguVerifikasi,
       skMenungguPengesahan,
       konversiBelumDinilai,
     ] = await Promise.all([
       mahasiswa
-        ? prisma.logbook.count({
+        ? prisma.pendataanMagang.findFirst({
             where: {
-              statusValidasi: StatusValidasiLogbook.PERLU_REVISI,
-              pendataan: {
-                mahasiswaId: mahasiswa.id,
-                ...(activeSemester ? { semesterId: activeSemester.id } : {}),
+              mahasiswaId: mahasiswa.id,
+              ...(activeSemester ? { semesterId: activeSemester.id } : {}),
+            },
+            select: {
+              statusPendataan: true,
+              tanggalMulai: true,
+              tanggalSelesai: true,
+              logbooks: {
+                select: {
+                  mingguKe: true,
+                  statusValidasi: true,
+                },
               },
             },
+            orderBy: { createdAt: "desc" },
           })
-        : Promise.resolve(0),
+        : Promise.resolve(null),
       dosen
         ? prisma.logbook.count({
             where: {
@@ -102,6 +112,18 @@ export async function GET() {
         : Promise.resolve(0),
     ]);
 
+    const mahasiswaLogbookStats = ownActivePendataan
+      ? computeLogbookSummaryStats(
+          ownActivePendataan.logbooks,
+          ownActivePendataan.statusPendataan === StatusPendataan.TERVERIFIKASI
+            ? {
+                tanggalMulai: ownActivePendataan.tanggalMulai,
+                tanggalSelesai: ownActivePendataan.tanggalSelesai,
+              }
+            : null,
+        )
+      : null;
+
     const payload: CurrentUserProfileDto = {
       user,
       mahasiswa,
@@ -118,10 +140,10 @@ export async function GET() {
             tanggalSelesai: activeSemester.tanggalSelesai.toISOString(),
           }
         : null,
-      canSwitchToDosenMode:
-        user.role === "KAPRODI" && matakuliahsDiampu.length > 0,
       badges: {
-        logbookPerluRevisi,
+        logbookPerluRevisi: mahasiswaLogbookStats?.perluRevisi ?? 0,
+        logbookPerluPerhatian:
+          mahasiswaLogbookStats?.badgePerluPerhatian ?? 0,
         bimbinganLogbookMenunggu,
         pendataanMenungguVerifikasi,
         skMenungguPengesahan,

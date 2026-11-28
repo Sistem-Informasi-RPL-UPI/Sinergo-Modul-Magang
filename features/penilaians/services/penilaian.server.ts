@@ -53,7 +53,7 @@ export async function listPenilaianApplicants(
   if (!context.dosen) {
     throw new ApiHttpError(
       403,
-      "Hanya akun Dosen atau Kaprodi yang memiliki ruang kerja penilaian konversi.",
+      "Hanya akun Dosen Pengampu yang memiliki ruang kerja penilaian konversi.",
     );
   }
 
@@ -251,6 +251,7 @@ export async function listPenilaianApplicants(
           id: row.pendataan.mahasiswa.id,
           nim: row.pendataan.mahasiswa.nim,
           nama: row.pendataan.mahasiswa.user.nama,
+          prodi: row.pendataan.mahasiswa.prodi,
           angkatan: row.pendataan.mahasiswa.angkatan,
         },
         namaInstansi: row.pendataan.namaInstansi,
@@ -382,6 +383,15 @@ export async function getPenilaianEvaluationDetail(
   }
 
   const berkas = row.pendataan.berkasAkhir;
+  const wajibTerunggahCount = berkas
+    ? [
+        berkas.loaUrl,
+        berkas.rubrikKonversiUrl,
+        berkas.laporanAkhirUrl,
+        berkas.drafPksUrl,
+        berkas.transkripInstansiUrl,
+      ].filter((u) => Boolean(u && u.trim())).length
+    : 0;
   const effectiveNilaiInstansi =
     row.nilaiInstansiRef !== null
       ? Number(row.nilaiInstansiRef)
@@ -457,6 +467,7 @@ export async function getPenilaianEvaluationDetail(
             statusBerkas: berkas.statusBerkas,
             progresPersen: berkas.progresPersen,
             jumlahTerunggah: berkas.jumlahTerunggah,
+            wajibTerunggahCount,
             nilaiInstansi:
               berkas.nilaiInstansi !== null
                 ? Number(berkas.nilaiInstansi)

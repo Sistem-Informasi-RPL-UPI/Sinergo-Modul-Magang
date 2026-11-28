@@ -43,7 +43,10 @@ export interface DokumenSkDetailDto {
 }
 
 export interface GenerateSkResponseDto {
-  pendataanId: string;
+  mode: "SINGLE" | "BATCH_SEMESTER";
+  pendataanId: string | null;
+  semesterId: string | null;
+  processedPendataanCount: number;
   generatedCount: number;
   items: DokumenSkDetailDto[];
 }

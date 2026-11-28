@@ -22,6 +22,14 @@ export async function POST(request: NextRequest) {
     const parsed = generateSkSchema.parse(rawBody);
     const result = await generateDrafDokumenSks(auth.context, parsed);
 
+    if (result.mode === "BATCH_SEMESTER" && result.generatedCount === 0) {
+      return jsonSuccess(
+        "Seluruh draf Surat Keputusan yang memenuhi syarat pada semester ini telah tersedia.",
+        result,
+        200,
+      );
+    }
+
     return jsonSuccess(
       `Berhasil men-generate ${result.generatedCount} draf Surat Keputusan.`,
       result,

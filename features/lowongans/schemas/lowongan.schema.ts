@@ -98,7 +98,7 @@ export const createLowonganSchema = z
     deskripsi: z
       .string()
       .trim()
-      .min(20, "Deskripsi pekerjaan minimal 20 karakter.")
+      .min(10, "Deskripsi pekerjaan minimal 10 karakter.")
       .max(5000, "Deskripsi pekerjaan maksimal 5000 karakter."),
     persyaratan: z
       .string()
@@ -129,7 +129,7 @@ export const updateLowonganSchema = z
     sumberLowongan: z.enum(["MITRA_KAMPUS", "BINAAN_DOSEN"]).optional(),
     dosenPjId: nullableDosenPjSchema.optional(),
     kontakInstansi: z.string().trim().min(5).max(150).optional(),
-    deskripsi: z.string().trim().min(20).max(5000).optional(),
+    deskripsi: z.string().trim().min(10).max(5000).optional(),
     persyaratan: z.string().trim().min(10).max(5000).optional(),
     logoUrl: nullableLogoUrlSchema.optional(),
     batasTanggal: nullableDateSchema.optional(),

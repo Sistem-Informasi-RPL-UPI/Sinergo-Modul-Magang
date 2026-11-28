@@ -72,11 +72,18 @@ const pendataanCoreObjectSchema = z.object({
     .trim()
     .min(1, "Nama asli berkas LOA wajib disertakan.")
     .max(150, "Nama berkas LOA maksimal 150 karakter."),
-  matakuliahIds: z
-    .array(z.string().uuid("ID mata kuliah konversi tidak sah."))
-    .min(1, "Pilih minimal 1 mata kuliah konversi.")
-    .max(12, "Maksimal 12 mata kuliah konversi dalam satu periode."),
 });
+
+const draftMatakuliahIdsSchema = z
+  .array(z.string().uuid("ID mata kuliah konversi tidak sah."))
+  .max(12, "Maksimal 12 mata kuliah konversi dalam satu periode.")
+  .optional()
+  .default([]);
+
+const requiredMatakuliahIdsSchema = z
+  .array(z.string().uuid("ID mata kuliah konversi tidak sah."))
+  .min(1, "Pilih minimal 1 mata kuliah konversi.")
+  .max(12, "Maksimal 12 mata kuliah konversi dalam satu periode.");
 
 function validatePeriodAndUniqueCourses(
   data: {
@@ -106,12 +113,14 @@ function validatePeriodAndUniqueCourses(
 
 export const savePendataanDraftSchema = pendataanCoreObjectSchema
   .extend({
+    matakuliahIds: draftMatakuliahIdsSchema,
     pernyataanBenar: z.boolean().optional().default(false),
   })
   .superRefine(validatePeriodAndUniqueCourses);
 
 export const submitPendataanSchema = pendataanCoreObjectSchema
   .extend({
+    matakuliahIds: requiredMatakuliahIdsSchema,
     pernyataanBenar: z.literal(true, {
       errorMap: () => ({
         message:

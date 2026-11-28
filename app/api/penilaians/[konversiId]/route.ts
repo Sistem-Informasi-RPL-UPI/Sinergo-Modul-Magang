@@ -50,7 +50,7 @@ export async function PUT(
 ) {
   try {
     const auth = await requireApiSession({
-      allowedRoles: ["DOSEN", "KAPRODI"],
+      allowedRoles: ["DOSEN"],
     });
     if (!auth.ok) {
       return auth.response;
@@ -88,7 +88,7 @@ export async function POST(
 ) {
   try {
     const auth = await requireApiSession({
-      allowedRoles: ["DOSEN", "KAPRODI"],
+      allowedRoles: ["DOSEN"],
     });
     if (!auth.ok) {
       return auth.response;

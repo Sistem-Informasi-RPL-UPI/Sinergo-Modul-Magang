@@ -3,6 +3,7 @@ import type { RoleUserType } from "@/types";
 
 export interface SidebarBadgesDto {
   logbookPerluRevisi: number;
+  logbookPerluPerhatian: number;
   bimbinganLogbookMenunggu: number;
   pendataanMenungguVerifikasi: number;
   skMenungguPengesahan: number;
@@ -39,6 +40,5 @@ export interface CurrentUserProfileDto {
     sks: number;
   }>;
   activeSemester: MasterSemesterDto | null;
-  canSwitchToDosenMode: boolean;
   badges: SidebarBadgesDto;
 }

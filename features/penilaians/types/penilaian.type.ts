@@ -37,6 +37,7 @@ export interface PenilaianApplicantRowDto {
     id: string;
     nim: string;
     nama: string;
+    prodi: string;
     angkatan: number;
   };
   namaInstansi: string;
@@ -138,6 +139,7 @@ export interface PenilaianEvaluationDetailDto {
       statusBerkas: StatusBerkasAkhir;
       progresPersen: number;
       jumlahTerunggah: number;
+      wajibTerunggahCount: number;
       nilaiInstansi: number | null;
       loaUrl: string | null;
       rubrikKonversiUrl: string | null;
