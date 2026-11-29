@@ -43,100 +43,131 @@ const SEED_IDS = {
   logbookNadiaW2: "33333333-3333-4333-8333-333333333202",
 } as const;
 
+async function upsertSeedUser(input: {
+  ssoSub: string;
+  email: string;
+  nama: string;
+  nipNim: string;
+  role: RoleUser;
+  ssoRawRole: string;
+  now: Date;
+}) {
+  const existing = await prisma.user.findFirst({
+    where: {
+      OR: [{ email: input.email }, { ssoSub: input.ssoSub }],
+    },
+  });
+
+  if (existing) {
+    return prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        email: input.email,
+        nama: input.nama,
+        nipNim: input.nipNim,
+        role: input.role,
+        ssoRawRole: input.ssoRawRole,
+        lastLoginAt: input.now,
+      },
+    });
+  }
+
+  return prisma.user.create({
+    data: {
+      ssoSub: input.ssoSub,
+      email: input.email,
+      nama: input.nama,
+      nipNim: input.nipNim,
+      role: input.role,
+      ssoRawRole: input.ssoRawRole,
+      lastLoginAt: input.now,
+    },
+  });
+}
+
+async function upsertSeedDosen(input: {
+  userId: string;
+  nip: string;
+  namaBergelar: string;
+}) {
+  const existing = await prisma.dosen.findFirst({
+    where: {
+      OR: [{ userId: input.userId }, { nip: input.nip }],
+    },
+  });
+
+  if (existing) {
+    return prisma.dosen.update({
+      where: { id: existing.id },
+      data: {
+        userId: input.userId,
+        nip: input.nip,
+        namaBergelar: input.namaBergelar,
+        statusAktif: true,
+      },
+    });
+  }
+
+  return prisma.dosen.create({
+    data: {
+      userId: input.userId,
+      nip: input.nip,
+      namaBergelar: input.namaBergelar,
+      statusAktif: true,
+    },
+  });
+}
+
 async function main(): Promise<void> {
   const now = new Date();
 
-  const userKaprodi = await prisma.user.upsert({
-    where: { ssoSub: "seed-sso-kaprodi-hendra" },
-    update: {
-      email: "hendra.wijaya.seed@upi.edu",
-      nama: "Dr. Hendra Wijaya, M.T.",
-      nipNim: "198103122006041001",
-      role: RoleUser.KAPRODI,
-      ssoRawRole: "Kaprodi",
-      lastLoginAt: now,
-    },
-    create: {
-      ssoSub: "seed-sso-kaprodi-hendra",
-      email: "hendra.wijaya.seed@upi.edu",
-      nama: "Dr. Hendra Wijaya, M.T.",
-      nipNim: "198103122006041001",
-      role: RoleUser.KAPRODI,
-      ssoRawRole: "Kaprodi",
-      lastLoginAt: now,
-    },
+  const userKaprodi = await upsertSeedUser({
+    ssoSub: "seed-sso-kaprodi-iqbal",
+    email: "iqbal@upi.edu",
+    nama: "Dr. Iqbal Al-Farisi, M.Kom.",
+    nipNim: "198204152008121002",
+    role: RoleUser.KAPRODI,
+    ssoRawRole: "Kaprodi",
+    now,
   });
 
-  const userDosenRina = await prisma.user.upsert({
-    where: { ssoSub: "seed-sso-dosen-rina" },
-    update: {
-      email: "rina.kusuma.seed@upi.edu",
-      nama: "Dr. Rina Kusumawardani, M.Kom.",
-      nipNim: "198607242012122002",
-      role: RoleUser.DOSEN,
-      ssoRawRole: "Dosen",
-      lastLoginAt: now,
-    },
-    create: {
-      ssoSub: "seed-sso-dosen-rina",
-      email: "rina.kusuma.seed@upi.edu",
-      nama: "Dr. Rina Kusumawardani, M.Kom.",
-      nipNim: "198607242012122002",
-      role: RoleUser.DOSEN,
-      ssoRawRole: "Dosen",
-      lastLoginAt: now,
-    },
+  const userDosenRina = await upsertSeedUser({
+    ssoSub: "seed-sso-dosen-raditya",
+    email: "raditya@upi.edu",
+    nama: "Raditya Muhammad, S.T., M.T.",
+    nipNim: "198907192016031002",
+    role: RoleUser.DOSEN,
+    ssoRawRole: "Dosen",
+    now,
   });
 
-  const userDosenFajar = await prisma.user.upsert({
-    where: { ssoSub: "seed-sso-dosen-fajar" },
-    update: {
-      email: "fajar.pratama.seed@upi.edu",
-      nama: "Fajar Pratama, S.Kom., M.T.",
-      nipNim: "199111082019031005",
-      role: RoleUser.DOSEN,
-      ssoRawRole: "Dosen",
-      lastLoginAt: now,
-    },
-    create: {
-      ssoSub: "seed-sso-dosen-fajar",
-      email: "fajar.pratama.seed@upi.edu",
-      nama: "Fajar Pratama, S.Kom., M.T.",
-      nipNim: "199111082019031005",
-      role: RoleUser.DOSEN,
-      ssoRawRole: "Dosen",
-      lastLoginAt: now,
-    },
+  const userDosenFajar = await upsertSeedUser({
+    ssoSub: "seed-sso-dosen-siti-rahma",
+    email: "siti.rahma@upi.edu",
+    nama: "Siti Rahma, M.T.",
+    nipNim: "199401222022032001",
+    role: RoleUser.DOSEN,
+    ssoRawRole: "Dosen",
+    now,
   });
 
-  const userAdmin = await prisma.user.upsert({
-    where: { ssoSub: "seed-sso-admin-siti" },
-    update: {
-      email: "siti.nurhaliza.seed@upi.edu",
-      nama: "Siti Nurhaliza, S.Pd.",
-      nipNim: "199305192020122008",
-      role: RoleUser.ADMIN,
-      ssoRawRole: "Admin",
-      lastLoginAt: now,
-    },
-    create: {
-      ssoSub: "seed-sso-admin-siti",
-      email: "siti.nurhaliza.seed@upi.edu",
-      nama: "Siti Nurhaliza, S.Pd.",
-      nipNim: "199305192020122008",
-      role: RoleUser.ADMIN,
-      ssoRawRole: "Admin",
-      lastLoginAt: now,
-    },
+  const userAdmin = await upsertSeedUser({
+    ssoSub: "seed-sso-admin-rpl",
+    email: "admin.rpl@upi.edu",
+    nama: "Admin Prodi RPL",
+    nipNim: "199501102020121003",
+    role: RoleUser.ADMIN,
+    ssoRawRole: "Admin",
+    now,
   });
 
   const mahasiswaSpecs = [
     {
-      ssoSub: "seed-sso-mhs-rizky",
-      email: "rizky.ramadhan.seed@upi.edu",
-      nama: "Rizky Ramadhan",
-      nim: "2204101",
-      angkatan: 2022,
+      ssoSub: "seed-sso-mhs-rpl",
+      email: "mahasiswa.rpl@students.upi.edu",
+      nama: "Mahasiswa RPL",
+      nim: "2105001",
+      angkatan: 2021,
     },
     {
       ssoSub: "seed-sso-mhs-nadia",
@@ -163,43 +194,42 @@ async function main(): Promise<void> {
 
   const mahasiswaRecords = [];
   for (const spec of mahasiswaSpecs) {
-    const userMhs = await prisma.user.upsert({
-      where: { ssoSub: spec.ssoSub },
-      update: {
-        email: spec.email,
-        nama: spec.nama,
-        nipNim: spec.nim,
-        role: RoleUser.MAHASISWA,
-        ssoRawRole: "Mahasiswa",
-        lastLoginAt: now,
-      },
-      create: {
-        ssoSub: spec.ssoSub,
-        email: spec.email,
-        nama: spec.nama,
-        nipNim: spec.nim,
-        role: RoleUser.MAHASISWA,
-        ssoRawRole: "Mahasiswa",
-        lastLoginAt: now,
+    const userMhs = await upsertSeedUser({
+      ssoSub: spec.ssoSub,
+      email: spec.email,
+      nama: spec.nama,
+      nipNim: spec.nim,
+      role: RoleUser.MAHASISWA,
+      ssoRawRole: "Mahasiswa",
+      now,
+    });
+
+    const existingMhs = await prisma.mahasiswa.findFirst({
+      where: {
+        OR: [{ userId: userMhs.id }, { nim: spec.nim }],
       },
     });
 
-    const profilMhs = await prisma.mahasiswa.upsert({
-      where: { userId: userMhs.id },
-      update: {
-        nim: spec.nim,
-        prodi: "Rekayasa Perangkat Lunak",
-        angkatan: spec.angkatan,
-        statusAktif: true,
-      },
-      create: {
-        userId: userMhs.id,
-        nim: spec.nim,
-        prodi: "Rekayasa Perangkat Lunak",
-        angkatan: spec.angkatan,
-        statusAktif: true,
-      },
-    });
+    const profilMhs = existingMhs
+      ? await prisma.mahasiswa.update({
+          where: { id: existingMhs.id },
+          data: {
+            userId: userMhs.id,
+            nim: spec.nim,
+            prodi: "Rekayasa Perangkat Lunak",
+            angkatan: spec.angkatan,
+            statusAktif: true,
+          },
+        })
+      : await prisma.mahasiswa.create({
+          data: {
+            userId: userMhs.id,
+            nim: spec.nim,
+            prodi: "Rekayasa Perangkat Lunak",
+            angkatan: spec.angkatan,
+            statusAktif: true,
+          },
+        });
 
     mahasiswaRecords.push(profilMhs);
   }
@@ -209,49 +239,22 @@ async function main(): Promise<void> {
     throw new Error("Inisialisasi profil mahasiswa gagal.");
   }
 
-  const dosenKaprodi = await prisma.dosen.upsert({
-    where: { userId: userKaprodi.id },
-    update: {
-      nip: "198103122006041001",
-      namaBergelar: "Dr. Hendra Wijaya, M.T.",
-      statusAktif: true,
-    },
-    create: {
-      userId: userKaprodi.id,
-      nip: "198103122006041001",
-      namaBergelar: "Dr. Hendra Wijaya, M.T.",
-      statusAktif: true,
-    },
+  const dosenKaprodi = await upsertSeedDosen({
+    userId: userKaprodi.id,
+    nip: "198204152008121002",
+    namaBergelar: "Dr. Iqbal Al-Farisi, M.Kom.",
   });
 
-  const dosenRina = await prisma.dosen.upsert({
-    where: { userId: userDosenRina.id },
-    update: {
-      nip: "198607242012122002",
-      namaBergelar: "Dr. Rina Kusumawardani, M.Kom.",
-      statusAktif: true,
-    },
-    create: {
-      userId: userDosenRina.id,
-      nip: "198607242012122002",
-      namaBergelar: "Dr. Rina Kusumawardani, M.Kom.",
-      statusAktif: true,
-    },
+  const dosenRina = await upsertSeedDosen({
+    userId: userDosenRina.id,
+    nip: "198907192016031002",
+    namaBergelar: "Raditya Muhammad, S.T., M.T.",
   });
 
-  const dosenFajar = await prisma.dosen.upsert({
-    where: { userId: userDosenFajar.id },
-    update: {
-      nip: "199111082019031005",
-      namaBergelar: "Fajar Pratama, S.Kom., M.T.",
-      statusAktif: true,
-    },
-    create: {
-      userId: userDosenFajar.id,
-      nip: "199111082019031005",
-      namaBergelar: "Fajar Pratama, S.Kom., M.T.",
-      statusAktif: true,
-    },
+  const dosenFajar = await upsertSeedDosen({
+    userId: userDosenFajar.id,
+    nip: "199401222022032001",
+    namaBergelar: "Siti Rahma, M.T.",
   });
 
   const semesterLalu = await prisma.periodeSemester.upsert({
