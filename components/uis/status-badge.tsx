@@ -3,15 +3,17 @@ import type { HTMLAttributes } from "react";
 import { cn } from "@/utils/cn";
 
 const statusBadgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium leading-tight",
+  "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11.5px] font-bold leading-tight whitespace-nowrap",
   {
     variants: {
       tone: {
-        success: "bg-[#DCFCE7] text-[#065F46]",
+        success: "bg-[#D1FAE5] text-[#047857]",
         warning: "bg-[#FEF3C7] text-[#92400E]",
         danger: "bg-[#FEE2E2] text-[#B91C1C]",
         info: "bg-[#E0F2FE] text-[#0369A1]",
-        brand: "bg-[#0101B7] text-white",
+        neutral: "bg-[#F1F5F9] text-[#0F172A]",
+        gold: "bg-brand-gold text-brand-ink",
+        brand: "bg-brand-royal text-white",
       },
     },
     defaultVariants: {

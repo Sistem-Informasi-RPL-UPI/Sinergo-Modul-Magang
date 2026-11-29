@@ -26,8 +26,25 @@ export interface ApiResponse<T> {
   errors: Record<string, string[]> | null;
 }
 
+export type NavIconKey =
+  | "beranda"
+  | "pendataan"
+  | "logbook"
+  | "berkas"
+  | "lowongan"
+  | "verifikasi";
+
+export type NavBadgeSourceKey =
+  | "logbookPerluPerhatian"
+  | "pendataanMenungguVerifikasi"
+  | "skMenungguPengesahan"
+  | "konversiBelumDinilai";
+
 export interface NavMenuItem {
   label: string;
   href: string;
+  icon: NavIconKey;
+  exactMatch?: boolean;
   badgeCount?: number;
+  badgeKey?: NavBadgeSourceKey;
 }

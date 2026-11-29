@@ -6,8 +6,16 @@ import type { NavMenuItem } from "@/types";
 export const dynamic = "force-dynamic";
 
 const adminNavItems: NavMenuItem[] = [
-  { label: "Kelola Lowongan", href: "/admin/lowongans" },
-  { label: "Verifikasi & Penilaian", href: "/admin/verifikasis" },
+  {
+    label: "Kelola Lowongan",
+    href: "/admin/lowongans",
+    icon: "lowongan",
+  },
+  {
+    label: "Verifikasi & Penilaian",
+    href: "/admin/verifikasis",
+    icon: "verifikasi",
+  },
 ];
 
 export default async function AdminLayout({
@@ -18,7 +26,7 @@ export default async function AdminLayout({
   await requireRoleSession(["ADMIN"], "/admin/lowongans");
 
   return (
-    <RoleShell roleLabel="Admin" navItems={adminNavItems}>
+    <RoleShell role="ADMIN" roleLabel="Admin" navItems={adminNavItems}>
       {children}
     </RoleShell>
   );

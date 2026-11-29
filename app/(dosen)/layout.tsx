@@ -6,7 +6,11 @@ import type { NavMenuItem } from "@/types";
 export const dynamic = "force-dynamic";
 
 const dosenNavItems: NavMenuItem[] = [
-  { label: "Penilaian & SK", href: "/dosen/penilaian" },
+  {
+    label: "Penilaian & SK",
+    href: "/dosen/penilaian",
+    icon: "verifikasi",
+  },
 ];
 
 export default async function DosenLayout({
@@ -17,7 +21,11 @@ export default async function DosenLayout({
   await requireRoleSession(["DOSEN"], "/dosen/penilaian");
 
   return (
-    <RoleShell roleLabel="Dosen" navItems={dosenNavItems}>
+    <RoleShell
+      role="DOSEN"
+      roleLabel="Dosen Pembimbing"
+      navItems={dosenNavItems}
+    >
       {children}
     </RoleShell>
   );

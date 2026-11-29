@@ -4,13 +4,13 @@
 
 @layer base {
   html {
-    background-color: #f2f7ff;
+    background-color: #f4f7fc;
     color: #0f172a;
   }
 
   body {
     font-family: var(--font-plus-jakarta), sans-serif;
-    background-color: #f2f7ff;
+    background-color: #f4f7fc;
     color: #0f172a;
     -webkit-font-smoothing: antialiased;
   }
@@ -22,6 +22,32 @@
   h5,
   h6 {
     font-family: var(--font-lexend), sans-serif;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0b13b8;
+    outline-offset: 2px;
   }
 }
 

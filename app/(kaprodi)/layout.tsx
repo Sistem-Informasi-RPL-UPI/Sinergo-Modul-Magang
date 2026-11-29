@@ -6,8 +6,16 @@ import type { NavMenuItem } from "@/types";
 export const dynamic = "force-dynamic";
 
 const kaprodiNavItems: NavMenuItem[] = [
-  { label: "Kelola Lowongan", href: "/kaprodi/lowongans" },
-  { label: "Verifikasi & Penilaian", href: "/kaprodi/verifikasis" },
+  {
+    label: "Kelola Lowongan",
+    href: "/kaprodi/lowongans",
+    icon: "lowongan",
+  },
+  {
+    label: "Verifikasi & Penilaian",
+    href: "/kaprodi/verifikasis",
+    icon: "verifikasi",
+  },
 ];
 
 export default async function KaprodiLayout({
@@ -18,7 +26,11 @@ export default async function KaprodiLayout({
   await requireRoleSession(["KAPRODI"], "/kaprodi/lowongans");
 
   return (
-    <RoleShell roleLabel="Kaprodi" navItems={kaprodiNavItems}>
+    <RoleShell
+      role="KAPRODI"
+      roleLabel="Kaprodi"
+      navItems={kaprodiNavItems}
+    >
       {children}
     </RoleShell>
   );

@@ -6,10 +6,28 @@ import type { NavMenuItem } from "@/types";
 export const dynamic = "force-dynamic";
 
 const mahasiswaNavItems: NavMenuItem[] = [
-  { label: "Beranda", href: "/mahasiswa" },
-  { label: "Pendataan Magang", href: "/mahasiswa/pendataan" },
-  { label: "Logbook Kegiatan", href: "/mahasiswa/logbooks" },
-  { label: "Berkas Akhir", href: "/mahasiswa/berkas-akhir" },
+  {
+    label: "Beranda",
+    href: "/mahasiswa",
+    icon: "beranda",
+    exactMatch: true,
+  },
+  {
+    label: "Pendataan Magang",
+    href: "/mahasiswa/pendataan",
+    icon: "pendataan",
+  },
+  {
+    label: "Logbook Kegiatan",
+    href: "/mahasiswa/logbooks",
+    icon: "logbook",
+    badgeKey: "logbookPerluPerhatian",
+  },
+  {
+    label: "Berkas Akhir",
+    href: "/mahasiswa/berkas-akhir",
+    icon: "berkas",
+  },
 ];
 
 export default async function MahasiswaLayout({
@@ -20,7 +38,11 @@ export default async function MahasiswaLayout({
   await requireRoleSession(["MAHASISWA"], "/mahasiswa");
 
   return (
-    <RoleShell roleLabel="Mahasiswa" navItems={mahasiswaNavItems}>
+    <RoleShell
+      role="MAHASISWA"
+      roleLabel="Mahasiswa"
+      navItems={mahasiswaNavItems}
+    >
       {children}
     </RoleShell>
   );

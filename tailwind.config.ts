@@ -13,12 +13,25 @@ const config: Config = {
       colors: {
         brand: {
           primary: "#0101B7",
+          deep: "#0000A8",
+          royal: "#0B13B8",
+          bright: "#243BFF",
+          navy: "#091353",
           secondary: "#8DCCF1",
           accent: "#FFD166",
-          canvas: "#F2F7FF",
+          gold: "#F5C531",
+          goldHover: "#E5B520",
+          canvas: "#F4F7FC",
+          soft: "#F3F5FC",
           ink: "#0F172A",
           muted: "#475569",
+          border: "#E5E7EB",
         },
+      },
+      boxShadow: {
+        card: "0 4px 20px rgba(15, 23, 42, 0.04)",
+        "nav-active": "0 6px 16px rgba(11, 19, 184, 0.25)",
+        "card-hover": "0 12px 28px rgba(11, 19, 184, 0.10)",
       },
       fontFamily: {
         heading: ["var(--font-lexend)", "sans-serif"],
