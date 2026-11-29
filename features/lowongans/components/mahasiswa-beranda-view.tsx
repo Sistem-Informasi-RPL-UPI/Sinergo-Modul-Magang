@@ -1,0 +1,285 @@
+"use client";
+
+import { useSession } from "next-auth/react";
+import { useEffect, useRef, useState } from "react";
+import {
+  EmptyStateCard,
+  ErrorStateCard,
+  LoadingStateCard,
+} from "@/components/uis/page-state";
+import { HeroSearchBanner } from "@/features/lowongans/components/hero-search-banner";
+import { LowonganCard } from "@/features/lowongans/components/lowongan-card";
+import { LowonganDetailModal } from "@/features/lowongans/components/lowongan-detail-modal";
+import { useLowongansQuery } from "@/features/lowongans/hooks/use-lowongans";
+import { getApiErrorMessage } from "@/libs/axios";
+import {
+  useLowonganFilterStore,
+  type LowonganSourceFilter,
+} from "@/stores/use-lowongan-filter-store";
+import { cn } from "@/utils/cn";
+
+const FILTER_TABS: ReadonlyArray<{
+  key: LowonganSourceFilter;
+  label: string;
+}> = [
+  { key: "ALL", label: "Semua" },
+  { key: "MITRA_KAMPUS", label: "Mitra Kampus" },
+  { key: "BINAAN_DOSEN", label: "Tawaran Dosen" },
+];
+
+export function MahasiswaBerandaView() {
+  const { data: session } = useSession();
+  const userBookmarkKey = session?.user?.id ?? "mahasiswa";
+
+  const {
+    activeSource,
+    searchInput,
+    appliedSearch,
+    showAll,
+    selectedLowonganId,
+    savedByUser,
+    setActiveSource,
+    setSearchInput,
+    submitSearch,
+    clearSearch,
+    setShowAll,
+    resetFilters,
+    openDetailModal,
+    closeDetailModal,
+    toggleSavedLowongan,
+  } = useLowonganFilterStore();
+
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const jobsHeadingRef = useRef<HTMLHeadingElement | null>(null);
+
+  const showToast = (message: string) => {
+    setToastMessage(message);
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage(null);
+    }, 3200);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const queryParams = {
+    sumber: activeSource === "ALL" ? undefined : activeSource,
+    q: appliedSearch || undefined,
+    page: 1,
+    limit: showAll ? 50 : 8,
+  };
+
+  const { data, isLoading, isError, error, refetch } =
+    useLowongansQuery(queryParams);
+
+  const savedIds = savedByUser[userBookmarkKey] ?? [];
+  const items = data?.items ?? [];
+  const totalMatching = data?.pagination.totalItems ?? 0;
+
+  const getTabCount = (tabKey: LowonganSourceFilter): number | null => {
+    if (!data?.sourceCounts) {
+      return null;
+    }
+    if (tabKey === "ALL") return data.sourceCounts.semua;
+    if (tabKey === "MITRA_KAMPUS") return data.sourceCounts.mitraKampus;
+    return data.sourceCounts.binaanDosen;
+  };
+
+  const handleHeroSearchSubmit = () => {
+    submitSearch();
+    jobsHeadingRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
+
+  const handleSeeAll = () => {
+    resetFilters();
+    setShowAll(true);
+    showToast("Menampilkan seluruh lowongan magang aktif.");
+  };
+
+  const handleToggleSave = (id: string) => {
+    const nowSaved = toggleSavedLowongan(userBookmarkKey, id);
+    showToast(
+      nowSaved
+        ? "Lowongan disimpan ke daftar favorit."
+        : "Lowongan dihapus dari daftar simpan.",
+    );
+  };
+
+  return (
+    <div className="flex flex-col gap-6">
+      <HeroSearchBanner
+        searchValue={searchInput}
+        onSearchChange={setSearchInput}
+        onSearchClear={clearSearch}
+        onSearchSubmit={handleHeroSearchSubmit}
+      />
+
+      <section aria-labelledby="jobs-heading" className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="mb-1 block text-[11px] font-extrabold tracking-[0.08em] text-brand-royal">
+              PELUANG TERBARU
+            </span>
+            <h2
+              id="jobs-heading"
+              ref={jobsHeadingRef}
+              className="font-heading text-[24px] font-extrabold tracking-[-0.02em] text-brand-ink"
+            >
+              Lowongan untukmu
+            </h2>
+            <p className="mt-0.5 text-[13.5px] text-brand-muted">
+              Rekomendasi berdasarkan program studi dan minatmu.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleSeeAll}
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-2 text-[13.5px] font-bold text-brand-royal transition-colors hover:bg-brand-royal/10"
+          >
+            <span>Lihat semua</span>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.4}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-4 w-4"
+              aria-hidden="true"
+            >
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="Kategori sumber lowongan"
+            className="flex flex-wrap items-center gap-2.5"
+          >
+            {FILTER_TABS.map((tab) => {
+              const isActive = activeSource === tab.key;
+              const count = getTabCount(tab.key);
+
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveSource(tab.key)}
+                  className={cn(
+                    "inline-flex min-h-[44px] items-center gap-2 rounded-full px-[18px] py-2 text-[13px] font-semibold transition-all",
+                    isActive
+                      ? "bg-gradient-to-r from-brand-deep to-brand-royal text-white shadow-[0_4px_12px_rgba(11,19,184,0.22)]"
+                      : "border border-brand-border bg-white text-brand-muted hover:border-brand-royal hover:text-brand-royal",
+                  )}
+                >
+                  <span>{tab.label}</span>
+                  {count !== null ? (
+                    <span
+                      className={cn(
+                        "rounded-full px-2 py-0.5 text-[11px] font-bold",
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-brand-soft text-brand-ink",
+                      )}
+                    >
+                      {count}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="text-[12.5px] font-semibold text-brand-muted">
+            {isLoading ? "Memuat..." : `${totalMatching} lowongan aktif`}
+          </span>
+        </div>
+
+        {isLoading ? (
+          <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, index) => (
+              <LoadingStateCard
+                key={index}
+                title="Memuat kartu lowongan"
+                rows={2}
+                className="p-4"
+              />
+            ))}
+          </div>
+        ) : isError ? (
+          <ErrorStateCard
+            title="Gagal memuat daftar lowongan"
+            message={getApiErrorMessage(
+              error,
+              "Terjadi kesalahan saat mengambil katalog lowongan aktif.",
+            )}
+            onRetry={() => void refetch()}
+          />
+        ) : items.length === 0 ? (
+          <EmptyStateCard
+            title="Lowongan tidak ditemukan"
+            description="Coba gunakan kata kunci lain atau atur ulang filter sumber lowongan."
+            action={
+              <button
+                type="button"
+                onClick={() => resetFilters()}
+                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-92"
+              >
+                Tampilkan Semua Lowongan
+              </button>
+            }
+          />
+        ) : (
+          <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
+            {items.map((item) => (
+              <LowonganCard
+                key={item.id}
+                lowongan={item}
+                isSaved={savedIds.includes(item.id)}
+                onOpenDetail={openDetailModal}
+              />
+            ))}
+          </div>
+        )}
+      </section>
+
+      <LowonganDetailModal
+        key={selectedLowonganId ?? "closed"}
+        lowonganId={selectedLowonganId}
+        isSaved={
+          selectedLowonganId ? savedIds.includes(selectedLowonganId) : false
+        }
+        onToggleSave={handleToggleSave}
+        onAppliedSuccess={(msg) => showToast(msg)}
+        onClose={closeDetailModal}
+      />
+
+      {toastMessage ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 right-6 z-[80] max-w-sm rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)]"
+        >
+          {toastMessage}
+        </div>
+      ) : null}
+    </div>
+  );
+}

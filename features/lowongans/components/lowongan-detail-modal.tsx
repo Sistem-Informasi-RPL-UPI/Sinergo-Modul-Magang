@@ -1,0 +1,332 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { CloseCrossIcon } from "@/components/layouts/nav-icons";
+import { CompanyLogoBox } from "@/components/uis/company-logo-box";
+import {
+  useCatatMinatLowonganMutation,
+  useLowonganDetailQuery,
+} from "@/features/lowongans/hooks/use-lowongans";
+import { getApiErrorMessage } from "@/libs/axios";
+import { cn } from "@/utils/cn";
+
+interface LowonganDetailModalProps {
+  lowonganId: string | null;
+  isSaved: boolean;
+  onToggleSave: (id: string) => void;
+  onAppliedSuccess: (message: string) => void;
+  onClose: () => void;
+}
+
+const modalDateFormatter = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+function formatModalDate(rawDate: string | null): string {
+  if (!rawDate) {
+    return "Fleksibel";
+  }
+  const parsed = new Date(rawDate);
+  if (Number.isNaN(parsed.getTime())) {
+    return rawDate;
+  }
+  return modalDateFormatter.format(parsed);
+}
+
+function parseRequirementsLines(rawText: string): string[] {
+  return rawText
+    .split(/\r?\n/)
+    .map((line) => line.replace(/^[-•*]\s*/, "").trim())
+    .filter(Boolean);
+}
+
+export function LowonganDetailModal({
+  lowonganId,
+  isSaved,
+  onToggleSave,
+  onAppliedSuccess,
+  onClose,
+}: LowonganDetailModalProps) {
+  const closeButtonRef = useRef<HTMLButtonElement | null>(null);
+  const [mutationError, setMutationError] = useState<string | null>(null);
+
+  const {
+    data: detail,
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useLowonganDetailQuery(lowonganId);
+
+  const catatMinatMutation = useCatatMinatLowonganMutation();
+
+  useEffect(() => {
+    if (!lowonganId) {
+      return;
+    }
+
+    closeButtonRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lowonganId, onClose]);
+
+  if (!lowonganId) {
+    return null;
+  }
+
+  const isDosen = detail?.sumberLowongan === "BINAAN_DOSEN";
+  const requirementsList = detail
+    ? parseRequirementsLines(detail.persyaratan)
+    : [];
+
+  const handleApply = async () => {
+    if (!detail || detail.sudahMelamar || detail.isExpired) {
+      return;
+    }
+    setMutationError(null);
+    try {
+      const result = await catatMinatMutation.mutateAsync(detail.id);
+      onAppliedSuccess(
+        `Minat pada ${result.judulLowongan} (${result.namaInstansi}) berhasil dicatat. Silakan lanjutkan pengajuan pada menu Pendataan Magang jika sudah diterima.`,
+      );
+    } catch (err: unknown) {
+      setMutationError(
+        getApiErrorMessage(err, "Gagal mencatat minat pada lowongan ini."),
+      );
+    }
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[4px]"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="lowongan-modal-title"
+        className="max-h-[90dvh] w-full max-w-[560px] overflow-y-auto rounded-[24px] bg-white shadow-[0_24px_48px_rgba(15,23,42,0.22)]"
+      >
+        <div
+          className={cn(
+            "flex h-[92px] items-start justify-between px-[22px] py-[18px]",
+            isDosen
+              ? "bg-gradient-to-br from-[#F5C531] to-[#FDE38A]"
+              : "bg-gradient-to-br from-[#0912B5] to-[#2A3EFF]",
+          )}
+        >
+          <span
+            className={cn(
+              "inline-block rounded-full px-3 py-1 text-[11px] font-bold",
+              isDosen
+                ? "bg-brand-ink/10 text-brand-ink"
+                : "bg-white text-brand-ink",
+            )}
+          >
+            {isLoading
+              ? "Memuat..."
+              : isDosen
+                ? "Binaan Dosen"
+                : "Mitra Kampus"}
+          </span>
+
+          <button
+            ref={closeButtonRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup detail lowongan"
+            className={cn(
+              "inline-flex h-11 w-11 -mr-2 -mt-2 items-center justify-center rounded-full transition-colors",
+              isDosen
+                ? "bg-brand-ink/10 text-brand-ink hover:bg-brand-ink/20"
+                : "bg-white/25 text-white hover:bg-white/35",
+            )}
+          >
+            <CloseCrossIcon className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="p-6">
+          {isLoading ? (
+            <div className="space-y-4" role="status" aria-label="Memuat detail lowongan">
+              <div className="flex items-center gap-3.5">
+                <div className="h-[52px] w-[52px] animate-pulse rounded-[14px] bg-slate-200" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3.5 w-32 animate-pulse rounded bg-slate-200" />
+                  <div className="h-5 w-56 animate-pulse rounded bg-slate-200" />
+                </div>
+              </div>
+              <div className="h-24 w-full animate-pulse rounded-xl bg-brand-soft" />
+              <div className="h-24 w-full animate-pulse rounded-xl bg-brand-soft" />
+            </div>
+          ) : isError || !detail ? (
+            <div className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-5 text-center">
+              <p className="text-sm font-bold text-[#991B1B]">
+                Gagal memuat detail lowongan
+              </p>
+              <p className="mt-1 text-[13px] text-[#7F1D1D]">
+                {getApiErrorMessage(
+                  error,
+                  "Terjadi kendala saat mengambil rincian lowongan.",
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#B91C1C] px-5 py-2 text-[13px] font-bold text-white"
+              >
+                Coba lagi
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="mb-4 flex items-center gap-3.5">
+                <CompanyLogoBox
+                  companyName={detail.namaInstansi}
+                  logoUrl={detail.logoUrl}
+                  size="lg"
+                />
+                <div className="min-w-0">
+                  <p className="text-[12.5px] font-semibold text-brand-muted">
+                    {detail.namaInstansi}
+                  </p>
+                  <h2
+                    id="lowongan-modal-title"
+                    className="font-heading text-[20px] font-extrabold leading-snug text-brand-ink"
+                  >
+                    {detail.judulLowongan}
+                  </h2>
+                  <p className="text-[13px] text-brand-muted">
+                    {detail.posisiBidang}
+                  </p>
+                </div>
+              </div>
+
+              <div className="mb-4 flex flex-wrap gap-2">
+                <span className="rounded-[8px] bg-brand-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-brand-muted">
+                  {detail.lokasiModeKerja}
+                </span>
+                <span className="rounded-[8px] bg-brand-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-brand-muted">
+                  {detail.jumlahPelamar} pelamar
+                </span>
+                <span className="rounded-[8px] bg-brand-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-brand-muted">
+                  Batas: {formatModalDate(detail.batasTanggal)}
+                </span>
+              </div>
+
+              <div className="mb-4 grid grid-cols-1 gap-2.5 rounded-[14px] bg-brand-soft p-3.5 sm:grid-cols-2">
+                <div>
+                  <span className="block text-[11px] font-semibold text-brand-muted">
+                    Kontak Instansi
+                  </span>
+                  <span className="text-[13px] font-bold text-brand-ink break-all">
+                    {detail.kontakInstansi}
+                  </span>
+                </div>
+                {detail.dosenPj ? (
+                  <div>
+                    <span className="block text-[11px] font-semibold text-brand-muted">
+                      Dosen Penanggung Jawab
+                    </span>
+                    <span className="text-[13px] font-bold text-brand-ink">
+                      {detail.dosenPj.namaBergelar}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+
+              <div className="mb-4">
+                <h3 className="text-[13.5px] font-bold text-brand-ink">
+                  Deskripsi Pekerjaan
+                </h3>
+                <p className="mt-1.5 whitespace-pre-line text-[13px] leading-[1.6] text-brand-muted">
+                  {detail.deskripsi}
+                </p>
+              </div>
+
+              <div className="mb-4">
+                <h3 className="text-[13.5px] font-bold text-brand-ink">
+                  Kualifikasi
+                </h3>
+                {requirementsList.length > 1 ? (
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[13px] leading-[1.55] text-brand-muted">
+                    {requirementsList.map((line, index) => (
+                      <li key={index}>{line}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-1.5 whitespace-pre-line text-[13px] leading-[1.6] text-brand-muted">
+                    {detail.persyaratan}
+                  </p>
+                )}
+              </div>
+
+              {mutationError ? (
+                <div
+                  role="alert"
+                  className="mb-4 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-[13px] font-medium text-[#991B1B]"
+                >
+                  {mutationError}
+                </div>
+              ) : null}
+
+              <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => onToggleSave(detail.id)}
+                  className={cn(
+                    "inline-flex min-h-[44px] items-center justify-center rounded-full px-5 py-2.5 text-[13.5px] font-bold transition-colors",
+                    isSaved
+                      ? "bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A]"
+                      : "bg-brand-soft text-brand-ink hover:bg-slate-200",
+                  )}
+                >
+                  {isSaved ? "Tersimpan ★" : "Simpan Lowongan"}
+                </button>
+
+                <button
+                  type="button"
+                  disabled={
+                    detail.sudahMelamar ||
+                    detail.isExpired ||
+                    catatMinatMutation.isPending
+                  }
+                  onClick={handleApply}
+                  className={cn(
+                    "inline-flex min-h-[44px] items-center justify-center rounded-full px-6 py-2.5 text-[13.5px] font-bold text-white transition-opacity",
+                    detail.sudahMelamar
+                      ? "bg-[#047857]"
+                      : detail.isExpired
+                        ? "bg-slate-400"
+                        : "bg-gradient-to-r from-brand-deep to-brand-royal hover:opacity-92 disabled:opacity-60",
+                  )}
+                >
+                  {catatMinatMutation.isPending
+                    ? "Mengirim..."
+                    : detail.sudahMelamar
+                      ? "Sudah Dilamar ✓"
+                      : detail.isExpired
+                        ? "Pendaftaran Ditutup"
+                        : "Lamar Sekarang"}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -24,3 +24,19 @@ apiClient.interceptors.response.use(
     return Promise.reject(error);
   },
 );
+
+export function getApiErrorMessage(
+  error: unknown,
+  fallback = "Terjadi kesalahan pada server.",
+): string {
+  if (axios.isAxiosError<ApiResponse<unknown>>(error)) {
+    const serverMessage = error.response?.data?.message;
+    if (typeof serverMessage === "string" && serverMessage.trim()) {
+      return serverMessage;
+    }
+  }
+  if (error instanceof Error && error.message.trim()) {
+    return error.message;
+  }
+  return fallback;
+}
