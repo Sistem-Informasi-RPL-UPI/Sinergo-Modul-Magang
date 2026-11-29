@@ -1,0 +1,127 @@
+"use client";
+
+import { ErrorStateCard, LoadingStateCard } from "@/components/uis/page-state";
+import { StatusBadge } from "@/components/uis/status-badge";
+import { useHasilKonversiQuery } from "@/features/penilaians/hooks/use-penilaians";
+import { getApiErrorMessage } from "@/libs/axios";
+
+export function HasilKonversiPanel({ enabled }: { enabled: boolean }) {
+  const { data, isLoading, isError, error, refetch } = useHasilKonversiQuery(
+    undefined,
+    enabled,
+  );
+
+  if (!enabled) {
+    return null;
+  }
+
+  if (isLoading) {
+    return <LoadingStateCard title="Memuat hasil nilai konversi" rows={2} />;
+  }
+
+  if (isError) {
+    return (
+      <ErrorStateCard
+        title="Gagal memuat hasil konversi mata kuliah"
+        message={getApiErrorMessage(
+          error,
+          "Terjadi kendala saat mengambil rekap nilai konversi.",
+        )}
+        onRetry={() => void refetch()}
+      />
+    );
+  }
+
+  if (!data || data.items.length === 0) {
+    return null;
+  }
+
+  return (
+    <section
+      aria-label="Hasil Konversi Mata Kuliah"
+      className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card"
+    >
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+            Hasil Nilai Konversi Mata Kuliah
+          </h2>
+          <p className="mt-0.5 text-[12.5px] text-brand-muted">
+            Nilai akhir dan huruf mutu tampil otomatis setelah dipublikasikan
+            oleh Dosen Pengampu.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusBadge tone="info">
+            {data.summary.mkDipublikasikan}/{data.summary.totalMkKonversi} MK
+            Dipublikasikan
+          </StatusBadge>
+          {data.summary.indeksPrestasiKonversi !== null ? (
+            <StatusBadge tone="success">
+              IP Konversi: {data.summary.indeksPrestasiKonversi.toFixed(2)}
+            </StatusBadge>
+          ) : null}
+        </div>
+      </div>
+
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[640px] border-collapse">
+          <thead>
+            <tr className="bg-brand-soft text-left text-[11.5px] font-bold text-brand-muted">
+              <th className="rounded-l-xl px-4 py-3">Mata Kuliah</th>
+              <th className="px-4 py-3">Dosen Pengampu</th>
+              <th className="px-4 py-3">SKS</th>
+              <th className="px-4 py-3">Status</th>
+              <th className="px-4 py-3 text-right">Nilai Akhir</th>
+              <th className="rounded-r-xl px-4 py-3 text-right">Huruf</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100 text-[13px]">
+            {data.items.map((item) => {
+              const isPublished = item.statusPenilaian === "DIPUBLIKASIKAN";
+
+              return (
+                <tr key={item.konversiId}>
+                  <td className="px-4 py-3.5">
+                    <p className="font-heading font-extrabold text-brand-ink">
+                      {item.kodeMk} · {item.namaMk}
+                    </p>
+                    {item.catatanDosenPengampu ? (
+                      <p className="mt-0.5 text-[11.5px] text-brand-muted">
+                        Catatan: {item.catatanDosenPengampu}
+                      </p>
+                    ) : null}
+                  </td>
+                  <td className="px-4 py-3.5 font-medium text-brand-muted">
+                    {item.dosenPengampu.namaBergelar}
+                  </td>
+                  <td className="px-4 py-3.5 font-bold text-brand-ink">
+                    {item.sksKonversi} SKS
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <StatusBadge tone={isPublished ? "success" : "warning"}>
+                      {isPublished ? "Dipublikasikan" : "Menunggu penilaian"}
+                    </StatusBadge>
+                  </td>
+                  <td className="px-4 py-3.5 text-right font-heading font-extrabold text-brand-ink">
+                    {isPublished && item.nilaiAkhir !== null
+                      ? item.nilaiAkhir.toFixed(2)
+                      : "-"}
+                  </td>
+                  <td className="px-4 py-3.5 text-right">
+                    {isPublished && item.nilaiHuruf ? (
+                      <StatusBadge tone="brand">{item.nilaiHuruf}</StatusBadge>
+                    ) : (
+                      <span className="font-semibold text-brand-muted">-</span>
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}
