@@ -1,0 +1,185 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { CloseCrossIcon } from "@/components/layouts/nav-icons";
+import type { MasterMataKuliahDto } from "@/features/masters/types/master.type";
+import { cn } from "@/utils/cn";
+
+interface PendataanMkPickerModalProps {
+  isOpen: boolean;
+  courses: MasterMataKuliahDto[];
+  selectedIds: string[];
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  onToggleCourse: (courseId: string) => void;
+  onClose: () => void;
+}
+
+export function PendataanMkPickerModal({
+  isOpen,
+  courses,
+  selectedIds,
+  searchQuery,
+  onSearchChange,
+  onToggleCourse,
+  onClose,
+}: PendataanMkPickerModalProps) {
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    searchInputRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  if (!isOpen) {
+    return null;
+  }
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredCourses = courses.filter(
+    (mk) =>
+      !normalizedQuery ||
+      mk.kodeMk.toLowerCase().includes(normalizedQuery) ||
+      mk.namaMk.toLowerCase().includes(normalizedQuery) ||
+      mk.dosenPengampu.namaBergelar.toLowerCase().includes(normalizedQuery),
+  );
+
+  return (
+    <div
+      className="fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[4px]"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mk-picker-title"
+        className="flex max-h-[85dvh] w-full max-w-[600px] flex-col overflow-hidden rounded-[24px] bg-white shadow-[0_24px_48px_rgba(15,23,42,0.22)]"
+      >
+        <div className="flex items-start justify-between gap-4 bg-gradient-to-r from-brand-deep to-brand-bright px-6 py-5 text-white">
+          <div>
+            <h3
+              id="mk-picker-title"
+              className="font-heading text-[19px] font-extrabold"
+            >
+              Pilih Mata Kuliah Konversi
+            </h3>
+            <p className="mt-0.5 text-[12.5px] text-white/85">
+              Pilih mata kuliah kurikulum RPL yang relevan dengan aktivitas
+              magang Anda.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup pemilih mata kuliah"
+            className="inline-flex h-11 w-11 -mr-2 -mt-1 shrink-0 items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white/30"
+          >
+            <CloseCrossIcon className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="border-b border-slate-100 px-6 py-3.5">
+          <label htmlFor="mk-picker-search" className="sr-only">
+            Cari kode atau nama mata kuliah
+          </label>
+          <input
+            ref={searchInputRef}
+            id="mk-picker-search"
+            type="text"
+            value={searchQuery}
+            onChange={(event) => onSearchChange(event.target.value)}
+            placeholder="Cari kode MK, nama mata kuliah, atau dosen pengampu..."
+            className="w-full rounded-[14px] border border-brand-border bg-brand-page px-4 py-2.5 text-[13px] text-brand-ink outline-none focus:border-brand-royal"
+          />
+        </div>
+
+        <div className="flex-1 overflow-y-auto px-6 py-4">
+          {filteredCourses.length === 0 ? (
+            <p className="py-8 text-center text-[13.5px] text-brand-muted">
+              Tidak ada mata kuliah konversi yang cocok dengan pencarian Anda.
+            </p>
+          ) : (
+            <ul className="space-y-2.5">
+              {filteredCourses.map((mk) => {
+                const isSelected = selectedIds.includes(mk.id);
+                const maxReached = !isSelected && selectedIds.length >= 12;
+
+                return (
+                  <li key={mk.id}>
+                    <button
+                      type="button"
+                      disabled={maxReached}
+                      onClick={() => onToggleCourse(mk.id)}
+                      className={cn(
+                        "flex min-h-[56px] w-full items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-left transition-all",
+                        isSelected
+                          ? "border-brand-royal bg-brand-soft/80"
+                          : "border-brand-border bg-white hover:border-brand-royal/60 hover:bg-brand-soft/40 disabled:opacity-50",
+                      )}
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-heading text-[13.5px] font-extrabold text-brand-ink">
+                            {mk.kodeMk}
+                          </span>
+                          <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-[11px] font-bold text-brand-royal">
+                            {mk.sks} SKS
+                          </span>
+                        </div>
+                        <p className="mt-0.5 text-[13px] font-semibold text-brand-ink">
+                          {mk.namaMk}
+                        </p>
+                        <p className="text-[11.5px] text-brand-muted">
+                          Pengampu: {mk.dosenPengampu.namaBergelar}
+                        </p>
+                      </div>
+
+                      <span
+                        className={cn(
+                          "inline-flex shrink-0 items-center rounded-full px-3 py-1 text-[11.5px] font-bold",
+                          isSelected
+                            ? "bg-brand-royal text-white"
+                            : "border border-brand-border bg-white text-brand-ink",
+                        )}
+                      >
+                        {isSelected ? "Dipilih ✓" : "+ Pilih"}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        <div className="flex items-center justify-between border-t border-slate-100 px-6 py-4">
+          <span className="text-[12.5px] font-semibold text-brand-muted">
+            {selectedIds.length} mata kuliah dipilih
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13px] font-bold text-white shadow-nav-active"
+          >
+            Selesai
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

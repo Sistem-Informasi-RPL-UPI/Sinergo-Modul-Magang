@@ -1,0 +1,1290 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useSession } from "next-auth/react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import {
+  ErrorStateCard,
+  LoadingStateCard,
+} from "@/components/uis/page-state";
+import { StatusBadge } from "@/components/uis/status-badge";
+import { useCurrentUserProfileQuery } from "@/features/auths/hooks/use-auth-profile";
+import {
+  useMasterDosensQuery,
+  useMasterMatakuliahsQuery,
+} from "@/features/masters/hooks/use-masters";
+import { PendataanLockedSummary } from "@/features/pendataans/components/pendataan-locked-summary";
+import { PendataanMkPickerModal } from "@/features/pendataans/components/pendataan-mk-picker-modal";
+import { PendataanStepper } from "@/features/pendataans/components/pendataan-stepper";
+import { PendataanSummarySticky } from "@/features/pendataans/components/pendataan-summary-sticky";
+import {
+  getModeKegiatanLabel,
+  getProgramShortLabel,
+  getStatusPendataanMeta,
+  MODE_KEGIATAN_OPTIONS,
+  PROGRAM_MBKM_OPTIONS,
+} from "@/features/pendataans/components/program-mbkm-options";
+import {
+  useOwnPendataanQuery,
+  useSavePendataanDraftMutation,
+  useSubmitPendataanMutation,
+} from "@/features/pendataans/hooks/use-pendataans";
+import {
+  pendataanWizardFormSchema,
+  type PendataanWizardFormValues,
+} from "@/features/pendataans/schemas/pendataan-wizard-form.schema";
+import { useUploadFileMutation } from "@/features/uploads/hooks/use-upload-file";
+import { getApiErrorMessage } from "@/libs/axios";
+import {
+  usePendataanWizardStore,
+  type PendataanWizardStep,
+} from "@/stores/use-pendataan-wizard-store";
+import { cn } from "@/utils/cn";
+
+const EMPTY_FORM_DEFAULTS: PendataanWizardFormValues = {
+  namaInstansi: "",
+  posisi: "",
+  alamatInstansi: "",
+  kontakInstansi: "",
+  jenisProgram: "MSIB",
+  dosenPembimbingId: "",
+  modeKegiatan: "HYBRID",
+  tanggalMulai: "",
+  tanggalSelesai: "",
+  fileLoaAwalUrl: "",
+  fileLoaAwalNama: "",
+  matakuliahIds: [],
+  pernyataanBenar: false,
+};
+
+const STEP_1_FIELDS: Array<keyof PendataanWizardFormValues> = [
+  "namaInstansi",
+  "posisi",
+  "alamatInstansi",
+  "kontakInstansi",
+];
+
+const STEP_2_FIELDS: Array<keyof PendataanWizardFormValues> = [
+  "jenisProgram",
+  "fileLoaAwalUrl",
+  "fileLoaAwalNama",
+  "dosenPembimbingId",
+  "modeKegiatan",
+  "tanggalMulai",
+  "tanggalSelesai",
+];
+
+const STEP_3_FIELDS: Array<keyof PendataanWizardFormValues> = [
+  "matakuliahIds",
+];
+
+export function MahasiswaPendataanView() {
+  const { data: session } = useSession();
+  const { data: profile } = useCurrentUserProfileQuery(true);
+
+  const {
+    data: ownData,
+    isLoading: isPendataanLoading,
+    isError: isPendataanError,
+    error: pendataanError,
+    refetch: refetchPendataan,
+  } = useOwnPendataanQuery();
+
+  const { data: dosensData } = useMasterDosensQuery();
+  const { data: matakuliahsData } = useMasterMatakuliahsQuery({
+    includeRubrik: "0",
+  });
+
+  const saveDraftMutation = useSavePendataanDraftMutation();
+  const submitPendataanMutation = useSubmitPendataanMutation();
+  const uploadMutation = useUploadFileMutation();
+
+  const {
+    currentStep,
+    isMkPickerOpen,
+    mkSearchQuery,
+    setCurrentStep,
+    goPrevStep,
+    setMkPickerOpen,
+    setMkSearchQuery,
+  } = usePendataanWizardStore();
+
+  const existingPendataan = ownData?.pendataan ?? null;
+
+  const [maxReachableStep, setMaxReachableStep] =
+    useState<PendataanWizardStep>(
+      existingPendataan
+        ? existingPendataan.konversiMks.length > 0
+          ? 4
+          : 3
+        : 1,
+    );
+  const [formActionError, setFormActionError] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current);
+    }
+    toastTimerRef.current = setTimeout(() => {
+      setToastMessage(null);
+    }, 3200);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  const serverFormValues = useMemo<PendataanWizardFormValues>(
+    () =>
+      existingPendataan
+        ? {
+            namaInstansi: existingPendataan.namaInstansi,
+            posisi: existingPendataan.posisi,
+            alamatInstansi: existingPendataan.alamatInstansi,
+            kontakInstansi: existingPendataan.kontakInstansi,
+            jenisProgram: existingPendataan.jenisProgram,
+            dosenPembimbingId: existingPendataan.dosenPembimbing.id,
+            modeKegiatan: existingPendataan.modeKegiatan,
+            tanggalMulai: existingPendataan.tanggalMulai,
+            tanggalSelesai: existingPendataan.tanggalSelesai,
+            fileLoaAwalUrl: existingPendataan.fileLoaAwalUrl,
+            fileLoaAwalNama: existingPendataan.fileLoaAwalNama,
+            matakuliahIds: existingPendataan.konversiMks.map(
+              (km) => km.matakuliahId,
+            ),
+            pernyataanBenar: existingPendataan.pernyataanBenar,
+          }
+        : EMPTY_FORM_DEFAULTS,
+    [existingPendataan],
+  );
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    getValues,
+    trigger,
+    formState: { errors },
+  } = useForm<PendataanWizardFormValues>({
+    resolver: zodResolver(pendataanWizardFormSchema),
+    defaultValues: EMPTY_FORM_DEFAULTS,
+    values: serverFormValues,
+    resetOptions: {
+      keepDirtyValues: true,
+    },
+    mode: "onTouched",
+  });
+
+  const watchedJenisProgram = useWatch({ control, name: "jenisProgram" });
+  const watchedLoaUrl = useWatch({ control, name: "fileLoaAwalUrl" });
+  const watchedLoaNama = useWatch({ control, name: "fileLoaAwalNama" });
+  const rawWatchedMkIds = useWatch({ control, name: "matakuliahIds" });
+  const watchedMkIds = useMemo(
+    () => rawWatchedMkIds ?? [],
+    [rawWatchedMkIds],
+  );
+  const watchedPernyataan = useWatch({ control, name: "pernyataanBenar" });
+  const watchedValues = useWatch({ control });
+
+  const allCourses = useMemo(
+    () => matakuliahsData?.items ?? [],
+    [matakuliahsData],
+  );
+  const allDosens = useMemo(() => dosensData?.items ?? [], [dosensData]);
+
+  const selectedCourses = useMemo(
+    () => allCourses.filter((mk) => watchedMkIds.includes(mk.id)),
+    [allCourses, watchedMkIds],
+  );
+
+  const totalSks = useMemo(
+    () => selectedCourses.reduce((sum, mk) => sum + mk.sks, 0),
+    [selectedCourses],
+  );
+
+  const studentName =
+    profile?.user.nama ?? session?.user?.name ?? "Mahasiswa RPL";
+  const studentNim =
+    profile?.mahasiswa?.nim ?? session?.user?.nipNim ?? "-";
+
+  const statusMeta = getStatusPendataanMeta(existingPendataan?.statusPendataan);
+  const isLocked = Boolean(
+    existingPendataan && !existingPendataan.isEditable,
+  );
+  const effectiveMaxReachableStep: PendataanWizardStep = existingPendataan
+    ? existingPendataan.konversiMks.length > 0
+      ? 4
+      : 3
+    : maxReachableStep;
+
+  const persistDraftToServer = async (
+    values: PendataanWizardFormValues,
+  ): Promise<boolean> => {
+    if (!values.dosenPembimbingId || !values.fileLoaAwalUrl) {
+      return true;
+    }
+
+    try {
+      await saveDraftMutation.mutateAsync({
+        semesterId: ownData?.semester?.id,
+        namaInstansi: values.namaInstansi,
+        posisi: values.posisi,
+        alamatInstansi: values.alamatInstansi,
+        kontakInstansi: values.kontakInstansi,
+        jenisProgram: values.jenisProgram,
+        dosenPembimbingId: values.dosenPembimbingId,
+        modeKegiatan: values.modeKegiatan,
+        tanggalMulai: values.tanggalMulai,
+        tanggalSelesai: values.tanggalSelesai,
+        fileLoaAwalUrl: values.fileLoaAwalUrl,
+        fileLoaAwalNama: values.fileLoaAwalNama,
+        matakuliahIds: values.matakuliahIds,
+        pernyataanBenar: values.pernyataanBenar,
+      });
+      return true;
+    } catch (err: unknown) {
+      setFormActionError(
+        getApiErrorMessage(err, "Gagal menyimpan draf pendataan magang."),
+      );
+      return false;
+    }
+  };
+
+  const handleNextFromStep1 = async () => {
+    setFormActionError(null);
+    const valid = await trigger(STEP_1_FIELDS);
+    if (!valid) {
+      return;
+    }
+    setMaxReachableStep((prev) => (prev < 2 ? 2 : prev));
+    setCurrentStep(2);
+  };
+
+  const handleNextFromStep2 = async () => {
+    setFormActionError(null);
+    const valid = await trigger(STEP_2_FIELDS);
+    if (!valid) {
+      return;
+    }
+    const saved = await persistDraftToServer(getValues());
+    if (!saved) {
+      return;
+    }
+    setMaxReachableStep((prev) => (prev < 3 ? 3 : prev));
+    setCurrentStep(3);
+    showToast("Draf informasi program dan LOA tersimpan.");
+  };
+
+  const handleNextFromStep3 = async () => {
+    setFormActionError(null);
+    const valid = await trigger(STEP_3_FIELDS);
+    if (!valid) {
+      return;
+    }
+    const saved = await persistDraftToServer(getValues());
+    if (!saved) {
+      return;
+    }
+    setMaxReachableStep(4);
+    setCurrentStep(4);
+    showToast("Draf pemetaan mata kuliah konversi tersimpan.");
+  };
+
+  const handleLoaFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+
+    setFormActionError(null);
+    try {
+      const uploaded = await uploadMutation.mutateAsync({
+        file,
+        category: "loa-awal",
+      });
+      setValue("fileLoaAwalUrl", uploaded.fileUrl, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+      setValue("fileLoaAwalNama", uploaded.originalName, {
+        shouldValidate: true,
+        shouldDirty: true,
+      });
+      showToast(`Berkas ${uploaded.originalName} berhasil diunggah.`);
+    } catch (err: unknown) {
+      setFormActionError(
+        getApiErrorMessage(
+          err,
+          "Gagal mengunggah LOA. Pastikan format PDF/JPG/PNG maksimal 10 MB.",
+        ),
+      );
+    }
+  };
+
+  const handleToggleCourse = (courseId: string) => {
+    const current = getValues("matakuliahIds");
+    const next = current.includes(courseId)
+      ? current.filter((id) => id !== courseId)
+      : [...current, courseId];
+    setValue("matakuliahIds", next, {
+      shouldValidate: true,
+      shouldDirty: true,
+    });
+  };
+
+  const onValidSubmit = async (values: PendataanWizardFormValues) => {
+    setFormActionError(null);
+    if (!values.pernyataanBenar) {
+      setFormActionError(
+        "Anda wajib mencentang pernyataan keabsahan data sebelum mengirim pendataan.",
+      );
+      return;
+    }
+
+    try {
+      await submitPendataanMutation.mutateAsync({
+        semesterId: ownData?.semester?.id,
+        namaInstansi: values.namaInstansi,
+        posisi: values.posisi,
+        alamatInstansi: values.alamatInstansi,
+        kontakInstansi: values.kontakInstansi,
+        jenisProgram: values.jenisProgram,
+        dosenPembimbingId: values.dosenPembimbingId,
+        modeKegiatan: values.modeKegiatan,
+        tanggalMulai: values.tanggalMulai,
+        tanggalSelesai: values.tanggalSelesai,
+        fileLoaAwalUrl: values.fileLoaAwalUrl,
+        fileLoaAwalNama: values.fileLoaAwalNama,
+        matakuliahIds: values.matakuliahIds,
+        pernyataanBenar: true,
+      });
+      showToast("Pendataan magang berhasil dikirim untuk diverifikasi Admin Prodi.");
+    } catch (err: unknown) {
+      setFormActionError(
+        getApiErrorMessage(err, "Gagal mengirimkan pendataan magang."),
+      );
+    }
+  };
+
+  const selectedDosenName =
+    allDosens.find((d) => d.id === watchedValues.dosenPembimbingId)
+      ?.namaBergelar ?? "-";
+
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink">
+            Pendataan Magang
+          </h1>
+          <p className="mt-0.5 text-[13.5px] text-brand-muted">
+            Lengkapi informasi program dan pemetaan mata kuliahmu.
+          </p>
+        </div>
+
+        <StatusBadge tone={statusMeta.tone}>{statusMeta.label}</StatusBadge>
+      </div>
+
+      {isPendataanLoading ? (
+        <LoadingStateCard title="Memuat data pendataan magang" rows={4} />
+      ) : isPendataanError ? (
+        <ErrorStateCard
+          title="Gagal memuat data pendataan"
+          message={getApiErrorMessage(
+            pendataanError,
+            "Terjadi kendala saat mengambil status pendataan magang Anda.",
+          )}
+          onRetry={() => void refetchPendataan()}
+        />
+      ) : !ownData?.semester ? (
+        <ErrorStateCard
+          title="Periode semester aktif belum tersedia"
+          message="Admin atau Kaprodi belum mengaktifkan periode semester berjalan pada sistem."
+        />
+      ) : isLocked && existingPendataan ? (
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <PendataanLockedSummary pendataan={existingPendataan} />
+          <PendataanSummarySticky
+            studentName={studentName}
+            studentNim={studentNim}
+            semesterName={ownData.semester.namaSemester}
+            totalCourses={existingPendataan.totalMkKonversi}
+            totalSks={existingPendataan.totalSksKonversi}
+            statusPendataan={existingPendataan.statusPendataan}
+          />
+        </div>
+      ) : (
+        <>
+          {existingPendataan?.statusPendataan === "PERLU_REVISI" &&
+          existingPendataan.catatanRevisi ? (
+            <div
+              role="alert"
+              className="rounded-[18px] border border-[#FECACA] bg-[#FEF2F2] px-5 py-4"
+            >
+              <p className="text-[13.5px] font-bold text-[#991B1B]">
+                Catatan Revisi dari Admin Prodi
+              </p>
+              <p className="mt-1 text-[13px] text-[#7F1D1D]">
+                {existingPendataan.catatanRevisi}
+              </p>
+            </div>
+          ) : null}
+
+          <PendataanStepper
+            currentStep={currentStep}
+            maxReachableStep={effectiveMaxReachableStep}
+            onSelectStep={setCurrentStep}
+          />
+
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+            <form
+              onSubmit={(event) => {
+                void handleSubmit(onValidSubmit)(event);
+              }}
+              noValidate
+              className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card sm:p-7"
+            >
+              {formActionError ? (
+                <div
+                  role="alert"
+                  className="mb-5 rounded-[14px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] font-medium text-[#991B1B]"
+                >
+                  {formActionError}
+                </div>
+              ) : null}
+
+              {/* STEP 1: DATA INSTANSI */}
+              {currentStep === 1 ? (
+                <div className="space-y-5">
+                  <div className="flex items-center gap-3.5">
+                    <div
+                      aria-hidden="true"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-5 w-5"
+                      >
+                        <rect x="4" y="2" width="16" height="20" rx="2" />
+                        <path d="M9 22v-4h6v4" />
+                        <path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M16 10h.01M8 10h.01" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+                        Informasi Tempat Magang
+                      </h2>
+                      <p className="text-[12.5px] text-brand-muted">
+                        Masukkan data sesuai Letter of Acceptance.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="namaInstansi"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                      >
+                        Nama instansi
+                      </label>
+                      <input
+                        id="namaInstansi"
+                        type="text"
+                        placeholder="Contoh: PT Telkom Indonesia"
+                        {...register("namaInstansi")}
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal"
+                      />
+                      {errors.namaInstansi ? (
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                          {errors.namaInstansi.message}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="posisi"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                      >
+                        Posisi
+                      </label>
+                      <input
+                        id="posisi"
+                        type="text"
+                        placeholder="Contoh: UI/UX Designer Intern"
+                        {...register("posisi")}
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal"
+                      />
+                      {errors.posisi ? (
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                          {errors.posisi.message}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="alamatInstansi"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                      >
+                        Alamat instansi
+                      </label>
+                      <textarea
+                        id="alamatInstansi"
+                        rows={3}
+                        placeholder="Jl. Japati No. 1, Bandung, Jawa Barat"
+                        {...register("alamatInstansi")}
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal"
+                      />
+                      {errors.alamatInstansi ? (
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                          {errors.alamatInstansi.message}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="kontakInstansi"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                      >
+                        Kontak instansi
+                      </label>
+                      <input
+                        id="kontakInstansi"
+                        type="text"
+                        placeholder="talent@perusahaan.co.id atau nomor HRD"
+                        {...register("kontakInstansi")}
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal"
+                      />
+                      {errors.kontakInstansi ? (
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                          {errors.kontakInstansi.message}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end border-t border-slate-100 pt-5">
+                    <button
+                      type="button"
+                      onClick={() => void handleNextFromStep1()}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95"
+                    >
+                      <span>Simpan &amp; lanjutkan</span>
+                      <span aria-hidden="true">&rsaquo;</span>
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {/* STEP 2: PROGRAM & PERIODE */}
+              {currentStep === 2 ? (
+                <div className="space-y-6">
+                  <div className="flex items-center gap-3.5">
+                    <div
+                      aria-hidden="true"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-5 w-5"
+                      >
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <line x1="16" y1="2" x2="16" y2="6" />
+                        <line x1="8" y1="2" x2="8" y2="6" />
+                        <line x1="3" y1="10" x2="21" y2="10" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+                        Program &amp; Periode Magang
+                      </h2>
+                      <p className="text-[12.5px] text-brand-muted">
+                        Tentukan skema program, pembimbing, dan durasi
+                        kegiatan.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div>
+                    <p className="mb-2.5 text-[12.5px] font-bold text-brand-ink">
+                      Pilih Program
+                    </p>
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                      {PROGRAM_MBKM_OPTIONS.map((option) => {
+                        const isSelected = watchedJenisProgram === option.value;
+                        return (
+                          <button
+                            key={option.value}
+                            type="button"
+                            onClick={() =>
+                              setValue("jenisProgram", option.value, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                              })
+                            }
+                            aria-pressed={isSelected}
+                            className={cn(
+                              "flex items-start gap-3 rounded-[16px] border p-4 text-left transition-all",
+                              isSelected
+                                ? "border-brand-royal bg-brand-soft/60 ring-1 ring-brand-royal"
+                                : "border-brand-border bg-white hover:border-brand-royal/50",
+                            )}
+                          >
+                            <span
+                              className={cn(
+                                "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold",
+                                isSelected
+                                  ? "bg-brand-royal text-white"
+                                  : "bg-brand-soft text-brand-royal",
+                              )}
+                            >
+                              {option.code}
+                            </span>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-[13px] font-bold text-brand-ink">
+                                {option.title}
+                              </p>
+                              <p className="mt-1 line-clamp-3 text-[11.5px] leading-relaxed text-brand-muted">
+                                {option.description}
+                              </p>
+                            </div>
+                            <span
+                              aria-hidden="true"
+                              className={cn(
+                                "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
+                                isSelected
+                                  ? "border-brand-royal bg-brand-royal text-white"
+                                  : "border-slate-300 bg-white",
+                              )}
+                            >
+                              {isSelected ? (
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  fill="none"
+                                  stroke="currentColor"
+                                  strokeWidth={3}
+                                  strokeLinecap="round"
+                                  strokeLinejoin="round"
+                                  className="h-3 w-3"
+                                >
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                              ) : null}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Upload LOA */}
+                  <div className="rounded-[18px] border border-brand-border bg-white p-4 sm:p-5">
+                    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="text-[13.5px] font-bold text-brand-ink">
+                          Letter of Acceptance
+                        </p>
+                        <p className="text-[11.5px] text-brand-muted">
+                          Bukti resmi bahwa kamu telah diterima pada program.
+                        </p>
+                      </div>
+                      <StatusBadge
+                        tone={watchedLoaUrl ? "success" : "warning"}
+                      >
+                        {watchedLoaUrl ? "Terunggah" : "Wajib diunggah"}
+                      </StatusBadge>
+                    </div>
+
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".pdf,.jpg,.jpeg,.png"
+                      onChange={handleLoaFileChange}
+                      className="sr-only"
+                    />
+
+                    <div className="flex flex-col items-start justify-between gap-3 rounded-[14px] border border-dashed border-slate-300 bg-brand-soft/40 p-4 sm:flex-row sm:items-center">
+                      <div className="min-w-0">
+                        <p className="truncate text-[13px] font-bold text-brand-ink">
+                          {watchedLoaNama
+                            ? watchedLoaNama
+                            : "Klik atau letakkan Letter of Acceptance di sini"}
+                        </p>
+                        <p className="text-[11.5px] text-brand-muted">
+                          {watchedLoaUrl
+                            ? "Berkas LOA siap digunakan untuk verifikasi dan pratinjau."
+                            : "PDF, JPG, atau PNG · Maksimal 10 MB"}
+                        </p>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2">
+                        {watchedLoaUrl ? (
+                          <a
+                            href={watchedLoaUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-4 py-2 text-[12.5px] font-bold text-brand-ink hover:border-brand-royal hover:text-brand-royal"
+                          >
+                            Lihat
+                          </a>
+                        ) : null}
+                        <button
+                          type="button"
+                          disabled={uploadMutation.isPending}
+                          onClick={() => fileInputRef.current?.click()}
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand-soft px-4 py-2 text-[12.5px] font-bold text-brand-royal transition-colors hover:bg-brand-royal hover:text-white disabled:opacity-60"
+                        >
+                          {uploadMutation.isPending
+                            ? "Mengunggah..."
+                            : watchedLoaUrl
+                              ? "Ganti berkas"
+                              : "Pilih berkas"}
+                        </button>
+                      </div>
+                    </div>
+                    {errors.fileLoaAwalUrl ? (
+                      <p className="mt-1.5 text-[12px] font-medium text-[#B91C1C]">
+                        {errors.fileLoaAwalUrl.message}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="dosenPembimbingId"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                      >
+                        Dosen pembimbing
+                      </label>
+                      <select
+                        id="dosenPembimbingId"
+                        {...register("dosenPembimbingId")}
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal"
+                      >
+                        <option value="">Pilih dosen pembimbing UPI</option>
+                        {allDosens.map((dosen) => (
+                          <option key={dosen.id} value={dosen.id}>
+                            {dosen.namaBergelar}
+                          </option>
+                        ))}
+                      </select>
+                      {errors.dosenPembimbingId ? (
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                          {errors.dosenPembimbingId.message}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="modeKegiatan"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                      >
+                        Mode kegiatan
+                      </label>
+                      <select
+                        id="modeKegiatan"
+                        {...register("modeKegiatan")}
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal"
+                      >
+                        {MODE_KEGIATAN_OPTIONS.map((mode) => (
+                          <option key={mode.value} value={mode.value}>
+                            {mode.label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="tanggalMulai"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                      >
+                        Tanggal mulai
+                      </label>
+                      <input
+                        id="tanggalMulai"
+                        type="date"
+                        {...register("tanggalMulai")}
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal"
+                      />
+                      {errors.tanggalMulai ? (
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                          {errors.tanggalMulai.message}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="tanggalSelesai"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                      >
+                        Tanggal selesai
+                      </label>
+                      <input
+                        id="tanggalSelesai"
+                        type="date"
+                        {...register("tanggalSelesai")}
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal"
+                      />
+                      {errors.tanggalSelesai ? (
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                          {errors.tanggalSelesai.message}
+                        </p>
+                      ) : null}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5 sm:justify-end">
+                    <button
+                      type="button"
+                      onClick={goPrevStep}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-6 py-2.5 text-[13.5px] font-bold text-brand-ink hover:bg-brand-soft"
+                    >
+                      Kembali
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saveDraftMutation.isPending}
+                      onClick={() => void handleNextFromStep2()}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95 disabled:opacity-60"
+                    >
+                      <span>
+                        {saveDraftMutation.isPending
+                          ? "Menyimpan..."
+                          : "Simpan & lanjutkan"}
+                      </span>
+                      <span aria-hidden="true">&rsaquo;</span>
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {/* STEP 3: KONVERSI MATA KULIAH */}
+              {currentStep === 3 ? (
+                <div className="space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-3.5">
+                      <div
+                        aria-hidden="true"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal"
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={2}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="h-5 w-5"
+                        >
+                          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                        </svg>
+                      </div>
+                      <div>
+                        <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+                          Pemetaan Konversi Mata Kuliah
+                        </h2>
+                        <p className="text-[12.5px] text-brand-muted">
+                          Pilih mata kuliah yang relevan dengan aktivitas
+                          magang.
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => setMkPickerOpen(true)}
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-brand-border bg-white px-4 py-2 text-[13px] font-bold text-brand-ink transition-colors hover:border-brand-royal hover:text-brand-royal"
+                    >
+                      <span>+</span>
+                      <span>Tambah MK</span>
+                    </button>
+                  </div>
+
+                  <div className="overflow-hidden rounded-[16px] border border-brand-border/80">
+                    <div className="grid grid-cols-[minmax(0,1fr)_80px_48px] items-center bg-brand-soft px-4 py-2.5 text-[11.5px] font-bold text-brand-muted">
+                      <span>Mata kuliah</span>
+                      <span>SKS</span>
+                      <span className="sr-only">Hapus</span>
+                    </div>
+
+                    {selectedCourses.length === 0 ? (
+                      <div className="px-4 py-8 text-center">
+                        <p className="text-[13.5px] font-semibold text-brand-ink">
+                          Belum ada mata kuliah konversi yang dipilih
+                        </p>
+                        <p className="mt-1 text-[12.5px] text-brand-muted">
+                          Tekan tombol + Tambah MK di kanan atas untuk memilih
+                          minimal 1 mata kuliah.
+                        </p>
+                      </div>
+                    ) : (
+                      <ul className="divide-y divide-slate-100">
+                        {selectedCourses.map((mk) => (
+                          <li
+                            key={mk.id}
+                            className="grid grid-cols-[minmax(0,1fr)_80px_48px] items-center gap-2 px-4 py-3.5"
+                          >
+                            <div className="min-w-0">
+                              <p className="font-heading text-[13.5px] font-extrabold text-brand-ink">
+                                {mk.kodeMk}
+                              </p>
+                              <p className="truncate text-[12px] text-brand-muted">
+                                {mk.namaMk} · {mk.dosenPengampu.namaBergelar}
+                              </p>
+                            </div>
+                            <span className="text-[13px] font-bold text-brand-ink">
+                              {mk.sks} SKS
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => handleToggleCourse(mk.id)}
+                              aria-label={`Hapus ${mk.kodeMk} ${mk.namaMk}`}
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-border text-[#B91C1C] transition-colors hover:border-[#B91C1C] hover:bg-[#FEE2E2]"
+                            >
+                              <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth={2}
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                className="h-4 w-4"
+                                aria-hidden="true"
+                              >
+                                <polyline points="3 6 5 6 21 6" />
+                                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                              </svg>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+
+                  {errors.matakuliahIds ? (
+                    <p className="text-[12px] font-medium text-[#B91C1C]">
+                      {errors.matakuliahIds.message}
+                    </p>
+                  ) : null}
+
+                  <div className="flex flex-wrap items-center justify-end gap-8 rounded-[14px] bg-brand-soft px-5 py-3.5">
+                    <div>
+                      <span className="block text-[11px] font-medium text-brand-muted">
+                        Total mata kuliah
+                      </span>
+                      <strong className="font-heading text-[14px] font-extrabold text-brand-ink">
+                        {selectedCourses.length} mata kuliah
+                      </strong>
+                    </div>
+                    <div>
+                      <span className="block text-[11px] font-medium text-brand-muted">
+                        Total konversi
+                      </span>
+                      <strong className="font-heading text-[14px] font-extrabold text-brand-ink">
+                        {totalSks} SKS
+                      </strong>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5 sm:justify-end">
+                    <button
+                      type="button"
+                      onClick={goPrevStep}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-6 py-2.5 text-[13.5px] font-bold text-brand-ink hover:bg-brand-soft"
+                    >
+                      Kembali
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saveDraftMutation.isPending}
+                      onClick={() => void handleNextFromStep3()}
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95 disabled:opacity-60"
+                    >
+                      <span>
+                        {saveDraftMutation.isPending
+                          ? "Menyimpan..."
+                          : "Simpan & lanjutkan"}
+                      </span>
+                      <span aria-hidden="true">&rsaquo;</span>
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+
+              {/* STEP 4: KONFIRMASI PENDATAAN */}
+              {currentStep === 4 ? (
+                <div className="space-y-5">
+                  <div className="flex items-center gap-3.5">
+                    <div
+                      aria-hidden="true"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-5 w-5"
+                      >
+                        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                        <rect x="9" y="3" width="6" height="4" rx="1" />
+                        <path d="m9 14 2 2 4-4" />
+                      </svg>
+                    </div>
+                    <div>
+                      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+                        Konfirmasi Pendataan
+                      </h2>
+                      <p className="text-[12.5px] text-brand-muted">
+                        Periksa kembali informasi sebelum dikirim untuk
+                        verifikasi.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 rounded-[16px] bg-[#ECFDF5] px-4 py-3.5">
+                    <span
+                      aria-hidden="true"
+                      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#047857] text-white"
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.6}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-4 w-4"
+                      >
+                        <polyline points="20 6 9 17 4 12" />
+                      </svg>
+                    </span>
+                    <div>
+                      <p className="text-[13.5px] font-bold text-[#065F46]">
+                        Seluruh data wajib sudah terisi
+                      </p>
+                      <p className="text-[12px] text-[#047857]">
+                        Setelah dikirim, perubahan memerlukan persetujuan Admin
+                        Prodi.
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="rounded-[16px] border border-brand-border/80 p-4">
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <h3 className="font-heading text-[13.5px] font-extrabold text-brand-ink">
+                          Data Instansi
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => setCurrentStep(1)}
+                          className="text-[12px] font-bold text-brand-royal hover:underline"
+                        >
+                          Ubah
+                        </button>
+                      </div>
+                      <dl className="space-y-1.5 text-[12.5px]">
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-brand-muted">Instansi</dt>
+                          <dd className="text-right font-bold text-brand-ink">
+                            {watchedValues.namaInstansi}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-brand-muted">Posisi</dt>
+                          <dd className="text-right font-bold text-brand-ink">
+                            {watchedValues.posisi}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-brand-muted">Kontak</dt>
+                          <dd className="text-right font-semibold text-brand-ink break-all">
+                            {watchedValues.kontakInstansi}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+
+                    <div className="rounded-[16px] border border-brand-border/80 p-4">
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <h3 className="font-heading text-[13.5px] font-extrabold text-brand-ink">
+                          Program &amp; Periode
+                        </h3>
+                        <button
+                          type="button"
+                          onClick={() => setCurrentStep(2)}
+                          className="text-[12px] font-bold text-brand-royal hover:underline"
+                        >
+                          Ubah
+                        </button>
+                      </div>
+                      <dl className="space-y-1.5 text-[12.5px]">
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-brand-muted">Program</dt>
+                          <dd className="text-right font-bold text-brand-ink">
+                            {watchedValues.jenisProgram
+                              ? getProgramShortLabel(watchedValues.jenisProgram)
+                              : "-"}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-brand-muted">Mode</dt>
+                          <dd className="text-right font-bold text-brand-ink">
+                            {watchedValues.modeKegiatan
+                              ? getModeKegiatanLabel(watchedValues.modeKegiatan)
+                              : "-"}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-brand-muted">Pembimbing</dt>
+                          <dd className="text-right font-bold text-brand-ink">
+                            {selectedDosenName}
+                          </dd>
+                        </div>
+                      </dl>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[16px] border border-brand-border/80 p-4">
+                    <div className="mb-3 flex items-center justify-between gap-2">
+                      <h3 className="font-heading text-[13.5px] font-extrabold text-brand-ink">
+                        Konversi Mata Kuliah
+                      </h3>
+                      <button
+                        type="button"
+                        onClick={() => setCurrentStep(3)}
+                        className="text-[12px] font-bold text-brand-royal hover:underline"
+                      >
+                        Ubah
+                      </button>
+                    </div>
+                    <ul className="space-y-2">
+                      {selectedCourses.map((mk) => (
+                        <li
+                          key={mk.id}
+                          className="flex items-center justify-between gap-3 rounded-[10px] bg-brand-soft px-3.5 py-2 text-[12.5px]"
+                        >
+                          <span className="truncate font-semibold text-brand-ink">
+                            <strong className="mr-2 font-extrabold">
+                              {mk.kodeMk}
+                            </strong>
+                            {mk.namaMk} · {mk.dosenPengampu.namaBergelar}
+                          </span>
+                          <span className="shrink-0 font-extrabold text-brand-royal">
+                            {mk.sks} SKS
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <label
+                    htmlFor="pernyataanBenar"
+                    className="flex min-h-[48px] items-center gap-3 rounded-[14px] bg-[#FFFBEB] px-4 py-3 text-[13px] font-semibold text-brand-ink"
+                  >
+                    <input
+                      id="pernyataanBenar"
+                      type="checkbox"
+                      {...register("pernyataanBenar")}
+                      className="h-4 w-4 shrink-0 accent-brand-royal"
+                    />
+                    <span>
+                      Saya menyatakan data yang diisi benar dan dapat
+                      dipertanggungjawabkan.
+                    </span>
+                  </label>
+
+                  <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5 sm:justify-end">
+                    <button
+                      type="button"
+                      onClick={goPrevStep}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-6 py-2.5 text-[13.5px] font-bold text-brand-ink hover:bg-brand-soft"
+                    >
+                      Kembali
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={
+                        !watchedPernyataan || submitPendataanMutation.isPending
+                      }
+                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95 disabled:opacity-50"
+                    >
+                      <span>
+                        {submitPendataanMutation.isPending
+                          ? "Mengirim..."
+                          : "Kirim pendataan"}
+                      </span>
+                      <span aria-hidden="true">✓</span>
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+            </form>
+
+            <PendataanSummarySticky
+              studentName={studentName}
+              studentNim={studentNim}
+              semesterName={ownData.semester.namaSemester}
+              totalCourses={selectedCourses.length}
+              totalSks={totalSks}
+              statusPendataan={existingPendataan?.statusPendataan}
+            />
+          </div>
+        </>
+      )}
+
+      <PendataanMkPickerModal
+        isOpen={isMkPickerOpen}
+        courses={allCourses}
+        selectedIds={watchedMkIds}
+        searchQuery={mkSearchQuery}
+        onSearchChange={setMkSearchQuery}
+        onToggleCourse={handleToggleCourse}
+        onClose={() => setMkPickerOpen(false)}
+      />
+
+      {toastMessage ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-6 right-6 z-[80] max-w-sm rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)]"
+        >
+          {toastMessage}
+        </div>
+      ) : null}
+    </div>
+  );
+}
