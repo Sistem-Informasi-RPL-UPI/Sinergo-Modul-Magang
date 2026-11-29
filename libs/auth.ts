@@ -24,12 +24,27 @@ type SacibiruTokenResponse = {
   [key: string]: unknown;
 };
 
+function resolveAppBaseUrl(): string {
+  const configured = process.env.NEXTAUTH_URL?.trim();
+  if (configured) {
+    return configured.replace(/\/+$/, "");
+  }
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProd) {
+    return `https://${vercelProd.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
+  const vercelPreview = process.env.VERCEL_URL?.trim();
+  if (vercelPreview) {
+    return `https://${vercelPreview.replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
+  return "http://localhost:3000";
+}
+
 const ssoUrl = (process.env.SSO_URL ?? "https://verval-two.vercel.app").replace(/\/+$/, "");
 const ssoClientId = process.env.SSO_CLIENT_ID ?? "sinergo-modul-magang";
 const ssoClientSecret = process.env.SSO_CLIENT_SECRET ?? "";
 const ssoRedirectUri =
-  process.env.SSO_REDIRECT_URI ??
-  `${(process.env.NEXTAUTH_URL ?? "http://localhost:3000").replace(/\/+$/, "")}/api/auth/callback/sacibiru`;
+  process.env.SSO_REDIRECT_URI ?? `${resolveAppBaseUrl()}/api/auth/callback/sacibiru`;
 
 // Cache JWKS selama 5 menit sesuai spesifikasi SSO SACIBIRU dan otomatis muat ulang saat bertemu kid baru.
 const jwks = createRemoteJWKSet(new URL("/api/sso/jwks", ssoUrl), {
@@ -496,10 +511,7 @@ export async function requireRoleSession(
 
 export function buildSsoLogoutUrl(options?: { reloginToModule?: boolean }): string {
   if (options?.reloginToModule) {
-    const baseUrl = (process.env.NEXTAUTH_URL ?? "http://localhost:3000").replace(
-      /\/+$/,
-      "",
-    );
+    const baseUrl = resolveAppBaseUrl();
     const reloginLogoutUrl = new URL("/api/sso/logout", ssoUrl);
     reloginLogoutUrl.searchParams.set("client_id", ssoClientId);
     reloginLogoutUrl.searchParams.set("post_logout_redirect_uri", `${baseUrl}/`);
