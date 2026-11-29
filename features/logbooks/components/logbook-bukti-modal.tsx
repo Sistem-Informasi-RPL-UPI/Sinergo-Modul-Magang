@@ -1,0 +1,168 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { CloseCrossIcon } from "@/components/layouts/nav-icons";
+import { StatusBadge } from "@/components/uis/status-badge";
+import type { LogbookItemDto } from "@/features/logbooks/types/logbook.type";
+
+interface LogbookBuktiModalProps {
+  logbook: LogbookItemDto | null;
+  onClose: () => void;
+}
+
+const modalDateFormatter = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+function formatLogbookDate(raw: string): string {
+  const parsed = new Date(raw);
+  if (Number.isNaN(parsed.getTime())) {
+    return raw;
+  }
+  return modalDateFormatter.format(parsed);
+}
+
+export function LogbookBuktiModal({
+  logbook,
+  onClose,
+}: LogbookBuktiModalProps) {
+  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!logbook) {
+      return;
+    }
+
+    closeBtnRef.current?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [logbook, onClose]);
+
+  if (!logbook) {
+    return null;
+  }
+
+  const statusBadge =
+    logbook.statusValidasi === "TERVALIDASI"
+      ? { label: "Tervalidasi", tone: "success" as const }
+      : logbook.statusValidasi === "PERLU_REVISI"
+        ? { label: "Perlu revisi", tone: "danger" as const }
+        : { label: "Menunggu validasi", tone: "warning" as const };
+
+  return (
+    <div
+      className="fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[4px]"
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="bukti-modal-title"
+        className="max-h-[90dvh] w-full max-w-[540px] overflow-y-auto rounded-[24px] bg-white shadow-[0_24px_48px_rgba(15,23,42,0.22)]"
+      >
+        <div className="flex items-start justify-between gap-4 bg-gradient-to-r from-brand-deep to-brand-bright px-6 py-5 text-white">
+          <div>
+            <h3
+              id="bukti-modal-title"
+              className="font-heading text-[18px] font-extrabold"
+            >
+              Detail &amp; Bukti Kegiatan
+            </h3>
+            <p className="mt-0.5 text-[12.5px] text-white/85">
+              {formatLogbookDate(logbook.tanggal)} · Minggu {logbook.mingguKe}
+            </p>
+          </div>
+
+          <button
+            ref={closeBtnRef}
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup pratinjau bukti"
+            className="inline-flex h-11 w-11 -mr-2 -mt-1 shrink-0 items-center justify-center rounded-full bg-white/20 text-white transition-colors hover:bg-white/30"
+          >
+            <CloseCrossIcon className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="space-y-4 p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <StatusBadge tone="info">
+              {logbook.jenisCatatan === "REKAP_BULANAN"
+                ? "Rekap Bulanan"
+                : "Mingguan"}
+            </StatusBadge>
+            <StatusBadge tone={statusBadge.tone}>
+              {statusBadge.label}
+            </StatusBadge>
+          </div>
+
+          <div>
+            <p className="text-[11.5px] font-bold text-brand-muted">
+              Deskripsi Kegiatan
+            </p>
+            <p className="mt-1 whitespace-pre-line text-[13.5px] leading-relaxed text-brand-ink">
+              {logbook.deskripsiKegiatan}
+            </p>
+          </div>
+
+          {logbook.catatanPembimbing ? (
+            <div className="rounded-[14px] border border-brand-border bg-brand-soft p-3.5">
+              <p className="text-[11.5px] font-bold text-brand-ink">
+                Catatan Dosen Pembimbing
+              </p>
+              <p className="mt-1 text-[13px] text-brand-muted">
+                {logbook.catatanPembimbing}
+              </p>
+            </div>
+          ) : null}
+
+          <div>
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <p className="text-[11.5px] font-bold text-brand-muted">
+                Foto Bukti ({logbook.namaFileBukti})
+              </p>
+              <a
+                href={logbook.fotoBuktiUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[12px] font-bold text-brand-royal hover:underline"
+              >
+                Buka ukuran penuh
+              </a>
+            </div>
+            <div className="overflow-hidden rounded-[16px] border border-brand-border bg-brand-soft">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={logbook.fotoBuktiUrl}
+                alt={`Bukti logbook ${logbook.namaFileBukti}`}
+                className="max-h-[300px] w-full object-contain"
+              />
+            </div>
+          </div>
+
+          <div className="flex justify-end border-t border-slate-100 pt-4">
+            <button
+              type="button"
+              onClick={onClose}
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2 text-[13px] font-bold text-white shadow-nav-active"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
