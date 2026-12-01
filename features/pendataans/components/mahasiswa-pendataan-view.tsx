@@ -47,6 +47,7 @@ const EMPTY_FORM_DEFAULTS: PendataanWizardFormValues = {
   posisi: "",
   alamatInstansi: "",
   kontakInstansi: "",
+  pembimbingLapangan: "",
   jenisProgram: "MSIB",
   dosenPembimbingId: "",
   modeKegiatan: "HYBRID",
@@ -63,6 +64,7 @@ const STEP_1_FIELDS: Array<keyof PendataanWizardFormValues> = [
   "posisi",
   "alamatInstansi",
   "kontakInstansi",
+  "pembimbingLapangan",
 ];
 
 const STEP_2_FIELDS: Array<keyof PendataanWizardFormValues> = [
@@ -152,6 +154,7 @@ export function MahasiswaPendataanView() {
             posisi: existingPendataan.posisi,
             alamatInstansi: existingPendataan.alamatInstansi,
             kontakInstansi: existingPendataan.kontakInstansi,
+            pembimbingLapangan: existingPendataan.pembimbingLapangan ?? "",
             jenisProgram: existingPendataan.jenisProgram,
             dosenPembimbingId: existingPendataan.dosenPembimbing.id,
             modeKegiatan: existingPendataan.modeKegiatan,
@@ -242,6 +245,7 @@ export function MahasiswaPendataanView() {
         posisi: values.posisi,
         alamatInstansi: values.alamatInstansi,
         kontakInstansi: values.kontakInstansi,
+        pembimbingLapangan: values.pembimbingLapangan,
         jenisProgram: values.jenisProgram,
         dosenPembimbingId: values.dosenPembimbingId,
         modeKegiatan: values.modeKegiatan,
@@ -360,6 +364,7 @@ export function MahasiswaPendataanView() {
         posisi: values.posisi,
         alamatInstansi: values.alamatInstansi,
         kontakInstansi: values.kontakInstansi,
+        pembimbingLapangan: values.pembimbingLapangan,
         jenisProgram: values.jenisProgram,
         dosenPembimbingId: values.dosenPembimbingId,
         modeKegiatan: values.modeKegiatan,
@@ -578,6 +583,27 @@ export function MahasiswaPendataanView() {
                       {errors.kontakInstansi ? (
                         <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
                           {errors.kontakInstansi.message}
+                        </p>
+                      ) : null}
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label
+                        htmlFor="pembimbingLapangan"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                      >
+                        Pembimbing lapangan (mentor instansi)
+                      </label>
+                      <input
+                        id="pembimbingLapangan"
+                        type="text"
+                        placeholder="Contoh: Bapak Arif Budiman, S.T."
+                        {...register("pembimbingLapangan")}
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal"
+                      />
+                      {errors.pembimbingLapangan ? (
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                          {errors.pembimbingLapangan.message}
                         </p>
                       ) : null}
                     </div>
@@ -1133,6 +1159,14 @@ export function MahasiswaPendataanView() {
                           <dt className="text-brand-muted">Kontak</dt>
                           <dd className="text-right font-semibold text-brand-ink break-all">
                             {watchedValues.kontakInstansi}
+                          </dd>
+                        </div>
+                        <div className="flex justify-between gap-2">
+                          <dt className="text-brand-muted">
+                            Pembimbing lapangan
+                          </dt>
+                          <dd className="text-right font-bold text-brand-ink">
+                            {watchedValues.pembimbingLapangan || "-"}
                           </dd>
                         </div>
                       </dl>

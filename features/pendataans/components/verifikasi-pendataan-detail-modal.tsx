@@ -7,7 +7,6 @@ import {
   useDecideVerifikasiMutation,
   useRekapPendataanDetailQuery,
 } from "@/features/pendataans/hooks/use-pendataans";
-import { useGenerateDrafSkMutation } from "@/features/pendataans/hooks/use-sks";
 import { getApiErrorMessage } from "@/libs/axios";
 import { cn } from "@/utils/cn";
 
@@ -15,6 +14,7 @@ interface VerifikasiPendataanDetailModalProps {
   pendataanId: string | null;
   onClose: () => void;
   onSuccessMessage: (message: string) => void;
+  onOpenSkForStudent?: (pendataanId: string) => void;
 }
 
 const STATUS_BADGE_MAP = {
@@ -28,11 +28,11 @@ export function VerifikasiPendataanDetailModal({
   pendataanId,
   onClose,
   onSuccessMessage,
+  onOpenSkForStudent,
 }: VerifikasiPendataanDetailModalProps) {
   const { data, isLoading, isError, error, refetch } =
     useRekapPendataanDetailQuery(pendataanId);
   const decideMutation = useDecideVerifikasiMutation();
-  const generateSkMutation = useGenerateDrafSkMutation();
 
   const [catatanRevisi, setCatatanRevisi] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
@@ -97,31 +97,6 @@ export function VerifikasiPendataanDetailModal({
     }
   };
 
-  const handleGenerateSingleSk = async () => {
-    setActionError(null);
-    try {
-      const jenisSks: Array<
-        "SK_PENUGASAN" | "SK_PEMBIMBING" | "SK_KUNJUNG_LAPANGAN"
-      > = data?.dosenKunjung
-        ? ["SK_PENUGASAN", "SK_PEMBIMBING", "SK_KUNJUNG_LAPANGAN"]
-        : ["SK_PENUGASAN", "SK_PEMBIMBING"];
-
-      const res = await generateSkMutation.mutateAsync({
-        pendataanId,
-        batchSemester: false,
-        jenisSks,
-      });
-      onSuccessMessage(
-        `Berhasil membuat ${res.generatedCount} draf SK untuk mahasiswa ini.`,
-      );
-      void refetch();
-    } catch (err) {
-      setActionError(
-        getApiErrorMessage(err, "Gagal membuat draf SK mahasiswa."),
-      );
-    }
-  };
-
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
@@ -143,8 +118,8 @@ export function VerifikasiPendataanDetailModal({
               Detail Pendataan &amp; Verifikasi
             </h2>
             <p className="mt-0.5 text-xs text-white/80">
-              Tinjau data pengajuan magang, mata kuliah konversi, LOA, dan status
-              SK mahasiswa.
+              Tinjau data pengajuan magang, pembimbing lapangan, mata kuliah
+              konversi, LOA, dan status SK mahasiswa.
             </p>
           </div>
           <button
@@ -177,8 +152,8 @@ export function VerifikasiPendataanDetailModal({
                     {data.mahasiswa.nama}
                   </p>
                   <p className="text-xs text-brand-muted">
-                    NIM {data.mahasiswa.nim} · Angkatan {data.mahasiswa.angkatan}{" "}
-                    · {data.mahasiswa.prodi}
+                    NIM {data.mahasiswa.nim} · Angkatan{" "}
+                    {data.mahasiswa.angkatan} · {data.mahasiswa.prodi}
                   </p>
                 </div>
                 <StatusBadge tone={STATUS_BADGE_MAP[data.statusPendataan].tone}>
@@ -207,8 +182,7 @@ export function VerifikasiPendataanDetailModal({
                     UPI: {data.dosenPembimbing.namaBergelar}
                   </p>
                   <p className="mt-0.5 text-[11px] text-slate-600">
-                    Lapangan:{" "}
-                    {data.dosenKunjung?.namaBergelar ?? "Belum ditetapkan"}
+                    Lapangan: {data.pembimbingLapangan || "-"}
                   </p>
                   {data.fileLoaAwalUrl ? (
                     <a
@@ -275,7 +249,7 @@ export function VerifikasiPendataanDetailModal({
                           >
                             {sk.statusPengesahan === "DISAHKAN"
                               ? "Disahkan"
-                              : "Draf"}
+                              : "Menunggu Pengesahan"}
                           </StatusBadge>
                           <a
                             href={`/api/sks/${sk.id}/unduh`}
@@ -346,19 +320,18 @@ export function VerifikasiPendataanDetailModal({
                     </button>
                   </div>
                 </div>
-              ) : data.statusPendataan === "TERVERIFIKASI" ? (
+              ) : data.statusPendataan === "TERVERIFIKASI" &&
+                onOpenSkForStudent ? (
                 <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
                   <button
                     type="button"
-                    disabled={generateSkMutation.isPending}
                     onClick={() => {
-                      void handleGenerateSingleSk();
+                      onClose();
+                      onOpenSkForStudent(pendataanId);
                     }}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#09198F] px-5 text-xs font-semibold text-white transition hover:bg-[#071474] disabled:opacity-60"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#09198F] px-5 text-xs font-semibold text-white transition hover:bg-[#071474]"
                   >
-                    {generateSkMutation.isPending
-                      ? "Membuat Draf SK..."
-                      : "Generate Draf SK Mahasiswa"}
+                    Catat / Unggah SK Mahasiswa Ini
                   </button>
                 </div>
               ) : null}

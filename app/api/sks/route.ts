@@ -1,8 +1,14 @@
 import type { NextRequest } from "next/server";
-import { sksListQuerySchema } from "@/features/pendataans/schemas/sk.schema";
-import { listDokumenSks } from "@/features/pendataans/services/sk.server";
+import {
+  sksListQuerySchema,
+  upsertDokumenSkSchema,
+} from "@/features/pendataans/schemas/sk.schema";
+import {
+  listDokumenSks,
+  upsertDokumenSkFromKampus,
+} from "@/features/pendataans/services/sk.server";
 import { requireApiSession } from "@/libs/api-auth";
-import { handleApiError } from "@/utils/api-error";
+import { ApiHttpError, handleApiError } from "@/utils/api-error";
 import { jsonSuccess } from "@/utils/api-response";
 
 export async function GET(request: NextRequest) {
@@ -30,5 +36,35 @@ export async function GET(request: NextRequest) {
       error,
       "Gagal memuat daftar dokumen Surat Keputusan.",
     );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const auth = await requireApiSession({
+      allowedRoles: ["ADMIN", "KAPRODI"],
+    });
+    if (!auth.ok) {
+      return auth.response;
+    }
+
+    const rawBody = await request.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== "object") {
+      throw new ApiHttpError(
+        400,
+        "Body permintaan harus berformat JSON objek.",
+      );
+    }
+
+    const parsed = upsertDokumenSkSchema.parse(rawBody);
+    const saved = await upsertDokumenSkFromKampus(auth.context, parsed);
+
+    return jsonSuccess(
+      "Dokumen Surat Keputusan berhasil dicatat dan menunggu pengesahan Kaprodi.",
+      saved,
+      201,
+    );
+  } catch (error: unknown) {
+    return handleApiError(error, "Gagal mencatat dokumen Surat Keputusan.");
   }
 }

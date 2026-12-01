@@ -260,10 +260,11 @@ model PendataanMagang {
   dosenPembimbingId String               @map("dosen_pembimbing_id") @db.Char(36)
   dosenKunjungId    String?              @map("dosen_kunjung_id") @db.Char(36)
   verifiedByUserId  String?              @map("verified_by_user_id") @db.Char(36)
-  namaInstansi      String               @map("nama_instansi") @db.VarChar(150)
-  alamatInstansi    String               @map("alamat_instansi") @db.Text
-  kontakInstansi    String               @map("kontak_instansi") @db.VarChar(150)
-  posisi            String               @db.VarChar(100)
+  namaInstansi       String               @map("nama_instansi") @db.VarChar(150)
+  alamatInstansi     String               @map("alamat_instansi") @db.Text
+  kontakInstansi     String               @map("kontak_instansi") @db.VarChar(150)
+  pembimbingLapangan String?              @map("pembimbing_lapangan") @db.VarChar(150)
+  posisi             String               @db.VarChar(100)
   jenisProgram      JenisProgramMbkm     @map("jenis_program")
   kategoriAnalitik  KategoriAnalitikMbkm @map("kategori_analitik")
   modeKegiatan      ModeKegiatan         @default(HYBRID) @map("mode_kegiatan")

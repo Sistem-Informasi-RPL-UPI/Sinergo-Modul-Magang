@@ -25,6 +25,11 @@ export const pendataanWizardFormSchema = z
       .trim()
       .min(5, "Kontak instansi minimal 5 karakter (email atau nomor telepon).")
       .max(150, "Kontak instansi maksimal 150 karakter."),
+    pembimbingLapangan: z
+      .string()
+      .trim()
+      .min(3, "Nama pembimbing lapangan minimal 3 karakter.")
+      .max(150, "Nama pembimbing lapangan maksimal 150 karakter."),
     jenisProgram: z.enum([
       "MSIB",
       "SI",

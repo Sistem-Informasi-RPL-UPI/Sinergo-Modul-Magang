@@ -2,6 +2,7 @@ import type {
   GenerateSkInput,
   PlotDosenKunjungInput,
   SksListQueryInput,
+  UpsertDokumenSkInput,
 } from "@/features/pendataans/schemas/sk.schema";
 import type { PendataanDetailDto } from "@/features/pendataans/types/pendataan.type";
 import type {
@@ -38,6 +39,16 @@ export async function generateDrafSks(
 ): Promise<GenerateSkResponseDto> {
   const { data } = await apiClient.post<ApiResponse<GenerateSkResponseDto>>(
     "/sks/generate",
+    payload,
+  );
+  return data.data;
+}
+
+export async function saveDokumenSkKampus(
+  payload: UpsertDokumenSkInput,
+): Promise<DokumenSkDetailDto> {
+  const { data } = await apiClient.post<ApiResponse<DokumenSkDetailDto>>(
+    "/sks",
     payload,
   );
   return data.data;

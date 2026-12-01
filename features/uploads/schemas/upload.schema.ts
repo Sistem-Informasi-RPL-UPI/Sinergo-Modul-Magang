@@ -5,6 +5,7 @@ export const uploadCategorySchema = z.enum([
   "logbook-bukti",
   "berkas-akhir",
   "logo-instansi",
+  "dokumen-sk",
 ]);
 
 export type UploadCategoryInput = z.infer<typeof uploadCategorySchema>;

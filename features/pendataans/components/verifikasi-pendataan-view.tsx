@@ -7,11 +7,9 @@ import {
   LoadingStateCard,
 } from "@/components/uis/page-state";
 import { StatusBadge } from "@/components/uis/status-badge";
-import { useMasterDosensQuery } from "@/features/masters/hooks/use-masters";
 import { SkAutomationModal } from "@/features/pendataans/components/sk-automation-modal";
 import { VerifikasiPendataanDetailModal } from "@/features/pendataans/components/verifikasi-pendataan-detail-modal";
 import { useRekapPendataansQuery } from "@/features/pendataans/hooks/use-pendataans";
-import { usePlotDosenKunjungMutation } from "@/features/pendataans/hooks/use-sks";
 import type { RekapPendataanRowDto } from "@/features/pendataans/types/pendataan.type";
 import { getApiErrorMessage } from "@/libs/axios";
 import { cn } from "@/utils/cn";
@@ -62,10 +60,12 @@ export function VerifikasiPendataanView({
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const [skModalOpen, setSkModalOpen] = useState(false);
+  const [skTargetPendataanId, setSkTargetPendataanId] = useState<string | null>(
+    null,
+  );
   const [detailPendataanId, setDetailPendataanId] = useState<string | null>(
     null,
   );
-  const [plottingId, setPlottingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{
     tone: "success" | "error";
     text: string;
@@ -91,8 +91,6 @@ export function VerifikasiPendataanView({
 
   const { data, isLoading, isError, error, refetch } =
     useRekapPendataansQuery(queryParams);
-  const { data: dosensData } = useMasterDosensQuery();
-  const plotDosenMutation = usePlotDosenKunjungMutation();
 
   const stats = data?.stats ?? {
     menungguVerifikasi: 0,
@@ -102,32 +100,10 @@ export function VerifikasiPendataanView({
   };
   const items = data?.items ?? [];
   const pagination = data?.pagination;
-  const dosens = dosensData?.items ?? [];
 
-  const handlePlotDosen = async (pendataanId: string, dosenKunjungId: string) => {
-    setFeedback(null);
-    setPlottingId(pendataanId);
-    try {
-      await plotDosenMutation.mutateAsync({
-        pendataanId,
-        payload: {
-          dosenKunjungId: dosenKunjungId || null,
-        },
-      });
-      setFeedback({
-        tone: "success",
-        text: dosenKunjungId
-          ? "Pembimbing lapangan / dosen kunjung berhasil diperbarui."
-          : "Pembimbing lapangan berhasil dikosongkan.",
-      });
-    } catch (err) {
-      setFeedback({
-        tone: "error",
-        text: getApiErrorMessage(err, "Gagal menetapkan pembimbing lapangan."),
-      });
-    } finally {
-      setPlottingId(null);
-    }
+  const handleOpenSkModal = (targetPendataanId: string | null = null) => {
+    setSkTargetPendataanId(targetPendataanId);
+    setSkModalOpen(true);
   };
 
   return (
@@ -138,13 +114,14 @@ export function VerifikasiPendataanView({
             Verifikasi &amp; Penilaian
           </h1>
           <p className="mt-0.5 text-[13.5px] text-brand-muted">
-            Kelola verifikasi pendataan, dokumen SK, dan hasil evaluasi.
+            Kelola verifikasi pendataan, pencatatan dokumen SK kampus, dan hasil
+            evaluasi.
           </p>
         </div>
 
         <button
           type="button"
-          onClick={() => setSkModalOpen(true)}
+          onClick={() => handleOpenSkModal(null)}
           className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#09198F] px-5 text-xs font-semibold text-white shadow-nav-active transition hover:bg-[#071474]"
         >
           <svg
@@ -158,10 +135,15 @@ export function VerifikasiPendataanView({
             <path
               strokeLinecap="round"
               strokeLinejoin="round"
-              d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"
+              d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
+            />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M14 2v6h6M12 18v-6m-3 3h6"
             />
           </svg>
-          <span>Otomatisasi Generasi SK</span>
+          <span>Kelola Dokumen SK</span>
         </button>
       </div>
 
@@ -425,26 +407,8 @@ export function VerifikasiPendataanView({
                             <td className="px-4 py-4 text-xs font-medium text-slate-700">
                               {item.dosenPembimbing.namaBergelar}
                             </td>
-                            <td className="px-4 py-4">
-                              <select
-                                aria-label={`Pembimbing lapangan untuk ${item.mahasiswa.nama}`}
-                                value={item.dosenKunjung?.id ?? ""}
-                                disabled={plottingId === item.id}
-                                onChange={(event) => {
-                                  void handlePlotDosen(
-                                    item.id,
-                                    event.target.value,
-                                  );
-                                }}
-                                className="min-h-[40px] w-full max-w-[200px] rounded-xl border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 outline-none transition focus:border-[#09198F] disabled:opacity-60"
-                              >
-                                <option value="">Pilih dosen</option>
-                                {dosens.map((dosen) => (
-                                  <option key={dosen.id} value={dosen.id}>
-                                    {dosen.namaBergelar}
-                                  </option>
-                                ))}
-                              </select>
+                            <td className="px-4 py-4 text-xs font-semibold text-brand-ink">
+                              {item.pembimbingLapangan || "-"}
                             </td>
                             <td className="px-4 py-4">
                               <StatusBadge tone={statusBadge.tone}>
@@ -501,16 +465,22 @@ export function VerifikasiPendataanView({
       )}
 
       <SkAutomationModal
+        key={skTargetPendataanId ?? "sk-modal"}
         isOpen={skModalOpen}
         semesterId={data?.semester.id}
         semesterLabel={data?.semester.namaSemester}
+        initialPendataanId={skTargetPendataanId}
         canApproveSk={canApproveSk}
-        onClose={() => setSkModalOpen(false)}
+        onClose={() => {
+          setSkModalOpen(false);
+          setSkTargetPendataanId(null);
+        }}
       />
 
       <VerifikasiPendataanDetailModal
         pendataanId={detailPendataanId}
         onClose={() => setDetailPendataanId(null)}
+        onOpenSkForStudent={(targetId) => handleOpenSkModal(targetId)}
         onSuccessMessage={(text) =>
           setFeedback({
             tone: "success",

@@ -5,12 +5,14 @@ import type {
   GenerateSkInput,
   PlotDosenKunjungInput,
   SksListQueryInput,
+  UpsertDokumenSkInput,
 } from "@/features/pendataans/schemas/sk.schema";
 import {
   generateDrafSks,
   getDokumenSks,
   plotDosenKunjung,
   sahkanDokumenSk,
+  saveDokumenSkKampus,
 } from "@/features/pendataans/services/sk.service";
 
 export const skQueryKeys = {
@@ -61,6 +63,24 @@ export function useGenerateDrafSkMutation() {
               }),
             ]
           : []),
+        queryClient.invalidateQueries({ queryKey: authQueryKeys.profileMe }),
+      ]);
+    },
+  });
+}
+
+export function useSaveDokumenSkMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: UpsertDokumenSkInput) => saveDokumenSkKampus(payload),
+    onSuccess: async (_data, variables) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: skQueryKeys.all }),
+        queryClient.invalidateQueries({ queryKey: pendataanQueryKeys.all }),
+        queryClient.invalidateQueries({
+          queryKey: pendataanQueryKeys.rekapDetail(variables.pendataanId),
+        }),
         queryClient.invalidateQueries({ queryKey: authQueryKeys.profileMe }),
       ]);
     },

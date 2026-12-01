@@ -45,6 +45,12 @@ const CATEGORY_RULES: Record<UploadCategoryType, CategoryRule> = {
     allowedRoles: ["ADMIN", "KAPRODI"],
     label: "Logo Instansi Mitra",
   },
+  "dokumen-sk": {
+    maxBytes: 10 * 1024 * 1024,
+    allowedMimes: ["application/pdf"],
+    allowedRoles: ["ADMIN", "KAPRODI"],
+    label: "Dokumen Surat Keputusan (SK) Kampus",
+  },
 };
 
 const MIME_TO_EXT: Record<SupportedMimeType, string> = {

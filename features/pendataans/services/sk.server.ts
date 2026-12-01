@@ -8,6 +8,7 @@ import type {
   GenerateSkInput,
   ParsedPlotDosenKunjung,
   ParsedSksListQuery,
+  ParsedUpsertDokumenSk,
 } from "@/features/pendataans/schemas/sk.schema";
 import { getPendataanDetailForManager } from "@/features/pendataans/services/pendataan.server";
 import type { PendataanDetailDto } from "@/features/pendataans/types/pendataan.type";
@@ -18,6 +19,7 @@ import type {
 } from "@/features/pendataans/types/sk.type";
 import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
+import { readStoredLocalFile } from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
 import { buildOfficialSkPdfBuffer } from "@/utils/sk-pdf-builder";
 
@@ -542,6 +544,76 @@ export async function generateDrafDokumenSks(
   };
 }
 
+export async function upsertDokumenSkFromKampus(
+  context: ApiAuthContext,
+  input: ParsedUpsertDokumenSk,
+): Promise<DokumenSkDetailDto> {
+  if (context.user.role !== "ADMIN" && context.user.role !== "KAPRODI") {
+    throw new ApiHttpError(
+      403,
+      "Hanya Admin Prodi dan Kaprodi yang berwenang mencatat dokumen SK kampus.",
+    );
+  }
+
+  const savedId = await prisma.$transaction(async (tx) => {
+    const pendataan = await tx.pendataanMagang.findUnique({
+      where: { id: input.pendataanId },
+      select: {
+        id: true,
+        statusPendataan: true,
+      },
+    });
+
+    if (!pendataan) {
+      throw new ApiHttpError(404, "Data pendataan mahasiswa tidak ditemukan.");
+    }
+
+    if (pendataan.statusPendataan !== StatusPendataan.TERVERIFIKASI) {
+      throw new ApiHttpError(
+        400,
+        "Dokumen SK hanya dapat dicatat untuk mahasiswa dengan pendataan berstatus Terverifikasi.",
+      );
+    }
+
+    const now = new Date();
+    const upserted = await tx.dokumenSk.upsert({
+      where: {
+        pendataanId_jenisSk: {
+          pendataanId: input.pendataanId,
+          jenisSk: input.jenisSk,
+        },
+      },
+      update: {
+        generatedByUserId: context.user.id,
+        disahkanKaprodiId: null,
+        nomorSk: input.nomorSk,
+        fileSkUrl: input.fileSkUrl,
+        statusPengesahan: StatusPengesahanSk.DRAF_MENUNGGU,
+        tanggalDibuat: now,
+        tanggalDisahkan: null,
+      },
+      create: {
+        pendataanId: input.pendataanId,
+        generatedByUserId: context.user.id,
+        nomorSk: input.nomorSk,
+        jenisSk: input.jenisSk,
+        fileSkUrl: input.fileSkUrl,
+        statusPengesahan: StatusPengesahanSk.DRAF_MENUNGGU,
+        tanggalDibuat: now,
+      },
+    });
+
+    return upserted.id;
+  });
+
+  const savedRow = await prisma.dokumenSk.findUniqueOrThrow({
+    where: { id: savedId },
+    include: skDetailInclude,
+  });
+
+  return mapDokumenSkDetailDto(savedRow);
+}
+
 export async function sahkanDokumenSkByKaprodi(
   context: ApiAuthContext,
   skId: string,
@@ -562,7 +634,6 @@ export async function sahkanDokumenSkByKaprodi(
         pendataan: {
           select: {
             statusPendataan: true,
-            dosenKunjungId: true,
           },
         },
       },
@@ -586,23 +657,12 @@ export async function sahkanDokumenSkByKaprodi(
       );
     }
 
-    if (
-      existing.jenisSk === JenisDokumenSk.SK_KUNJUNG_LAPANGAN &&
-      !existing.pendataan.dosenKunjungId
-    ) {
-      throw new ApiHttpError(
-        400,
-        "SK Kunjung Lapangan tidak dapat disahkan sebelum Dosen Kunjung ditetapkan.",
-      );
-    }
-
     await tx.dokumenSk.update({
       where: { id: skId },
       data: {
         statusPengesahan: StatusPengesahanSk.DISAHKAN,
         disahkanKaprodiId: kaprodiDosenId,
         tanggalDisahkan: new Date(),
-        fileSkUrl: buildCanonicalSkDownloadUrl(skId),
       },
     });
   });
@@ -667,6 +727,38 @@ export async function getAuthorizedSkPdf(
     }
   }
 
+  const prefix =
+    row.statusPengesahan === StatusPengesahanSk.DISAHKAN ? "RESMI" : "DRAF";
+  const fileName = `${prefix}_${row.jenisSk}_${row.pendataan.mahasiswa.nim}.pdf`;
+
+  const uploadedMatch =
+    /^\/api\/uploads\/dokumen-sk\/([0-9a-f-]{36}\.pdf)$/i.exec(row.fileSkUrl);
+  if (uploadedMatch?.[1]) {
+    const stored = await readStoredLocalFile({
+      rawCategory: "dokumen-sk",
+      rawFilename: uploadedMatch[1],
+    });
+    return {
+      pdfBuffer: stored.buffer,
+      fileName,
+    };
+  }
+
+  if (/^https?:\/\//i.test(row.fileSkUrl)) {
+    const response = await fetch(row.fileSkUrl, { cache: "no-store" });
+    if (!response.ok) {
+      throw new ApiHttpError(
+        404,
+        "Berkas PDF SK dari tautan kampus tidak dapat diakses.",
+      );
+    }
+    const arrayBuf = await response.arrayBuffer();
+    return {
+      pdfBuffer: Buffer.from(arrayBuf),
+      fileName,
+    };
+  }
+
   const pdfBuffer = buildOfficialSkPdfBuffer({
     nomorSk: row.nomorSk,
     jenisSk: row.jenisSk,
@@ -713,10 +805,6 @@ export async function getAuthorizedSkPdf(
       sks: km.sksKonversi,
     })),
   });
-
-  const prefix =
-    row.statusPengesahan === StatusPengesahanSk.DISAHKAN ? "RESMI" : "DRAF";
-  const fileName = `${prefix}_${row.jenisSk}_${row.pendataan.mahasiswa.nim}.pdf`;
 
   return {
     pdfBuffer,

@@ -67,6 +67,7 @@ export interface PendataanDetailDto {
   namaInstansi: string;
   alamatInstansi: string;
   kontakInstansi: string;
+  pembimbingLapangan: string | null;
   posisi: string;
   jenisProgram: JenisProgramMbkm;
   kategoriAnalitik: KategoriAnalitikMbkm;
@@ -117,6 +118,7 @@ export interface RekapPendataanRowDto {
     angkatan: number;
   };
   namaInstansi: string;
+  pembimbingLapangan: string | null;
   posisi: string;
   jenisProgram: JenisProgramMbkm;
   kategoriAnalitik: KategoriAnalitikMbkm;

@@ -216,7 +216,7 @@ export function PendataanLockedSummary({
               <div className="flex justify-between gap-3">
                 <dt className="text-brand-muted">Pembimbing Lapangan</dt>
                 <dd className="text-right font-bold text-brand-ink">
-                  {pendataan.dosenKunjung?.namaBergelar ?? "Belum ditetapkan"}
+                  {pendataan.pembimbingLapangan || "-"}
                 </dd>
               </div>
               <div className="flex justify-between gap-3 pt-1">

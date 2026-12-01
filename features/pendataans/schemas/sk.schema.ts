@@ -82,6 +82,28 @@ export const generateSkSchema = z.union([
   generateSingleSkSchema,
 ]);
 
+const SK_FILE_URL_REGEX =
+  /^(https?:\/\/[^\s]+|\/api\/uploads\/dokumen-sk\/[0-9a-f-]{36}\.pdf)$/i;
+
+export const upsertDokumenSkSchema = z.object({
+  pendataanId: z.string().uuid("Mahasiswa atau data pendataan wajib dipilih."),
+  jenisSk: jenisDokumenSkEnum,
+  nomorSk: z
+    .string()
+    .trim()
+    .min(3, "Nomor SK wajib diisi (minimal 3 karakter).")
+    .max(100, "Nomor SK maksimal 100 karakter."),
+  fileSkUrl: z
+    .string()
+    .trim()
+    .min(1, "Berkas PDF SK dari kampus wajib diunggah.")
+    .max(255, "URL berkas SK terlalu panjang.")
+    .refine((val) => SK_FILE_URL_REGEX.test(val), {
+      message:
+        "Berkas SK wajib berupa hasil unggahan PDF (/api/uploads/dokumen-sk/...) atau tautan PDF resmi.",
+    }),
+});
+
 export const unduhSkQuerySchema = z.object({
   download: z.enum(["0", "1"]).optional(),
 });
@@ -91,4 +113,6 @@ export type ParsedPlotDosenKunjung = z.output<typeof plotDosenKunjungSchema>;
 export type SksListQueryInput = z.input<typeof sksListQuerySchema>;
 export type ParsedSksListQuery = z.output<typeof sksListQuerySchema>;
 export type GenerateSkInput = z.infer<typeof generateSkSchema>;
+export type UpsertDokumenSkInput = z.input<typeof upsertDokumenSkSchema>;
+export type ParsedUpsertDokumenSk = z.output<typeof upsertDokumenSkSchema>;
 export type UnduhSkQueryInput = z.infer<typeof unduhSkQuerySchema>;
