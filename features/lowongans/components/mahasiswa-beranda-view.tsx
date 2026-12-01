@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -18,6 +19,8 @@ import {
 } from "@/stores/use-lowongan-filter-store";
 import { cn } from "@/utils/cn";
 
+const BERANDA_MAX_CARDS = 6;
+
 const FILTER_TABS: ReadonlyArray<{
   key: LowonganSourceFilter;
   label: string;
@@ -35,14 +38,12 @@ export function MahasiswaBerandaView() {
     activeSource,
     searchInput,
     appliedSearch,
-    showAll,
     selectedLowonganId,
     savedByUser,
     setActiveSource,
     setSearchInput,
     submitSearch,
     clearSearch,
-    setShowAll,
     resetFilters,
     openDetailModal,
     closeDetailModal,
@@ -75,14 +76,14 @@ export function MahasiswaBerandaView() {
     sumber: activeSource === "ALL" ? undefined : activeSource,
     q: appliedSearch || undefined,
     page: 1,
-    limit: showAll ? 50 : 8,
+    limit: BERANDA_MAX_CARDS,
   };
 
   const { data, isLoading, isError, error, refetch } =
     useLowongansQuery(queryParams);
 
   const savedIds = savedByUser[userBookmarkKey] ?? [];
-  const items = data?.items ?? [];
+  const items = (data?.items ?? []).slice(0, BERANDA_MAX_CARDS);
   const totalMatching = data?.pagination.totalItems ?? 0;
 
   const getTabCount = (tabKey: LowonganSourceFilter): number | null => {
@@ -100,12 +101,6 @@ export function MahasiswaBerandaView() {
       behavior: "smooth",
       block: "start",
     });
-  };
-
-  const handleSeeAll = () => {
-    resetFilters();
-    setShowAll(true);
-    showToast("Menampilkan seluruh lowongan magang aktif.");
   };
 
   const handleToggleSave = (id: string) => {
@@ -140,14 +135,14 @@ export function MahasiswaBerandaView() {
               Lowongan untukmu
             </h2>
             <p className="mt-0.5 text-[13.5px] text-brand-muted">
-              Rekomendasi berdasarkan program studi dan minatmu.
+              Menampilkan maksimal {BERANDA_MAX_CARDS} rekomendasi terbaru. Klik
+              Lihat semua untuk membuka seluruh katalog lowongan.
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={handleSeeAll}
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3 py-2 text-[13.5px] font-bold text-brand-royal transition-colors hover:bg-brand-royal/10"
+          <Link
+            href="/mahasiswa/lowongans"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3.5 py-2 text-[13.5px] font-bold text-brand-royal transition-colors hover:bg-brand-royal/10"
           >
             <span>Lihat semua</span>
             <svg
@@ -162,7 +157,7 @@ export function MahasiswaBerandaView() {
             >
               <polyline points="9 18 15 12 9 6" />
             </svg>
-          </button>
+          </Link>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -208,13 +203,15 @@ export function MahasiswaBerandaView() {
           </div>
 
           <span className="text-[12.5px] font-semibold text-brand-muted">
-            {isLoading ? "Memuat..." : `${totalMatching} lowongan aktif`}
+            {isLoading
+              ? "Memuat..."
+              : `Menampilkan ${items.length} dari ${totalMatching} lowongan aktif`}
           </span>
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, index) => (
+          <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: BERANDA_MAX_CARDS }).map((_, index) => (
               <LoadingStateCard
                 key={index}
                 title="Memuat kartu lowongan"
@@ -242,12 +239,12 @@ export function MahasiswaBerandaView() {
                 onClick={() => resetFilters()}
                 className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-92"
               >
-                Tampilkan Semua Lowongan
+                Reset Filter Pencarian
               </button>
             }
           />
         ) : (
-          <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item) => (
               <LowonganCard
                 key={item.id}

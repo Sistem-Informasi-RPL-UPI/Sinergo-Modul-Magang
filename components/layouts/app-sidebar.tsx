@@ -93,9 +93,14 @@ export function AppSidebar({
             {navItems.map((item) => {
               const isExactOnly =
                 item.exactMatch === true || item.href === "/mahasiswa";
-              const isActive = isExactOnly
-                ? pathname === item.href
-                : pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const isActive =
+                item.href === "/mahasiswa"
+                  ? pathname === "/mahasiswa" ||
+                    pathname.startsWith("/mahasiswa/lowongans")
+                  : isExactOnly
+                    ? pathname === item.href
+                    : pathname === item.href ||
+                      pathname.startsWith(`${item.href}/`);
 
               const resolvedBadgeCount = item.badgeKey
                 ? badges?.[item.badgeKey]

@@ -50,7 +50,7 @@ export const useLowonganFilterStore = create<LowonganFilterState>()(
           activeSource: "ALL",
           searchInput: "",
           appliedSearch: "",
-          showAll: true,
+          showAll: false,
         }),
       openDetailModal: (selectedLowonganId) => set({ selectedLowonganId }),
       closeDetailModal: () => set({ selectedLowonganId: null }),
