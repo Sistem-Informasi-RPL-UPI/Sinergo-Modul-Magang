@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { CompanyLogoBox } from "@/components/uis/company-logo-box";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
 import {
   EmptyStateCard,
@@ -27,7 +28,7 @@ const STATUS_FILTERS: ReadonlyArray<{ value: StatusFilter; label: string }> = [
   { value: "ALL", label: "Semua" },
   { value: "AKTIF", label: "Aktif" },
   { value: "DRAF", label: "Draf" },
-  { value: "TUTUP", label: "Tutup" },
+  { value: "TUTUP", label: "Ditutup" },
 ];
 
 const STATUS_BADGE_MAP: Record<
@@ -36,7 +37,7 @@ const STATUS_BADGE_MAP: Record<
 > = {
   AKTIF: { label: "Aktif", tone: "success" },
   DRAF: { label: "Draf", tone: "warning" },
-  TUTUP: { label: "Tutup", tone: "neutral" },
+  TUTUP: { label: "Ditutup", tone: "neutral" },
 };
 
 const shortDateFormatter = new Intl.DateTimeFormat("id-ID", {
@@ -54,17 +55,6 @@ function formatDate(raw: string | null): string {
     return raw;
   }
   return shortDateFormatter.format(parsed);
-}
-
-function getInstansiInitials(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) {
-    return "IN";
-  }
-  if (parts.length === 1) {
-    return parts[0].slice(0, 2).toUpperCase();
-  }
-  return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
 }
 
 export function KelolaLowonganSection({
@@ -361,9 +351,11 @@ export function KelolaLowonganSection({
                       >
                         <td className="px-4 py-4">
                           <div className="flex items-center gap-3">
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-[#09198F]">
-                              {getInstansiInitials(item.namaInstansi)}
-                            </div>
+                            <CompanyLogoBox
+                              companyName={item.namaInstansi}
+                              logoUrl={item.logoUrl}
+                              size="sm"
+                            />
                             <div>
                               <p className="text-sm font-bold text-brand-ink">
                                 {item.judulLowongan}

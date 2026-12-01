@@ -1,4 +1,7 @@
+"use client";
+
 import Image from "next/image";
+import { useState } from "react";
 import { cn } from "@/utils/cn";
 
 export interface CompanyLogoBoxProps {
@@ -14,12 +17,19 @@ const KNOWN_COMPANY_ASSETS: ReadonlyArray<{
 }> = [
   { pattern: /\bgojek\b/i, assetPath: "/assets/images/Gojek.png" },
   { pattern: /\btraveloka\b/i, assetPath: "/assets/images/Traveloka.png" },
-  { pattern: /\b(telkom|telkomsel)\b/i, assetPath: "/assets/images/Telkomsel.png" },
+  {
+    pattern: /\b(telkom|telkomsel)\b/i,
+    assetPath: "/assets/images/Telkomsel.png",
+  },
   { pattern: /\bdicoding\b/i, assetPath: "/assets/images/Dicoding.png" },
+  { pattern: /\bshopee\b/i, assetPath: "/assets/images/Shopee.svg" },
   { pattern: /\b(lab rpl|upi)\b/i, assetPath: "/assets/images/logo.png" },
 ];
 
-const SIZE_CLASSES: Record<"sm" | "md" | "lg", { box: string; px: number; text: string }> = {
+const SIZE_CLASSES: Record<
+  "sm" | "md" | "lg",
+  { box: string; px: number; text: string }
+> = {
   sm: { box: "h-10 w-10 rounded-[11px]", px: 28, text: "text-[11px]" },
   md: { box: "h-11 w-11 rounded-[12px]", px: 30, text: "text-[12px]" },
   lg: { box: "h-[52px] w-[52px] rounded-[14px]", px: 36, text: "text-[14px]" },
@@ -57,15 +67,22 @@ export function CompanyLogoBox({
   size = "md",
   className,
 }: CompanyLogoBoxProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const dimension = SIZE_CLASSES[size];
   const localAsset = resolveKnownAsset(companyName);
+  const trimmedLogo = logoUrl?.trim() || null;
+
+  const candidateSrc = trimmedLogo ?? localAsset;
   const effectiveSrc =
-    logoUrl && logoUrl.startsWith("/api/uploads/")
-      ? logoUrl
-      : localAsset ?? logoUrl ?? null;
+    candidateSrc && candidateSrc !== failedSrc
+      ? candidateSrc
+      : localAsset && localAsset !== failedSrc
+        ? localAsset
+        : null;
 
   if (effectiveSrc) {
-    const isLocalStatic = effectiveSrc.startsWith("/assets/");
+    const isLocalRaster =
+      effectiveSrc.startsWith("/assets/") && !effectiveSrc.endsWith(".svg");
     return (
       <div
         className={cn(
@@ -74,7 +91,7 @@ export function CompanyLogoBox({
           className,
         )}
       >
-        {isLocalStatic ? (
+        {isLocalRaster ? (
           <Image
             src={effectiveSrc}
             alt={`Logo ${companyName}`}
@@ -89,6 +106,7 @@ export function CompanyLogoBox({
             alt={`Logo ${companyName}`}
             width={dimension.px}
             height={dimension.px}
+            onError={() => setFailedSrc(effectiveSrc)}
             className="h-full w-full object-contain p-1"
           />
         )}

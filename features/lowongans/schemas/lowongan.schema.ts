@@ -66,6 +66,55 @@ export const lowongansQuerySchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).default(12),
 });
 
+const VALID_MODE_KERJA_LABELS: Readonly<Record<string, string>> = {
+  hybrid: "Hybrid",
+  "on-site": "On-site",
+  onsite: "On-site",
+  remote: "Remote",
+  fleksibel: "Fleksibel",
+};
+
+const lokasiModeKerjaSchema = z
+  .string()
+  .trim()
+  .min(4, "Lokasi dan mode kerja wajib diisi.")
+  .max(100, "Lokasi dan mode kerja maksimal 100 karakter.")
+  .transform((val, ctx) => {
+    const normalized = val.replace(/\s*[·]\s*/g, " - ");
+    const dashIdx = normalized.indexOf(" - ");
+    if (dashIdx === -1) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          'Format Lokasi & mode kerja wajib berupa "Lokasi - Mode Kerja" (contoh: "Bandung - Hybrid").',
+      });
+      return z.NEVER;
+    }
+
+    const lokasi = normalized.slice(0, dashIdx).trim();
+    const rawMode = normalized.slice(dashIdx + 3).trim().toLowerCase();
+    const canonicalMode = VALID_MODE_KERJA_LABELS[rawMode];
+
+    if (lokasi.length < 2) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Nama lokasi wajib diisi minimal 2 karakter sebelum tanda '-'.",
+      });
+      return z.NEVER;
+    }
+
+    if (!canonicalMode) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          "Mode kerja wajib dipilih sesuai standar kegiatan (Hybrid, On-site, Remote, atau Fleksibel).",
+      });
+      return z.NEVER;
+    }
+
+    return `${lokasi} - ${canonicalMode}`;
+  });
+
 export const createLowonganSchema = z
   .object({
     judulLowongan: z
@@ -83,11 +132,7 @@ export const createLowonganSchema = z
       .trim()
       .min(2, "Posisi atau bidang kerja minimal 2 karakter.")
       .max(100, "Posisi atau bidang kerja maksimal 100 karakter."),
-    lokasiModeKerja: z
-      .string()
-      .trim()
-      .min(2, "Lokasi dan mode kerja minimal 2 karakter.")
-      .max(100, "Lokasi dan mode kerja maksimal 100 karakter."),
+    lokasiModeKerja: lokasiModeKerjaSchema,
     sumberLowongan: z.enum(["MITRA_KAMPUS", "BINAAN_DOSEN"]),
     dosenPjId: nullableDosenPjSchema.optional(),
     kontakInstansi: z
@@ -115,17 +160,21 @@ export const createLowonganSchema = z
         code: z.ZodIssueCode.custom,
         path: ["dosenPjId"],
         message:
-          "Dosen Penanggung Jawab wajib dipilih untuk lowongan Binaan Dosen.",
+          "Dosen Penanggung Jawab wajib dipilih untuk lowongan Tawaran Dosen.",
       });
     }
-  });
+  })
+  .transform((data) => ({
+    ...data,
+    dosenPjId: data.sumberLowongan === "MITRA_KAMPUS" ? null : data.dosenPjId,
+  }));
 
 export const updateLowonganSchema = z
   .object({
     judulLowongan: z.string().trim().min(3).max(150).optional(),
     namaInstansi: z.string().trim().min(2).max(150).optional(),
     posisiBidang: z.string().trim().min(2).max(100).optional(),
-    lokasiModeKerja: z.string().trim().min(2).max(100).optional(),
+    lokasiModeKerja: lokasiModeKerjaSchema.optional(),
     sumberLowongan: z.enum(["MITRA_KAMPUS", "BINAAN_DOSEN"]).optional(),
     dosenPjId: nullableDosenPjSchema.optional(),
     kontakInstansi: z.string().trim().min(5).max(150).optional(),
@@ -137,7 +186,11 @@ export const updateLowonganSchema = z
   })
   .refine((payload) => Object.keys(payload).length > 0, {
     message: "Minimal satu atribut perubahan wajib dikirimkan.",
-  });
+  })
+  .transform((data) => ({
+    ...data,
+    ...(data.sumberLowongan === "MITRA_KAMPUS" ? { dosenPjId: null } : {}),
+  }));
 
 export const analitikMbkmQuerySchema = z.object({
   semesterId: z.string().uuid("ID periode semester tidak sah.").optional(),

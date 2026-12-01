@@ -1,8 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { CompanyLogoBox } from "@/components/uis/company-logo-box";
 import { LoadingStateCard } from "@/components/uis/page-state";
 import {
   useCreateLowonganMutation,
@@ -10,11 +11,18 @@ import {
   useUpdateLowonganMutation,
 } from "@/features/lowongans/hooks/use-lowongans";
 import {
+  formatLokasiModeKerja,
   lowonganFormSchema,
+  parseLokasiModeKerja,
   type LowonganFormValues,
 } from "@/features/lowongans/schemas/lowongan-form.schema";
 import { useMasterDosensQuery } from "@/features/masters/hooks/use-masters";
+import { MODE_KEGIATAN_OPTIONS } from "@/features/pendataans/components/program-mbkm-options";
+import { useUploadFileMutation } from "@/features/uploads/hooks/use-upload-file";
 import { getApiErrorMessage } from "@/libs/axios";
+import { cn } from "@/utils/cn";
+
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
 interface LowonganFormModalProps {
   isOpen: boolean;
@@ -27,11 +35,13 @@ const EMPTY_FORM_VALUES: LowonganFormValues = {
   judulLowongan: "",
   namaInstansi: "",
   posisiBidang: "",
-  lokasiModeKerja: "",
+  lokasiKota: "",
+  modeKerja: "HYBRID",
   sumberLowongan: "MITRA_KAMPUS",
   kontakInstansi: "",
   deskripsi: "",
   persyaratan: "",
+  logoUrl: "",
   dosenPjId: "",
   statusLowongan: "AKTIF",
 };
@@ -49,7 +59,9 @@ export function LowonganFormModal({
   const { data: dosensData } = useMasterDosensQuery();
   const createMutation = useCreateLowonganMutation();
   const updateMutation = useUpdateLowonganMutation();
+  const uploadMutation = useUploadFileMutation();
 
+  const logoInputRef = useRef<HTMLInputElement | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -69,15 +81,18 @@ export function LowonganFormModal({
     if (!isEditing || !detail) {
       return EMPTY_FORM_VALUES;
     }
+    const parsedLokasi = parseLokasiModeKerja(detail.lokasiModeKerja);
     return {
       judulLowongan: detail.judulLowongan,
       namaInstansi: detail.namaInstansi,
       posisiBidang: detail.posisiBidang,
-      lokasiModeKerja: detail.lokasiModeKerja,
+      lokasiKota: parsedLokasi.lokasiKota,
+      modeKerja: parsedLokasi.modeKerja,
       sumberLowongan: detail.sumberLowongan,
       kontakInstansi: detail.kontakInstansi,
       deskripsi: detail.deskripsi,
       persyaratan: detail.persyaratan,
+      logoUrl: detail.logoUrl ?? "",
       dosenPjId: detail.dosenPj?.id ?? "",
       statusLowongan: detail.statusLowongan,
     };
@@ -95,16 +110,74 @@ export function LowonganFormModal({
   });
 
   const sumberLowongan = useWatch({ control, name: "sumberLowongan" });
-  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+  const watchedLokasiKota = useWatch({ control, name: "lokasiKota" });
+  const watchedModeKerja = useWatch({ control, name: "modeKerja" });
+  const watchedNamaInstansi = useWatch({ control, name: "namaInstansi" });
+  const watchedLogoUrl = useWatch({ control, name: "logoUrl" });
+
+  const hasValidLokasi = (watchedLokasiKota?.trim().length ?? 0) >= 2;
+  const previewLokasiMode = hasValidLokasi
+    ? formatLokasiModeKerja(watchedLokasiKota, watchedModeKerja ?? "HYBRID")
+    : "";
+
+  const isSubmitting =
+    createMutation.isPending ||
+    updateMutation.isPending ||
+    uploadMutation.isPending;
   const dosens = dosensData?.items ?? [];
 
   if (!isOpen) {
     return null;
   }
 
+  const { onChange: onSumberChange, ...sumberRest } =
+    register("sumberLowongan");
+
+  const handleLogoSelect = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+
+    setSubmitError(null);
+    const validTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      setSubmitError("Format logo instansi wajib berupa JPG, PNG, atau WEBP.");
+      return;
+    }
+    if (file.size > MAX_LOGO_BYTES) {
+      setSubmitError("Ukuran logo instansi maksimal 2 MB.");
+      return;
+    }
+
+    try {
+      const uploaded = await uploadMutation.mutateAsync({
+        file,
+        category: "logo-instansi",
+      });
+      setValue("logoUrl", uploaded.fileUrl, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    } catch (err) {
+      setSubmitError(
+        getApiErrorMessage(err, "Gagal mengunggah logo instansi."),
+      );
+    }
+  };
+
   const submitForm = async (values: LowonganFormValues) => {
     setSubmitError(null);
-    const dosenPjId = values.dosenPjId?.trim() ? values.dosenPjId.trim() : null;
+    const dosenPjId =
+      values.sumberLowongan === "BINAAN_DOSEN" && values.dosenPjId?.trim()
+        ? values.dosenPjId.trim()
+        : null;
+    const logoUrl = values.logoUrl?.trim() ? values.logoUrl.trim() : null;
+    const lokasiModeKerja = formatLokasiModeKerja(
+      values.lokasiKota,
+      values.modeKerja,
+    );
 
     try {
       if (isEditing && editingLowonganId) {
@@ -114,11 +187,12 @@ export function LowonganFormModal({
             judulLowongan: values.judulLowongan,
             namaInstansi: values.namaInstansi,
             posisiBidang: values.posisiBidang,
-            lokasiModeKerja: values.lokasiModeKerja,
+            lokasiModeKerja,
             sumberLowongan: values.sumberLowongan,
             kontakInstansi: values.kontakInstansi,
             deskripsi: values.deskripsi,
             persyaratan: values.persyaratan,
+            logoUrl,
             dosenPjId,
             statusLowongan: values.statusLowongan,
           },
@@ -131,11 +205,12 @@ export function LowonganFormModal({
           judulLowongan: values.judulLowongan,
           namaInstansi: values.namaInstansi,
           posisiBidang: values.posisiBidang,
-          lokasiModeKerja: values.lokasiModeKerja,
+          lokasiModeKerja,
           sumberLowongan: values.sumberLowongan,
           kontakInstansi: values.kontakInstansi,
           deskripsi: values.deskripsi,
           persyaratan: values.persyaratan,
+          logoUrl,
           dosenPjId,
           statusLowongan: values.statusLowongan === "DRAF" ? "DRAF" : "AKTIF",
         });
@@ -206,6 +281,62 @@ export function LowonganFormModal({
                 </div>
               ) : null}
 
+              <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex items-center gap-3.5">
+                  <CompanyLogoBox
+                    companyName={watchedNamaInstansi?.trim() || "Mitra"}
+                    logoUrl={watchedLogoUrl || null}
+                    size="lg"
+                  />
+                  <div>
+                    <p className="text-xs font-bold text-slate-800">
+                      Logo Instansi / Mitra
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-slate-500">
+                      Format JPG, PNG, atau WEBP (maksimal 2 MB).
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <input
+                    ref={logoInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={(event) => {
+                      void handleLogoSelect(event);
+                    }}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    disabled={uploadMutation.isPending}
+                    onClick={() => logoInputRef.current?.click()}
+                    className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] disabled:opacity-60"
+                  >
+                    {uploadMutation.isPending
+                      ? "Mengunggah..."
+                      : watchedLogoUrl
+                        ? "Ganti logo"
+                        : "Unggah logo"}
+                  </button>
+                  {watchedLogoUrl ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setValue("logoUrl", "", {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        })
+                      }
+                      className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                    >
+                      Hapus
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <label
@@ -272,21 +403,58 @@ export function LowonganFormModal({
 
                 <div className="space-y-1.5">
                   <label
-                    htmlFor="lokasiModeKerja"
+                    htmlFor="lokasiKota"
                     className="block text-xs font-semibold text-slate-700"
                   >
                     Lokasi &amp; mode kerja
                   </label>
-                  <input
-                    id="lokasiModeKerja"
-                    type="text"
-                    placeholder="Bandung · Hybrid"
-                    {...register("lokasiModeKerja")}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
-                  />
-                  {errors.lokasiModeKerja ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      id="lokasiKota"
+                      type="text"
+                      placeholder="Ketik lokasi (cth: Bandung)"
+                      {...register("lokasiKota")}
+                      className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
+                    />
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "shrink-0 text-sm font-extrabold transition",
+                        hasValidLokasi ? "text-[#09198F]" : "text-slate-300",
+                      )}
+                    >
+                      -
+                    </span>
+                    <select
+                      id="modeKerja"
+                      aria-label="Pilih mode kerja"
+                      disabled={!hasValidLokasi}
+                      {...register("modeKerja")}
+                      className="min-h-[44px] w-[122px] shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-55"
+                    >
+                      {MODE_KEGIATAN_OPTIONS.map((option) => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {hasValidLokasi ? (
+                    <p className="text-[11px] font-semibold text-[#09198F]">
+                      Hasil akhir: {previewLokasiMode}
+                    </p>
+                  ) : (
+                    <p className="text-[11px] text-slate-400">
+                      Tulis lokasi terlebih dahulu untuk memilih mode kerja.
+                    </p>
+                  )}
+                  {errors.lokasiKota ? (
                     <p className="text-xs text-rose-600">
-                      {errors.lokasiModeKerja.message}
+                      {errors.lokasiKota.message}
+                    </p>
+                  ) : errors.modeKerja ? (
+                    <p className="text-xs text-rose-600">
+                      {errors.modeKerja.message}
                     </p>
                   ) : null}
                 </div>
@@ -300,7 +468,15 @@ export function LowonganFormModal({
                   </label>
                   <select
                     id="sumberLowongan"
-                    {...register("sumberLowongan")}
+                    {...sumberRest}
+                    onChange={(event) => {
+                      void onSumberChange(event);
+                      if (event.target.value === "MITRA_KAMPUS") {
+                        setValue("dosenPjId", "", {
+                          shouldValidate: true,
+                        });
+                      }
+                    }}
                     className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
                   >
                     <option value="MITRA_KAMPUS">Mitra Kampus</option>
@@ -371,34 +547,33 @@ export function LowonganFormModal({
                   ) : null}
                 </div>
 
-                <div className="space-y-1.5 sm:col-span-2">
-                  <label
-                    htmlFor="dosenPjId"
-                    className="block text-xs font-semibold text-slate-700"
-                  >
-                    Dosen penanggung jawab{" "}
-                    {sumberLowongan === "BINAAN_DOSEN"
-                      ? "(wajib untuk Tawaran Dosen)"
-                      : "(opsional)"}
-                  </label>
-                  <select
-                    id="dosenPjId"
-                    {...register("dosenPjId")}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
-                  >
-                    <option value="">Pilih dosen</option>
-                    {dosens.map((dosen) => (
-                      <option key={dosen.id} value={dosen.id}>
-                        {dosen.namaBergelar} ({dosen.nip})
-                      </option>
-                    ))}
-                  </select>
-                  {errors.dosenPjId ? (
-                    <p className="text-xs text-rose-600">
-                      {errors.dosenPjId.message}
-                    </p>
-                  ) : null}
-                </div>
+                {sumberLowongan === "BINAAN_DOSEN" ? (
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <label
+                      htmlFor="dosenPjId"
+                      className="block text-xs font-semibold text-slate-700"
+                    >
+                      Dosen penanggung jawab
+                    </label>
+                    <select
+                      id="dosenPjId"
+                      {...register("dosenPjId")}
+                      className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
+                    >
+                      <option value="">Pilih dosen</option>
+                      {dosens.map((dosen) => (
+                        <option key={dosen.id} value={dosen.id}>
+                          {dosen.namaBergelar} ({dosen.nip})
+                        </option>
+                      ))}
+                    </select>
+                    {errors.dosenPjId ? (
+                      <p className="text-xs text-rose-600">
+                        {errors.dosenPjId.message}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : null}
 
                 {isEditing ? (
                   <div className="space-y-1.5 sm:col-span-2">
@@ -415,7 +590,7 @@ export function LowonganFormModal({
                     >
                       <option value="AKTIF">Aktif (Tampil di Portal)</option>
                       <option value="DRAF">Draf</option>
-                      <option value="TUTUP">Tutup</option>
+                      <option value="TUTUP">Ditutup</option>
                     </select>
                   </div>
                 ) : null}

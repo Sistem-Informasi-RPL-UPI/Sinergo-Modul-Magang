@@ -1,4 +1,9 @@
+import type { ModeKegiatan } from "@prisma/client";
 import { z } from "zod";
+import {
+  getModeKegiatanLabel,
+  MODE_KEGIATAN_OPTIONS,
+} from "@/features/pendataans/components/program-mbkm-options";
 
 export const lowonganFormSchema = z
   .object({
@@ -17,11 +22,16 @@ export const lowonganFormSchema = z
       .trim()
       .min(2, "Posisi atau bidang kerja minimal 2 karakter.")
       .max(100, "Posisi atau bidang kerja maksimal 100 karakter."),
-    lokasiModeKerja: z
+    lokasiKota: z
       .string()
       .trim()
-      .min(2, "Lokasi dan mode kerja minimal 2 karakter.")
-      .max(100, "Lokasi dan mode kerja maksimal 100 karakter."),
+      .min(2, "Tulis nama lokasi terlebih dahulu (minimal 2 karakter).")
+      .max(75, "Nama lokasi maksimal 75 karakter."),
+    modeKerja: z.enum(["HYBRID", "ONSITE", "REMOTE", "FLEKSIBEL"], {
+      errorMap: () => ({
+        message: "Pilih mode kerja setelah mengisi lokasi.",
+      }),
+    }),
     sumberLowongan: z.enum(["MITRA_KAMPUS", "BINAAN_DOSEN"]),
     kontakInstansi: z
       .string()
@@ -38,6 +48,7 @@ export const lowonganFormSchema = z
       .trim()
       .min(10, "Persyaratan pelamar minimal 10 karakter.")
       .max(5000, "Persyaratan pelamar maksimal 5000 karakter."),
+    logoUrl: z.string().trim().max(255).optional(),
     dosenPjId: z.string().optional(),
     statusLowongan: z.enum(["DRAF", "AKTIF", "TUTUP"]),
   })
@@ -56,3 +67,41 @@ export const lowonganFormSchema = z
   });
 
 export type LowonganFormValues = z.infer<typeof lowonganFormSchema>;
+
+export function formatLokasiModeKerja(
+  lokasiKota: string,
+  modeKerja: ModeKegiatan,
+): string {
+  return `${lokasiKota.trim()} - ${getModeKegiatanLabel(modeKerja)}`;
+}
+
+export function parseLokasiModeKerja(raw: string): {
+  lokasiKota: string;
+  modeKerja: ModeKegiatan;
+} {
+  const cleaned = raw.trim().replace(/\s*[·]\s*/g, " - ");
+  const dashIdx = cleaned.indexOf(" - ");
+
+  if (dashIdx === -1) {
+    const matchedOnlyMode = MODE_KEGIATAN_OPTIONS.find(
+      (opt) => opt.label.toLowerCase() === cleaned.toLowerCase(),
+    );
+    if (matchedOnlyMode) {
+      return { lokasiKota: "", modeKerja: matchedOnlyMode.value };
+    }
+    return { lokasiKota: cleaned, modeKerja: "HYBRID" };
+  }
+
+  const lokasiKota = cleaned.slice(0, dashIdx).trim();
+  const modeLabel = cleaned.slice(dashIdx + 3).trim().toLowerCase();
+  const matched = MODE_KEGIATAN_OPTIONS.find(
+    (opt) =>
+      opt.label.toLowerCase() === modeLabel ||
+      (opt.value === "ONSITE" && modeLabel === "onsite"),
+  );
+
+  return {
+    lokasiKota,
+    modeKerja: matched?.value ?? "HYBRID",
+  };
+}
