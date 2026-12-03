@@ -27,7 +27,7 @@ import { useUploadFileMutation } from "@/features/uploads/hooks/use-upload-file"
 import { getApiErrorMessage } from "@/libs/axios";
 import { cn } from "@/utils/cn";
 
-const MAX_PDF_BYTES = 10 * 1024 * 1024;
+const MAX_PDF_BYTES = 4 * 1024 * 1024;
 
 type SlotDraftField =
   | "loaUrl"
@@ -123,7 +123,7 @@ export function MahasiswaBerkasAkhirView() {
     if (file.size > MAX_PDF_BYTES) {
       setFeedback({
         tone: "error",
-        text: "Ukuran berkas maksimal 10 MB per dokumen.",
+        text: "Ukuran berkas maksimal 4 MB per dokumen.",
       });
       return;
     }
@@ -258,7 +258,7 @@ export function MahasiswaBerkasAkhirView() {
             One-Stop Submission
           </h2>
           <p className="mt-0.5 text-xs text-slate-600">
-            Unggah semua dokumen di sini. Format PDF maksimal 10 MB per berkas.
+            Unggah semua dokumen di sini. Format PDF maksimal 4 MB per berkas.
           </p>
         </div>
       </section>

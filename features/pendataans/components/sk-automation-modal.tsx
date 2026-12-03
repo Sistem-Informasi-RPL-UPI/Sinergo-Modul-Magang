@@ -19,7 +19,7 @@ import { useUploadFileMutation } from "@/features/uploads/hooks/use-upload-file"
 import { getApiErrorMessage } from "@/libs/axios";
 import { cn } from "@/utils/cn";
 
-const MAX_SK_PDF_BYTES = 10 * 1024 * 1024;
+const MAX_SK_PDF_BYTES = 4 * 1024 * 1024;
 
 interface SkAutomationModalProps {
   isOpen: boolean;
@@ -128,7 +128,7 @@ export function SkAutomationModal({
     if (file.size > MAX_SK_PDF_BYTES) {
       setFeedback({
         tone: "error",
-        text: "Ukuran berkas PDF SK maksimal 10 MB.",
+        text: "Ukuran berkas PDF SK maksimal 4 MB.",
       });
       return;
     }
@@ -340,7 +340,7 @@ export function SkAutomationModal({
 
               <div className="space-y-1">
                 <span className="block text-xs font-semibold text-slate-700">
-                  Unggah File PDF SK (maks. 10 MB)
+                  Unggah File PDF SK (maks. 4 MB)
                 </span>
                 <div className="flex items-center gap-2">
                   <input

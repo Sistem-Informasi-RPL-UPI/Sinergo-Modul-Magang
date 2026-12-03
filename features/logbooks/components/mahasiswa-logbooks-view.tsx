@@ -217,7 +217,7 @@ export function MahasiswaLogbooksView() {
       setFormActionError(
         getApiErrorMessage(
           err,
-          "Gagal mengunggah foto bukti. Gunakan PNG atau JPG maksimal 5 MB.",
+          "Gagal mengunggah foto bukti. Gunakan PNG atau JPG maksimal 4 MB.",
         ),
       );
     }
@@ -555,7 +555,7 @@ export function MahasiswaLogbooksView() {
                   </span>
                 </div>
                 <span className="shrink-0 text-[11px] font-medium text-brand-muted">
-                  {watchedFotoUrl ? "Ganti foto" : "PNG atau JPG, maksimal 5 MB"}
+                  {watchedFotoUrl ? "Ganti foto" : "PNG atau JPG, maksimal 4 MB"}
                 </span>
               </button>
               {errors.fotoBuktiUrl ? (

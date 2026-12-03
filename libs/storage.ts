@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
-import os from "node:os";
 import path from "node:path";
 import type { RoleUserType, UploadCategoryType } from "@/types";
+import { prisma } from "@/libs/prisma";
 import { ApiHttpError } from "@/utils/api-error";
 import { uploadCategorySchema } from "@/features/uploads/schemas/upload.schema";
 import type { UploadedFileDto } from "@/features/uploads/types/upload.type";
@@ -22,19 +21,19 @@ interface CategoryRule {
 
 const CATEGORY_RULES: Record<UploadCategoryType, CategoryRule> = {
   "loa-awal": {
-    maxBytes: 10 * 1024 * 1024,
+    maxBytes: 4 * 1024 * 1024,
     allowedMimes: ["application/pdf", "image/jpeg", "image/png"],
     allowedRoles: ["MAHASISWA", "ADMIN", "KAPRODI"],
     label: "Berkas LOA Awal",
   },
   "logbook-bukti": {
-    maxBytes: 5 * 1024 * 1024,
+    maxBytes: 4 * 1024 * 1024,
     allowedMimes: ["image/jpeg", "image/png"],
     allowedRoles: ["MAHASISWA", "ADMIN", "KAPRODI"],
     label: "Foto Bukti Logbook",
   },
   "berkas-akhir": {
-    maxBytes: 10 * 1024 * 1024,
+    maxBytes: 4 * 1024 * 1024,
     allowedMimes: ["application/pdf"],
     allowedRoles: ["MAHASISWA", "ADMIN", "KAPRODI"],
     label: "Dokumen Berkas Akhir",
@@ -46,7 +45,7 @@ const CATEGORY_RULES: Record<UploadCategoryType, CategoryRule> = {
     label: "Logo Instansi Mitra",
   },
   "dokumen-sk": {
-    maxBytes: 10 * 1024 * 1024,
+    maxBytes: 4 * 1024 * 1024,
     allowedMimes: ["application/pdf"],
     allowedRoles: ["ADMIN", "KAPRODI"],
     label: "Dokumen Surat Keputusan (SK) Kampus",
@@ -68,14 +67,6 @@ const EXT_TO_MIME: Record<string, SupportedMimeType> = {
 };
 
 const SAFE_STORED_FILENAME_REGEX = /^[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
-
-// Gunakan os.tmpdir() saat berjalan di lingkungan serverless Vercel tanpa token Blob agar bebas error read-only filesystem.
-function getLocalStorageRoot(): string {
-  if (process.env.VERCEL === "1") {
-    return path.join(os.tmpdir(), "sinergo-uploads");
-  }
-  return path.join(process.cwd(), ".storage", "uploads");
-}
 
 // Deteksi tipe berkas asli dari magic bytes biner untuk mencegah penyamaran ekstensi file berbahaya.
 function detectMimeFromSignature(buffer: Buffer): SupportedMimeType | null {
@@ -184,48 +175,16 @@ export async function saveUploadedFile(params: {
   const storedFileName = `${randomUUID()}.${ext}`;
   const originalName = sanitizeOriginalFilename(file.name);
 
-  const blobToken = process.env.BLOB_READ_WRITE_TOKEN;
-  if (blobToken) {
-    const objectPath = `sinergo-magang/${category}/${storedFileName}`;
-    const blobRes = await fetch(`https://blob.vercel-storage.com/${objectPath}`, {
-      method: "PUT",
-      headers: {
-        Authorization: `Bearer ${blobToken}`,
-        "x-api-version": "7",
-        "x-content-type": detectedMime,
-        "x-add-random-suffix": "0",
-      },
-      body: buffer,
-    });
-
-    if (!blobRes.ok) {
-      throw new ApiHttpError(
-        502,
-        "Gagal menyimpan berkas ke layanan penyimpanan awan.",
-      );
-    }
-
-    const blobJson = (await blobRes.json()) as { url?: string };
-    if (!blobJson.url) {
-      throw new ApiHttpError(
-        502,
-        "Respons URL berkas dari penyimpanan awan tidak valid.",
-      );
-    }
-
-    return {
-      fileUrl: blobJson.url,
+  await prisma.storedFile.create({
+    data: {
+      category,
       fileName: storedFileName,
       originalName,
       mimeType: detectedMime,
       sizeBytes: buffer.byteLength,
-      category,
-    };
-  }
-
-  const targetDir = path.join(getLocalStorageRoot(), category);
-  await mkdir(targetDir, { recursive: true });
-  await writeFile(path.join(targetDir, storedFileName), buffer);
+      data: buffer,
+    },
+  });
 
   return {
     fileUrl: `/api/uploads/${category}/${storedFileName}`,
@@ -260,20 +219,25 @@ export async function readStoredLocalFile(params: {
     throw new ApiHttpError(400, "Ekstensi berkas tidak didukung.");
   }
 
-  const fullPath = path.join(
-    getLocalStorageRoot(),
-    categoryParsed.data,
-    params.rawFilename,
-  );
+  const stored = await prisma.storedFile.findUnique({
+    where: {
+      category_fileName: {
+        category: categoryParsed.data,
+        fileName: params.rawFilename,
+      },
+    },
+    select: {
+      data: true,
+    },
+  });
 
-  try {
-    const buffer = await readFile(fullPath);
-    return {
-      buffer,
-      mimeType,
-      fileName: params.rawFilename,
-    };
-  } catch {
+  if (!stored) {
     throw new ApiHttpError(404, "Berkas yang diminta tidak ditemukan.");
   }
+
+  return {
+    buffer: Buffer.from(stored.data),
+    mimeType,
+    fileName: params.rawFilename,
+  };
 }

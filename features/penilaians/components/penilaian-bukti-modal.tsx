@@ -1,8 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { StatusBadge } from "@/components/uis/status-badge";
+import { useValidateLogbookMutation } from "@/features/logbooks/hooks/use-logbooks";
+import { penilaianQueryKeys } from "@/features/penilaians/hooks/use-penilaians";
 import type { PenilaianEvaluationDetailDto } from "@/features/penilaians/types/penilaian.type";
+import { getApiErrorMessage } from "@/libs/axios";
 
 export type BuktiModalMode = "logbook" | "berkas" | null;
 
@@ -23,12 +27,32 @@ export function PenilaianBuktiModal({
   detail,
   onClose,
 }: PenilaianBuktiModalProps) {
+  const queryClient = useQueryClient();
+  const validateMutation = useValidateLogbookMutation();
+
+  const [activeRevisionId, setActiveRevisionId] = useState<string | null>(null);
+  const [catatanRevisi, setCatatanRevisi] = useState("");
+  const [feedback, setFeedback] = useState<{
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
+
+  const handleClose = () => {
+    setActiveRevisionId(null);
+    setCatatanRevisi("");
+    setFeedback(null);
+    onClose();
+  };
+
   useEffect(() => {
     if (!mode) {
       return;
     }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        setActiveRevisionId(null);
+        setCatatanRevisi("");
+        setFeedback(null);
         onClose();
       }
     };
@@ -41,6 +65,64 @@ export function PenilaianBuktiModal({
   }
 
   const { logbookSummary, berkasAkhir } = detail.buktiPendukung;
+
+  const handleApproveLogbook = async (logbookId: string) => {
+    setFeedback(null);
+    try {
+      const updated = await validateMutation.mutateAsync({
+        id: logbookId,
+        payload: { statusValidasi: "TERVALIDASI" },
+      });
+      await queryClient.invalidateQueries({ queryKey: penilaianQueryKeys.all });
+      setActiveRevisionId(null);
+      setCatatanRevisi("");
+      setFeedback({
+        type: "success",
+        message: `Logbook minggu ke-${updated.mingguKe} berhasil divalidasi.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: getApiErrorMessage(err, "Gagal memvalidasi catatan logbook."),
+      });
+    }
+  };
+
+  const handleSubmitRevision = async (logbookId: string) => {
+    setFeedback(null);
+    const trimmed = catatanRevisi.trim();
+    if (trimmed.length < 5) {
+      setFeedback({
+        type: "error",
+        message: "Catatan revisi minimal 5 karakter.",
+      });
+      return;
+    }
+    try {
+      const updated = await validateMutation.mutateAsync({
+        id: logbookId,
+        payload: {
+          statusValidasi: "PERLU_REVISI",
+          catatanPembimbing: trimmed,
+        },
+      });
+      await queryClient.invalidateQueries({ queryKey: penilaianQueryKeys.all });
+      setActiveRevisionId(null);
+      setCatatanRevisi("");
+      setFeedback({
+        type: "success",
+        message: `Permintaan revisi untuk minggu ke-${updated.mingguKe} telah dikirim.`,
+      });
+    } catch (err) {
+      setFeedback({
+        type: "error",
+        message: getApiErrorMessage(
+          err,
+          "Gagal mengirim permintaan revisi logbook.",
+        ),
+      });
+    }
+  };
 
   const berkasRows = berkasAkhir
     ? [
@@ -62,7 +144,7 @@ export function PenilaianBuktiModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="bukti-modal-title"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-brand-border bg-white p-6 shadow-modal"
@@ -88,7 +170,7 @@ export function PenilaianBuktiModal({
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={handleClose}
             aria-label="Tutup dialog"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
           >
@@ -97,6 +179,19 @@ export function PenilaianBuktiModal({
         </div>
 
         <div className="mt-4 space-y-3">
+          {feedback ? (
+            <div
+              role="status"
+              className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
+                feedback.type === "success"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                  : "border-rose-200 bg-rose-50 text-rose-700"
+              }`}
+            >
+              {feedback.message}
+            </div>
+          ) : null}
+
           {mode === "logbook" ? (
             logbookSummary.items.length === 0 ? (
               <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
@@ -121,8 +216,8 @@ export function PenilaianBuktiModal({
                     <p className="mt-2 text-sm leading-relaxed text-slate-700">
                       {entry.deskripsiKegiatan}
                     </p>
-                    {entry.fotoBuktiUrl ? (
-                      <div className="mt-2">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3">
+                      {entry.fotoBuktiUrl ? (
                         <a
                           href={entry.fotoBuktiUrl}
                           target="_blank"
@@ -131,6 +226,80 @@ export function PenilaianBuktiModal({
                         >
                           Lihat bukti ({entry.namaFileBukti || "lampiran"})
                         </a>
+                      ) : (
+                        <span className="text-xs text-slate-400">
+                          Tanpa lampiran bukti
+                        </span>
+                      )}
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        {entry.statusValidasi !== "TERVALIDASI" ? (
+                          <button
+                            type="button"
+                            disabled={validateMutation.isPending}
+                            onClick={() => {
+                              void handleApproveLogbook(entry.id);
+                            }}
+                            className="inline-flex min-h-[36px] items-center rounded-full bg-emerald-600 px-3.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            {validateMutation.isPending
+                              ? "Memproses..."
+                              : "Validasi"}
+                          </button>
+                        ) : null}
+
+                        <button
+                          type="button"
+                          disabled={validateMutation.isPending}
+                          onClick={() => {
+                            setFeedback(null);
+                            if (activeRevisionId === entry.id) {
+                              setActiveRevisionId(null);
+                              setCatatanRevisi("");
+                            } else {
+                              setActiveRevisionId(entry.id);
+                              setCatatanRevisi("");
+                            }
+                          }}
+                          className="inline-flex min-h-[36px] items-center rounded-full border border-rose-200 bg-white px-3.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          {activeRevisionId === entry.id
+                            ? "Batal revisi"
+                            : "Minta revisi"}
+                        </button>
+                      </div>
+                    </div>
+
+                    {activeRevisionId === entry.id ? (
+                      <div className="mt-3 space-y-2 rounded-xl border border-rose-100 bg-white p-3">
+                        <label
+                          htmlFor={`revisi-note-${entry.id}`}
+                          className="block text-xs font-semibold text-brand-ink"
+                        >
+                          Catatan perbaikan untuk mahasiswa
+                        </label>
+                        <textarea
+                          id={`revisi-note-${entry.id}`}
+                          rows={2}
+                          value={catatanRevisi}
+                          onChange={(e) => setCatatanRevisi(e.target.value)}
+                          placeholder="Jelaskan bagian logbook atau bukti yang perlu diperbaiki..."
+                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-brand-ink outline-none focus:border-[#09198F]"
+                        />
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            disabled={validateMutation.isPending}
+                            onClick={() => {
+                              void handleSubmitRevision(entry.id);
+                            }}
+                            className="inline-flex min-h-[34px] items-center rounded-full bg-rose-600 px-4 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            {validateMutation.isPending
+                              ? "Mengirim..."
+                              : "Kirim permintaan revisi"}
+                          </button>
+                        </div>
                       </div>
                     ) : null}
                   </div>

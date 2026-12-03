@@ -3,10 +3,12 @@
 import { useEffect, useState } from "react";
 import { ErrorStateCard, LoadingStateCard } from "@/components/uis/page-state";
 import { StatusBadge } from "@/components/uis/status-badge";
+import { useMasterDosensQuery } from "@/features/masters/hooks/use-masters";
 import {
   useDecideVerifikasiMutation,
   useRekapPendataanDetailQuery,
 } from "@/features/pendataans/hooks/use-pendataans";
+import { usePlotDosenKunjungMutation } from "@/features/pendataans/hooks/use-sks";
 import { getApiErrorMessage } from "@/libs/axios";
 import { cn } from "@/utils/cn";
 
@@ -32,10 +34,30 @@ export function VerifikasiPendataanDetailModal({
 }: VerifikasiPendataanDetailModalProps) {
   const { data, isLoading, isError, error, refetch } =
     useRekapPendataanDetailQuery(pendataanId);
+  const dosensQuery = useMasterDosensQuery();
   const decideMutation = useDecideVerifikasiMutation();
+  const plotDosenKunjungMutation = usePlotDosenKunjungMutation();
 
   const [catatanRevisi, setCatatanRevisi] = useState("");
+  const [draftDosenKunjung, setDraftDosenKunjung] = useState<{
+    pendataanId: string;
+    value: string;
+  } | null>(null);
+  const [dosenKunjungFeedback, setDosenKunjungFeedback] = useState<{
+    pendataanId: string;
+    type: "success" | "error";
+    message: string;
+  } | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+
+  const selectedDosenKunjungId =
+    draftDosenKunjung && draftDosenKunjung.pendataanId === data?.id
+      ? draftDosenKunjung.value
+      : (data?.dosenKunjung?.id ?? "");
+  const activeDosenKunjungFeedback =
+    dosenKunjungFeedback && dosenKunjungFeedback.pendataanId === data?.id
+      ? dosenKunjungFeedback
+      : null;
 
   useEffect(() => {
     if (!pendataanId) {
@@ -69,6 +91,38 @@ export function VerifikasiPendataanDetailModal({
       setActionError(
         getApiErrorMessage(err, "Gagal memverifikasi pendataan mahasiswa."),
       );
+    }
+  };
+
+  const handleSaveDosenKunjung = async () => {
+    if (!pendataanId) {
+      return;
+    }
+    setDosenKunjungFeedback(null);
+    try {
+      const updated = await plotDosenKunjungMutation.mutateAsync({
+        pendataanId,
+        payload: {
+          dosenKunjungId: selectedDosenKunjungId || null,
+        },
+      });
+      setDosenKunjungFeedback({
+        pendataanId,
+        type: "success",
+        message: updated.dosenKunjung
+          ? `Dosen Kunjung ditetapkan ke ${updated.dosenKunjung.namaBergelar}.`
+          : "Plotting Dosen Kunjung berhasil dikosongkan.",
+      });
+      setDraftDosenKunjung(null);
+    } catch (err) {
+      setDosenKunjungFeedback({
+        pendataanId,
+        type: "error",
+        message: getApiErrorMessage(
+          err,
+          "Gagal menyimpan plotting Dosen Kunjung.",
+        ),
+      });
     }
   };
 
@@ -195,6 +249,69 @@ export function VerifikasiPendataanDetailModal({
                     </a>
                   ) : null}
                 </div>
+              </div>
+
+              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-[11px] font-medium text-slate-500">
+                      Plotting Dosen Kunjung (Opsional)
+                    </p>
+                    <p className="mt-0.5 text-xs font-bold text-brand-ink">
+                      {data.dosenKunjung
+                        ? data.dosenKunjung.namaBergelar
+                        : "Belum diplotting"}
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-2.5 flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <select
+                    aria-label="Pilih Dosen Kunjung"
+                    value={selectedDosenKunjungId}
+                    onChange={(e) =>
+                      setDraftDosenKunjung({
+                        pendataanId: data.id,
+                        value: e.target.value,
+                      })
+                    }
+                    disabled={
+                      dosensQuery.isLoading || plotDosenKunjungMutation.isPending
+                    }
+                    className="min-h-[40px] flex-1 rounded-xl border border-slate-200 bg-white px-3 text-xs text-brand-ink outline-none focus:border-[#09198F]"
+                  >
+                    <option value="">-- Belum diplotting / Kosongkan --</option>
+                    {(dosensQuery.data?.items ?? []).map((dosen) => (
+                      <option key={dosen.id} value={dosen.id}>
+                        {dosen.namaBergelar} ({dosen.nip})
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={
+                      dosensQuery.isLoading || plotDosenKunjungMutation.isPending
+                    }
+                    onClick={() => {
+                      void handleSaveDosenKunjung();
+                    }}
+                    className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full bg-[#09198F] px-4 text-xs font-semibold text-white transition hover:bg-[#071470] disabled:cursor-not-allowed disabled:opacity-60"
+                  >
+                    {plotDosenKunjungMutation.isPending
+                      ? "Menyimpan..."
+                      : "Simpan Dosen Kunjung"}
+                  </button>
+                </div>
+                {activeDosenKunjungFeedback ? (
+                  <p
+                    className={`mt-2 text-xs font-medium ${
+                      activeDosenKunjungFeedback.type === "success"
+                        ? "text-emerald-700"
+                        : "text-rose-700"
+                    }`}
+                  >
+                    {activeDosenKunjungFeedback.message}
+                  </p>
+                ) : null}
               </div>
 
               <div className="space-y-2">

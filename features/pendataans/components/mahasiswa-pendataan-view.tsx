@@ -331,7 +331,7 @@ export function MahasiswaPendataanView() {
       setFormActionError(
         getApiErrorMessage(
           err,
-          "Gagal mengunggah LOA. Pastikan format PDF/JPG/PNG maksimal 10 MB.",
+          "Gagal mengunggah LOA. Pastikan format PDF/JPG/PNG maksimal 4 MB.",
         ),
       );
     }
@@ -764,7 +764,7 @@ export function MahasiswaPendataanView() {
                         <p className="text-[11.5px] text-brand-muted">
                           {watchedLoaUrl
                             ? "Berkas LOA siap digunakan untuk verifikasi dan pratinjau."
-                            : "PDF, JPG, atau PNG · Maksimal 10 MB"}
+                            : "PDF, JPG, atau PNG · Maksimal 4 MB"}
                         </p>
                       </div>
 

@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import {
   JenisDokumenSk,
   type Prisma,
@@ -742,6 +744,27 @@ export async function getAuthorizedSkPdf(
       pdfBuffer: stored.buffer,
       fileName,
     };
+  }
+
+  if (row.fileSkUrl.startsWith("/samples/")) {
+    const safeSampleName = path.basename(row.fileSkUrl);
+    if (/^[a-z0-9._-]+\.pdf$/i.test(safeSampleName)) {
+      const samplePath = path.join(
+        process.cwd(),
+        "public",
+        "samples",
+        safeSampleName,
+      );
+      try {
+        const pdfBuffer = await readFile(samplePath);
+        return {
+          pdfBuffer,
+          fileName,
+        };
+      } catch {
+        throw new ApiHttpError(404, "Berkas PDF sampel SK tidak ditemukan.");
+      }
+    }
   }
 
   if (/^https?:\/\//i.test(row.fileSkUrl)) {
