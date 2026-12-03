@@ -11,6 +11,11 @@ const dosenNavItems: NavMenuItem[] = [
     href: "/dosen/penilaian",
     icon: "verifikasi",
   },
+  {
+    label: "Mahasiswa Bimbingan",
+    href: "/dosen/bimbingan",
+    icon: "logbook",
+  },
 ];
 
 export default async function DosenLayout({

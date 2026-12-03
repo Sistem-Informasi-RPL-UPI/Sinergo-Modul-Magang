@@ -17,8 +17,9 @@ export function SwitchSsoAccountButton() {
       | null;
 
     await signOut({
-      callbackUrl: payload?.data?.logoutUrl ?? "/sso/login",
+      redirect: false,
     });
+    window.location.assign(payload?.data?.logoutUrl ?? "/sso/login");
   };
 
   return (

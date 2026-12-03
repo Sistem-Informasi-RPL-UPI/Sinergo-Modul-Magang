@@ -6,6 +6,7 @@ import type {
   UpsertPenilaianRubrikInput,
 } from "@/features/penilaians/schemas/penilaian.schema";
 import {
+  getDosenBimbingan,
   getHasilKonversi,
   getPenilaianDetail,
   getPenilaians,
@@ -21,6 +22,7 @@ export const penilaianQueryKeys = {
     ["penilaians", "detail", konversiId] as const,
   hasilKonversi: (params?: HasilKonversiQueryInput) =>
     ["penilaians", "hasil-konversi", params ?? {}] as const,
+  bimbingan: (q?: string) => ["penilaians", "bimbingan", q ?? ""] as const,
 };
 
 export function usePenilaiansQuery(
@@ -89,6 +91,14 @@ export function useHasilKonversiQuery(
   return useQuery({
     queryKey: penilaianQueryKeys.hasilKonversi(params),
     queryFn: () => getHasilKonversi(params),
+    enabled,
+  });
+}
+
+export function useDosenBimbinganQuery(q?: string, enabled = true) {
+  return useQuery({
+    queryKey: penilaianQueryKeys.bimbingan(q),
+    queryFn: () => getDosenBimbingan(q),
     enabled,
   });
 }

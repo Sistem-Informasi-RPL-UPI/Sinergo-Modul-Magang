@@ -212,3 +212,58 @@ export interface HasilKonversiResponseDto {
   };
   items: HasilKonversiItemDto[];
 }
+
+export interface BimbinganItemDto {
+  pendataanId: string;
+  peranPembimbing: "PEMBIMBING_UTAMA" | "DOSEN_KUNJUNG";
+  mahasiswa: {
+    id: string;
+    nama: string;
+    nim: string;
+    prodi: string;
+    angkatan: number;
+  };
+  semester: {
+    kodeSemester: string;
+    namaSemester: string;
+  };
+  pendataan: {
+    namaInstansi: string;
+    alamatInstansi: string;
+    posisi: string;
+    jenisProgram: JenisProgramMbkm;
+    modeKegiatan: ModeKegiatan;
+    tanggalMulai: string;
+    tanggalSelesai: string;
+    pembimbingLapangan: string | null;
+    fileLoaAwalUrl: string;
+    fileLoaAwalNama: string;
+  };
+  konversiMks: Array<{
+    id: string;
+    kodeMk: string;
+    namaMk: string;
+    sksKonversi: number;
+    statusPenilaian: StatusPenilaianKonversi;
+    nilaiAkhir: number | null;
+    nilaiHuruf: GradeLetterType | null;
+  }>;
+  dokumenSks: Array<{
+    id: string;
+    nomorSk: string;
+    jenisSk: string;
+    statusPengesahan: string;
+  }>;
+  buktiPendukung: PenilaianEvaluationDetailDto["buktiPendukung"];
+}
+
+export interface DosenBimbinganListResponseDto {
+  dosen: PenilaianDosenRefDto;
+  stats: {
+    totalMahasiswa: number;
+    totalLogbookMenunggu: number;
+    berkasLengkap: number;
+    totalSkDisahkan: number;
+  };
+  items: BimbinganItemDto[];
+}

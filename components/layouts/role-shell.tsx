@@ -68,8 +68,9 @@ export function RoleShell({
       | { data?: { logoutUrl?: string } }
       | null;
     await signOut({
-      callbackUrl: payload?.data?.logoutUrl ?? "/",
+      redirect: false,
     });
+    window.location.assign(payload?.data?.logoutUrl ?? "/");
   };
 
   return (

@@ -766,7 +766,8 @@ export function DosenPenilaianDetailView({
 
       <PenilaianBuktiModal
         mode={buktiMode}
-        detail={data}
+        mahasiswaNama={data.mahasiswa.nama}
+        buktiPendukung={data.buktiPendukung}
         onClose={() => setBuktiMode(null)}
       />
 

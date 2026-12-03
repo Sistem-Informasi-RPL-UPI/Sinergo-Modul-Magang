@@ -151,6 +151,16 @@ async function main(): Promise<void> {
     now,
   });
 
+  const userDosenBudi = await upsertSeedUser({
+    ssoSub: "seed-sso-dosen-budi",
+    email: "budi.santoso@upi.edu",
+    nama: "Dr. Budi Santoso, M.Kom.",
+    nipNim: "198605112014041001",
+    role: RoleUser.DOSEN,
+    ssoRawRole: "Dosen",
+    now,
+  });
+
   const userAdmin = await upsertSeedUser({
     ssoSub: "seed-sso-admin-rpl",
     email: "admin.rpl@upi.edu",
@@ -257,6 +267,12 @@ async function main(): Promise<void> {
     namaBergelar: "Siti Rahma, M.T.",
   });
 
+  const dosenBudi = await upsertSeedDosen({
+    userId: userDosenBudi.id,
+    nip: "198605112014041001",
+    namaBergelar: "Dr. Budi Santoso, M.Kom.",
+  });
+
   const semesterLalu = await prisma.periodeSemester.upsert({
     where: { kodeSemester: "20252" },
     update: {
@@ -315,13 +331,13 @@ async function main(): Promise<void> {
   const mkRl402 = await prisma.mataKuliah.upsert({
     where: { kodeMk: "RL402" },
     update: {
-      dosenPengampuId: dosenRina.id,
+      dosenPengampuId: dosenBudi.id,
       namaMk: "Keamanan Siber dan Jaminan Kualitas",
       sks: 3,
       isKonversiMbkm: true,
     },
     create: {
-      dosenPengampuId: dosenRina.id,
+      dosenPengampuId: dosenBudi.id,
       kodeMk: "RL402",
       namaMk: "Keamanan Siber dan Jaminan Kualitas",
       sks: 3,

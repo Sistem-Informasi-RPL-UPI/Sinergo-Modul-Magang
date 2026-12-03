@@ -4,6 +4,7 @@ import type {
   UpsertPenilaianRubrikInput,
 } from "@/features/penilaians/schemas/penilaian.schema";
 import type {
+  DosenBimbinganListResponseDto,
   HasilKonversiResponseDto,
   PenilaianEvaluationDetailDto,
   PenilaiansListResponseDto,
@@ -57,5 +58,16 @@ export async function getHasilKonversi(
     "/penilaians/hasil-konversi",
     { params },
   );
+  return data.data;
+}
+
+export async function getDosenBimbingan(
+  q?: string,
+): Promise<DosenBimbinganListResponseDto> {
+  const { data } = await apiClient.get<
+    ApiResponse<DosenBimbinganListResponseDto>
+  >("/dosen/bimbingan", {
+    params: q ? { q } : undefined,
+  });
   return data.data;
 }

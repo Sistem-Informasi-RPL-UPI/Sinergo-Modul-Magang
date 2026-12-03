@@ -12,7 +12,9 @@ export type BuktiModalMode = "logbook" | "berkas" | null;
 
 interface PenilaianBuktiModalProps {
   mode: BuktiModalMode;
-  detail: PenilaianEvaluationDetailDto;
+  mahasiswaNama: string;
+  buktiPendukung: PenilaianEvaluationDetailDto["buktiPendukung"];
+  canValidateLogbook?: boolean;
   onClose: () => void;
 }
 
@@ -24,7 +26,9 @@ const LOGBOOK_STATUS_MAP = {
 
 export function PenilaianBuktiModal({
   mode,
-  detail,
+  mahasiswaNama,
+  buktiPendukung,
+  canValidateLogbook = true,
   onClose,
 }: PenilaianBuktiModalProps) {
   const queryClient = useQueryClient();
@@ -64,7 +68,7 @@ export function PenilaianBuktiModal({
     return null;
   }
 
-  const { logbookSummary, berkasAkhir } = detail.buktiPendukung;
+  const { logbookSummary, berkasAkhir } = buktiPendukung;
 
   const handleApproveLogbook = async (logbookId: string) => {
     setFeedback(null);
@@ -157,8 +161,8 @@ export function PenilaianBuktiModal({
               className="font-heading text-lg font-bold text-brand-ink"
             >
               {mode === "logbook"
-                ? `Logbook Kegiatan · ${detail.mahasiswa.nama}`
-                : `Laporan & Berkas Akhir · ${detail.mahasiswa.nama}`}
+                ? `Logbook Kegiatan · ${mahasiswaNama}`
+                : `Laporan & Berkas Akhir · ${mahasiswaNama}`}
             </h2>
             <p className="mt-0.5 text-xs text-brand-muted">
               {mode === "logbook"
@@ -232,42 +236,44 @@ export function PenilaianBuktiModal({
                         </span>
                       )}
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        {entry.statusValidasi !== "TERVALIDASI" ? (
+                      {canValidateLogbook ? (
+                        <div className="flex flex-wrap items-center gap-2">
+                          {entry.statusValidasi !== "TERVALIDASI" ? (
+                            <button
+                              type="button"
+                              disabled={validateMutation.isPending}
+                              onClick={() => {
+                                void handleApproveLogbook(entry.id);
+                              }}
+                              className="inline-flex min-h-[36px] items-center rounded-full bg-emerald-600 px-3.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            >
+                              {validateMutation.isPending
+                                ? "Memproses..."
+                                : "Validasi"}
+                            </button>
+                          ) : null}
+
                           <button
                             type="button"
                             disabled={validateMutation.isPending}
                             onClick={() => {
-                              void handleApproveLogbook(entry.id);
+                              setFeedback(null);
+                              if (activeRevisionId === entry.id) {
+                                setActiveRevisionId(null);
+                                setCatatanRevisi("");
+                              } else {
+                                setActiveRevisionId(entry.id);
+                                setCatatanRevisi("");
+                              }
                             }}
-                            className="inline-flex min-h-[36px] items-center rounded-full bg-emerald-600 px-3.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex min-h-[36px] items-center rounded-full border border-rose-200 bg-white px-3.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
                           >
-                            {validateMutation.isPending
-                              ? "Memproses..."
-                              : "Validasi"}
+                            {activeRevisionId === entry.id
+                              ? "Batal revisi"
+                              : "Minta revisi"}
                           </button>
-                        ) : null}
-
-                        <button
-                          type="button"
-                          disabled={validateMutation.isPending}
-                          onClick={() => {
-                            setFeedback(null);
-                            if (activeRevisionId === entry.id) {
-                              setActiveRevisionId(null);
-                              setCatatanRevisi("");
-                            } else {
-                              setActiveRevisionId(entry.id);
-                              setCatatanRevisi("");
-                            }
-                          }}
-                          className="inline-flex min-h-[36px] items-center rounded-full border border-rose-200 bg-white px-3.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                          {activeRevisionId === entry.id
-                            ? "Batal revisi"
-                            : "Minta revisi"}
-                        </button>
-                      </div>
+                        </div>
+                      ) : null}
                     </div>
 
                     {activeRevisionId === entry.id ? (
