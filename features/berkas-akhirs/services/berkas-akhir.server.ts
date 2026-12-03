@@ -80,15 +80,6 @@ function evaluateBerkasCompleteness(snapshot: {
     }
   }
 
-  if (
-    snapshot.nilaiInstansi === null ||
-    !Number.isFinite(snapshot.nilaiInstansi) ||
-    snapshot.nilaiInstansi < 0 ||
-    snapshot.nilaiInstansi > 100
-  ) {
-    missingRequirements.push("Nilai Instansi (0 - 100)");
-  }
-
   const optionalCount =
     snapshot.sertifikatUrl && snapshot.sertifikatUrl.trim() ? 1 : 0;
   const jumlahTerunggah = wajibTerunggahCount + optionalCount;
@@ -753,17 +744,20 @@ export async function submitMahasiswaBerkasAkhir(
       statusBerkas: StatusBerkasAkhir.DRAF,
     });
 
-    if (!completeness.isReadyToSubmit || merged.nilaiInstansi === null) {
+    if (!completeness.isReadyToSubmit) {
       throw new ApiHttpError(
         400,
-        "Pengiriman ditolak karena masih terdapat berkas wajib (Slot 01 - 05) atau Nilai Instansi yang belum dilengkapi.",
+        "Pengiriman ditolak karena masih terdapat berkas wajib (Slot 01 - 05) yang belum dilengkapi.",
         {
           missingRequirements: completeness.missingRequirements,
         },
       );
     }
 
-    const decimalNilai = new Prisma.Decimal(merged.nilaiInstansi.toFixed(2));
+    const decimalNilai =
+      merged.nilaiInstansi !== null
+        ? new Prisma.Decimal(merged.nilaiInstansi.toFixed(2))
+        : null;
 
     const finalized = await tx.berkasAkhir.upsert({
       where: { pendataanId: pendataan.id },
@@ -808,13 +802,14 @@ export async function submitMahasiswaBerkasAkhir(
       },
     });
 
-    // Salin nilai instansi mitra sebagai referensi pembanding ke seluruh mata kuliah konversi mahasiswa.
-    await tx.konversiMataKuliah.updateMany({
-      where: { pendataanId: pendataan.id },
-      data: {
-        nilaiInstansiRef: decimalNilai,
-      },
-    });
+    if (decimalNilai !== null) {
+      await tx.konversiMataKuliah.updateMany({
+        where: { pendataanId: pendataan.id },
+        data: {
+          nilaiInstansiRef: decimalNilai,
+        },
+      });
+    }
 
     return finalized;
   });

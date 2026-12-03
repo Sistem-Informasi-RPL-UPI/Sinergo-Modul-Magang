@@ -7,14 +7,14 @@ export const dynamic = "force-dynamic";
 
 const dosenNavItems: NavMenuItem[] = [
   {
-    label: "Penilaian & SK",
-    href: "/dosen/penilaian",
-    icon: "verifikasi",
-  },
-  {
     label: "Mahasiswa Bimbingan",
     href: "/dosen/bimbingan",
     icon: "logbook",
+  },
+  {
+    label: "Penilaian & SK",
+    href: "/dosen/penilaian",
+    icon: "verifikasi",
   },
 ];
 

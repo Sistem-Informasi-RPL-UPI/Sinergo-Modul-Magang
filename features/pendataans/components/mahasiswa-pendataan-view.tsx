@@ -439,7 +439,13 @@ export function MahasiswaPendataanView() {
               className="rounded-[18px] border border-[#FECACA] bg-[#FEF2F2] px-5 py-4"
             >
               <p className="text-[13.5px] font-bold text-[#991B1B]">
-                Catatan Revisi dari Admin Prodi
+                Catatan Revisi dari{" "}
+                {existingPendataan.verifiedBy?.role === "KAPRODI"
+                  ? "Kaprodi"
+                  : "Admin Prodi"}
+                {existingPendataan.verifiedBy?.nama
+                  ? ` (${existingPendataan.verifiedBy.nama})`
+                  : ""}
               </p>
               <p className="mt-1 text-[13px] text-[#7F1D1D]">
                 {existingPendataan.catatanRevisi}
@@ -592,7 +598,7 @@ export function MahasiswaPendataanView() {
                         htmlFor="pembimbingLapangan"
                         className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
                       >
-                        Pembimbing lapangan (mentor instansi)
+                        Pembimbing lapangan / mentor instansi (opsional)
                       </label>
                       <input
                         id="pembimbingLapangan"

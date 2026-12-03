@@ -74,6 +74,13 @@ export function handleApiError(
         409,
       );
     }
+
+    if (error.code === "P2028" || error.code === "P2024") {
+      return jsonError(
+        "Koneksi ke basis data sedang padat atau habis waktu. Silakan coba simpan kembali.",
+        503,
+      );
+    }
   }
 
   console.error("[API_UNHANDLED_ERROR]", error instanceof Error ? error.message : "Unknown error");

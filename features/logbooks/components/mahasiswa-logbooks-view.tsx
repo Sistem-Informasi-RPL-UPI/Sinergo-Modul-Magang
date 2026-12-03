@@ -434,7 +434,9 @@ export function MahasiswaLogbooksView() {
                   htmlFor="logbook-tanggal"
                   className="mb-1.5 block text-[12px] font-bold text-brand-ink"
                 >
-                  Tanggal
+                  {watchedJenisCatatan === "REKAP_BULANAN"
+                    ? "Tanggal rekap bulanan"
+                    : "Tanggal"}
                 </label>
                 <input
                   id="logbook-tanggal"
@@ -460,13 +462,15 @@ export function MahasiswaLogbooksView() {
                   htmlFor="logbook-minggu"
                   className="mb-1.5 block text-[12px] font-bold text-brand-ink"
                 >
-                  Minggu ke-
+                  {watchedJenisCatatan === "REKAP_BULANAN"
+                    ? "Bulan ke-"
+                    : "Minggu ke-"}
                 </label>
                 <input
                   id="logbook-minggu"
                   type="number"
                   min={1}
-                  max={30}
+                  max={watchedJenisCatatan === "REKAP_BULANAN" ? 12 : 30}
                   {...register("mingguKe", { valueAsNumber: true })}
                   className="w-full rounded-[14px] border border-brand-border bg-white px-3.5 py-2.5 text-[13px] font-bold text-brand-ink outline-none focus:border-brand-royal"
                 />
@@ -638,7 +642,9 @@ export function MahasiswaLogbooksView() {
                           {formatTableDate(item.tanggal)}
                         </p>
                         <p className="mt-0.5 text-[11.5px] font-medium text-brand-muted">
-                          Minggu {item.mingguKe}
+                          {item.jenisCatatan === "REKAP_BULANAN"
+                            ? `Bulan ${item.mingguKe}`
+                            : `Minggu ${item.mingguKe}`}
                         </p>
                       </div>
 

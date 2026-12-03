@@ -8,6 +8,7 @@ import {
   LoadingStateCard,
 } from "@/components/uis/page-state";
 import { StatusBadge } from "@/components/uis/status-badge";
+import { KelolaRubrikModal } from "@/features/penilaians/components/kelola-rubrik-modal";
 import { usePenilaiansQuery } from "@/features/penilaians/hooks/use-penilaians";
 import type { PenilaianApplicantRowDto } from "@/features/penilaians/types/penilaian.type";
 import { getApiErrorMessage } from "@/libs/axios";
@@ -61,6 +62,7 @@ export function DosenPenilaianListView() {
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [rubrikModalMkId, setRubrikModalMkId] = useState<string | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -155,32 +157,44 @@ export function DosenPenilaianListView() {
                 </div>
               </div>
 
-              {daftarMkDiampu.length > 1 ? (
-                <div className="shrink-0">
-                  <label htmlFor="mk-selector" className="sr-only">
-                    Pilih mata kuliah yang diampu
-                  </label>
-                  <select
-                    id="mk-selector"
-                    value={mkAktif?.id ?? ""}
-                    onChange={(event) => {
-                      setSelectedMkId(event.target.value || undefined);
-                      setPage(1);
-                    }}
-                    className="min-h-[44px] rounded-xl border border-white/25 bg-white/15 px-3.5 text-sm font-semibold text-white backdrop-blur-xs outline-none focus:border-white"
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                {mkAktif ? (
+                  <button
+                    type="button"
+                    onClick={() => setRubrikModalMkId(mkAktif.id)}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-white px-4 text-xs font-bold text-[#09198F] shadow-xs transition hover:bg-slate-100"
                   >
-                    {daftarMkDiampu.map((mk) => (
-                      <option
-                        key={mk.id}
-                        value={mk.id}
-                        className="text-slate-900"
-                      >
-                        {mk.kodeMk} · {mk.namaMk}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ) : null}
+                    Kelola Rubrik MK
+                  </button>
+                ) : null}
+
+                {daftarMkDiampu.length > 1 ? (
+                  <div>
+                    <label htmlFor="mk-selector" className="sr-only">
+                      Pilih mata kuliah yang diampu
+                    </label>
+                    <select
+                      id="mk-selector"
+                      value={mkAktif?.id ?? ""}
+                      onChange={(event) => {
+                        setSelectedMkId(event.target.value || undefined);
+                        setPage(1);
+                      }}
+                      className="min-h-[44px] rounded-xl border border-white/25 bg-white/15 px-3.5 text-sm font-semibold text-white backdrop-blur-xs outline-none focus:border-white"
+                    >
+                      {daftarMkDiampu.map((mk) => (
+                        <option
+                          key={mk.id}
+                          value={mk.id}
+                          className="text-slate-900"
+                        >
+                          {mk.kodeMk} · {mk.namaMk}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                ) : null}
+              </div>
             </div>
           </section>
 
@@ -479,6 +493,11 @@ export function DosenPenilaianListView() {
           </section>
         </>
       )}
+
+      <KelolaRubrikModal
+        matakuliahId={rubrikModalMkId}
+        onClose={() => setRubrikModalMkId(null)}
+      />
     </div>
   );
 }

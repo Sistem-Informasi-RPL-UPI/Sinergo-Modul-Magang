@@ -1,6 +1,7 @@
 "use client";
 
 import { HamburgerMenuIcon } from "@/components/layouts/nav-icons";
+import { NotificationBell } from "@/components/layouts/notification-bell";
 import type { RoleUserType } from "@/types";
 
 export interface TopProfileHeaderProps {
@@ -86,6 +87,8 @@ export function TopProfileHeader({
       </button>
 
       <div className="flex items-center gap-3.5 sm:gap-4">
+        <NotificationBell />
+
         <div className="hidden min-w-[108px] flex-col items-start rounded-[14px] border border-brand-border bg-white px-4 py-1.5 sm:flex">
           <span className="text-[10px] font-semibold leading-tight text-brand-muted">
             Role

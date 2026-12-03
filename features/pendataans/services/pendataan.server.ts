@@ -78,6 +78,7 @@ const pendataanDetailInclude = {
     select: {
       id: true,
       nama: true,
+      role: true,
     },
   },
   konversiMks: {
@@ -183,6 +184,7 @@ function mapPendataanDetailDto(
       ? {
           id: row.verifiedByUser.id,
           nama: row.verifiedByUser.nama,
+          role: row.verifiedByUser.role,
         }
       : null,
     submittedAt: row.submittedAt ? row.submittedAt.toISOString() : null,

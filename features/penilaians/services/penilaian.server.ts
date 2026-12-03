@@ -516,93 +516,98 @@ export async function saveOrPublishPenilaianRubrik(
 
   const currentDosenId = context.dosen.id;
 
-  await prisma.$transaction(async (tx) => {
-    const existing = await tx.konversiMataKuliah.findUnique({
-      where: { id: konversiId },
-      include: {
-        matakuliah: {
-          include: {
-            komponenRubrik: {
-              orderBy: { urutan: "asc" },
-            },
-          },
-        },
-        pendataan: {
-          select: {
-            statusPendataan: true,
-            berkasAkhir: {
-              select: { nilaiInstansi: true },
-            },
+  const existing = await prisma.konversiMataKuliah.findUnique({
+    where: { id: konversiId },
+    include: {
+      matakuliah: {
+        include: {
+          komponenRubrik: {
+            orderBy: { urutan: "asc" },
           },
         },
       },
-    });
+      pendataan: {
+        select: {
+          statusPendataan: true,
+          berkasAkhir: {
+            select: { nilaiInstansi: true },
+          },
+        },
+      },
+    },
+  });
 
-    if (!existing) {
-      throw new ApiHttpError(
-        404,
-        "Data pengajuan konversi mata kuliah tidak ditemukan.",
-      );
-    }
-
-    if (existing.matakuliah.dosenPengampuId !== currentDosenId) {
-      throw new ApiHttpError(
-        403,
-        "Hanya Dosen Pengampu resmi mata kuliah ini yang berwenang menyimpan atau mempublikasikan nilai konversi.",
-      );
-    }
-
-    if (existing.pendataan.statusPendataan !== StatusPendataan.TERVERIFIKASI) {
-      throw new ApiHttpError(
-        400,
-        "Penilaian konversi hanya dapat dilakukan pada pendataan mahasiswa yang telah terverifikasi.",
-      );
-    }
-
-    if (existing.statusPenilaian === StatusPenilaianKonversi.DIPUBLIKASIKAN) {
-      throw new ApiHttpError(
-        409,
-        "Nilai konversi mata kuliah ini telah dipublikasikan secara resmi dan terkunci permanen.",
-      );
-    }
-
-    const masterKomponens = existing.matakuliah.komponenRubrik;
-    if (masterKomponens.length === 0) {
-      throw new ApiHttpError(
-        400,
-        "Komponen rubrik capaian pembelajaran untuk mata kuliah ini belum tersedia.",
-      );
-    }
-
-    const masterMap = new Map(
-      masterKomponens.map((k) => [k.id, Number(k.bobotPersen)]),
+  if (!existing) {
+    throw new ApiHttpError(
+      404,
+      "Data pengajuan konversi mata kuliah tidak ditemukan.",
     );
+  }
 
-    for (const item of input.nilaiRubriks) {
-      if (!masterMap.has(item.komponenRubrikId)) {
-        throw new ApiHttpError(
-          400,
-          "Terdapat ID komponen rubrik yang bukan milik mata kuliah ini.",
-        );
-      }
-    }
+  if (existing.matakuliah.dosenPengampuId !== currentDosenId) {
+    throw new ApiHttpError(
+      403,
+      "Hanya Dosen Pengampu resmi mata kuliah ini yang berwenang menyimpan atau mempublikasikan nilai konversi.",
+    );
+  }
 
-    if (input.nilaiRubriks.length !== masterKomponens.length) {
+  if (existing.pendataan.statusPendataan !== StatusPendataan.TERVERIFIKASI) {
+    throw new ApiHttpError(
+      400,
+      "Penilaian konversi hanya dapat dilakukan pada pendataan mahasiswa yang telah terverifikasi.",
+    );
+  }
+
+  if (existing.statusPenilaian === StatusPenilaianKonversi.DIPUBLIKASIKAN) {
+    throw new ApiHttpError(
+      409,
+      "Nilai konversi mata kuliah ini telah dipublikasikan secara resmi dan terkunci permanen.",
+    );
+  }
+
+  const masterKomponens = existing.matakuliah.komponenRubrik;
+  if (masterKomponens.length === 0) {
+    throw new ApiHttpError(
+      400,
+      "Komponen rubrik capaian pembelajaran untuk mata kuliah ini belum tersedia.",
+    );
+  }
+
+  const masterMap = new Map(
+    masterKomponens.map((k) => [k.id, Number(k.bobotPersen)]),
+  );
+
+  for (const item of input.nilaiRubriks) {
+    if (!masterMap.has(item.komponenRubrikId)) {
       throw new ApiHttpError(
         400,
-        `Seluruh ${masterKomponens.length} komponen rubrik mata kuliah wajib diisi skornya (0 - 100).`,
+        "Terdapat ID komponen rubrik yang bukan milik mata kuliah ini.",
       );
     }
+  }
 
-    const gradeCalc = evaluateRubricConversion(
-      input.nilaiRubriks.map((item) => ({
-        skor: item.skor,
-        bobotPersen: masterMap.get(item.komponenRubrikId) ?? 0,
-      })),
+  if (input.nilaiRubriks.length !== masterKomponens.length) {
+    throw new ApiHttpError(
+      400,
+      `Seluruh ${masterKomponens.length} komponen rubrik mata kuliah wajib diisi skornya (0 - 100).`,
     );
+  }
 
-    for (const item of input.nilaiRubriks) {
-      await tx.nilaiRubrikMahasiswa.upsert({
+  const gradeCalc = evaluateRubricConversion(
+    input.nilaiRubriks.map((item) => ({
+      skor: item.skor,
+      bobotPersen: masterMap.get(item.komponenRubrikId) ?? 0,
+    })),
+  );
+
+  const syncedNilaiInstansiRef =
+    existing.nilaiInstansiRef ??
+    existing.pendataan.berkasAkhir?.nilaiInstansi ??
+    null;
+
+  await prisma.$transaction([
+    ...input.nilaiRubriks.map((item) =>
+      prisma.nilaiRubrikMahasiswa.upsert({
         where: {
           konversiMkId_komponenRubrikId: {
             konversiMkId: existing.id,
@@ -617,15 +622,9 @@ export async function saveOrPublishPenilaianRubrik(
           komponenRubrikId: item.komponenRubrikId,
           skor: new Prisma.Decimal(item.skor.toFixed(2)),
         },
-      });
-    }
-
-    const syncedNilaiInstansiRef =
-      existing.nilaiInstansiRef ??
-      existing.pendataan.berkasAkhir?.nilaiInstansi ??
-      null;
-
-    await tx.konversiMataKuliah.update({
+      }),
+    ),
+    prisma.konversiMataKuliah.update({
       where: { id: existing.id },
       data: {
         dosenPenilaiId: currentDosenId,
@@ -642,8 +641,8 @@ export async function saveOrPublishPenilaianRubrik(
             : StatusPenilaianKonversi.DRAF,
         publishedAt: mode === "PUBLISH" ? new Date() : null,
       },
-    });
-  });
+    }),
+  ]);
 
   return getPenilaianEvaluationDetail(context, konversiId);
 }

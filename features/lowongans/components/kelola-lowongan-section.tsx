@@ -9,6 +9,7 @@ import {
   LoadingStateCard,
 } from "@/components/uis/page-state";
 import { StatusBadge } from "@/components/uis/status-badge";
+import { PelamarLowonganModal } from "@/features/lowongans/components/pelamar-lowongan-modal";
 import {
   useDeleteLowonganMutation,
   useLowongansQuery,
@@ -66,6 +67,9 @@ export function KelolaLowonganSection({
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [page, setPage] = useState(1);
   const [deletingTarget, setDeletingTarget] = useState<LowonganCardDto | null>(
+    null,
+  );
+  const [pelamarLowonganId, setPelamarLowonganId] = useState<string | null>(
     null,
   );
 
@@ -377,7 +381,13 @@ export function KelolaLowonganSection({
                           )}
                         </td>
                         <td className="px-4 py-4 text-xs font-semibold text-slate-700">
-                          {item.jumlahPelamar} pelamar
+                          <button
+                            type="button"
+                            onClick={() => setPelamarLowonganId(item.id)}
+                            className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-[#09198F] transition hover:border-[#09198F] hover:bg-[#EEF2FF]"
+                          >
+                            {item.jumlahPelamar} pelamar
+                          </button>
                         </td>
                         <td className="px-4 py-4">
                           <StatusBadge tone={statusBadge.tone}>
@@ -471,6 +481,11 @@ export function KelolaLowonganSection({
           </>
         )}
       </div>
+
+      <PelamarLowonganModal
+        lowonganId={pelamarLowonganId}
+        onClose={() => setPelamarLowonganId(null)}
+      />
 
       <ConfirmDialog
         isOpen={Boolean(deletingTarget)}

@@ -526,6 +526,26 @@ export async function createMahasiswaLogbook(
     pendataan.tanggalSelesai,
   );
 
+  const duplicate = await prisma.logbook.findFirst({
+    where: {
+      pendataanId: pendataan.id,
+      jenisCatatan: input.jenisCatatan,
+      mingguKe: input.mingguKe,
+    },
+    select: { id: true },
+  });
+
+  if (duplicate) {
+    const periodeLabel =
+      input.jenisCatatan === "REKAP_BULANAN"
+        ? `Rekap Bulanan untuk Bulan ke-${input.mingguKe}`
+        : `Catatan Mingguan untuk Minggu ke-${input.mingguKe}`;
+    throw new ApiHttpError(
+      409,
+      `${periodeLabel} sudah pernah diinput. Gunakan nomor yang berbeda atau ubah catatan yang ada.`,
+    );
+  }
+
   const created = await prisma.logbook.create({
     data: {
       pendataanId: pendataan.id,
@@ -585,6 +605,30 @@ export async function updateMahasiswaLogbook(
       input.tanggal,
       existing.pendataan.tanggalMulai,
       existing.pendataan.tanggalSelesai,
+    );
+  }
+
+  const nextJenisCatatan = input.jenisCatatan ?? existing.jenisCatatan;
+  const nextMingguKe = input.mingguKe ?? existing.mingguKe;
+
+  const duplicate = await prisma.logbook.findFirst({
+    where: {
+      pendataanId: existing.pendataanId,
+      jenisCatatan: nextJenisCatatan,
+      mingguKe: nextMingguKe,
+      id: { not: existing.id },
+    },
+    select: { id: true },
+  });
+
+  if (duplicate) {
+    const periodeLabel =
+      nextJenisCatatan === "REKAP_BULANAN"
+        ? `Rekap Bulanan untuk Bulan ke-${nextMingguKe}`
+        : `Catatan Mingguan untuk Minggu ke-${nextMingguKe}`;
+    throw new ApiHttpError(
+      409,
+      `${periodeLabel} sudah ada di riwayat kegiatan. Gunakan nomor yang berbeda.`,
     );
   }
 

@@ -1,9 +1,7 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useState } from "react";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
 import {
   EmptyStateCard,
@@ -18,10 +16,6 @@ import {
   useSaveBerkasAkhirDraftMutation,
   useSubmitBerkasAkhirMutation,
 } from "@/features/berkas-akhirs/hooks/use-berkas-akhirs";
-import {
-  nilaiInstansiFormSchema,
-  type NilaiInstansiFormValues,
-} from "@/features/berkas-akhirs/schemas/nilai-instansi-form.schema";
 import type { BerkasSlotKeyType } from "@/features/berkas-akhirs/types/berkas-akhir.type";
 import { useUploadFileMutation } from "@/features/uploads/hooks/use-upload-file";
 import { getApiErrorMessage } from "@/libs/axios";
@@ -84,25 +78,6 @@ export function MahasiswaBerkasAkhirView() {
   const pendataan = data?.pendataan ?? null;
   const isVerifiedPendataan = pendataan?.statusPendataan === "TERVERIFIKASI";
 
-  const formValues = useMemo<NilaiInstansiFormValues>(
-    () => ({
-      nilaiInstansi: berkasAkhir?.nilaiInstansi ?? 0,
-    }),
-    [berkasAkhir?.nilaiInstansi],
-  );
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isDirty },
-  } = useForm<NilaiInstansiFormValues>({
-    resolver: zodResolver(nilaiInstansiFormSchema),
-    values: formValues,
-    resetOptions: {
-      keepDirtyValues: true,
-    },
-  });
-
   const handleSelectSlotFile = async (
     slotKey: BerkasSlotKeyType,
     file: File,
@@ -152,24 +127,6 @@ export function MahasiswaBerkasAkhirView() {
     }
   };
 
-  const onSaveNilaiSubmit = async (values: NilaiInstansiFormValues) => {
-    setFeedback(null);
-    try {
-      await saveDraftMutation.mutateAsync({
-        nilaiInstansi: values.nilaiInstansi,
-      });
-      setFeedback({
-        tone: "success",
-        text: "Nilai instansi berhasil disimpan ke draf.",
-      });
-    } catch (err) {
-      setFeedback({
-        tone: "error",
-        text: getApiErrorMessage(err, "Gagal menyimpan nilai instansi."),
-      });
-    }
-  };
-
   const handleConfirmFinalSubmit = async () => {
     setFeedback(null);
     try {
@@ -199,7 +156,7 @@ export function MahasiswaBerkasAkhirView() {
   const missingRequirements = berkasAkhir?.missingRequirements ?? [];
   const submittedAt = berkasAkhir?.submittedAt ?? null;
   const canSubmitFinal =
-    isEditable && isReadyToSubmit && !submitMutation.isPending && !isDirty;
+    isEditable && isReadyToSubmit && !submitMutation.isPending;
 
   return (
     <div className="space-y-6">
@@ -320,56 +277,6 @@ export function MahasiswaBerkasAkhirView() {
             ))}
           </section>
 
-      <section className="rounded-2xl border border-[#EAEEF8] bg-white p-5 shadow-card">
-        <form
-          onSubmit={(event) => {
-            void handleSubmit(onSaveNilaiSubmit)(event);
-          }}
-          className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"
-        >
-          <div className="flex-1 space-y-1.5">
-            <label
-              htmlFor="nilaiInstansi"
-              className="block text-sm font-semibold text-slate-900"
-            >
-              Nilai Akhir dari Instansi (0 - 100)
-            </label>
-            <p className="text-xs text-slate-500">
-              Isi sesuai angka pada Transkrip Nilai Instansi yang Anda unggah.
-              Simpan nilai sebelum mengirim berkas akhir.
-            </p>
-            <div className="pt-1">
-              <input
-                id="nilaiInstansi"
-                type="number"
-                step="0.01"
-                min={0}
-                max={100}
-                disabled={!isEditable || saveDraftMutation.isPending}
-                placeholder="Contoh: 88.5"
-                {...register("nilaiInstansi")}
-                className="min-h-[44px] w-full max-w-xs rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 transition outline-none focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
-              />
-            </div>
-            {errors.nilaiInstansi ? (
-              <p className="text-xs font-medium text-rose-600">
-                {errors.nilaiInstansi.message}
-              </p>
-            ) : null}
-          </div>
-
-          {isEditable ? (
-            <button
-              type="submit"
-              disabled={saveDraftMutation.isPending}
-              className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full border border-[#09198F] bg-white px-5 text-sm font-semibold text-[#09198F] transition hover:bg-[#F3F5FD] disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saveDraftMutation.isPending ? "Menyimpan..." : "Simpan nilai"}
-            </button>
-          ) : null}
-        </form>
-      </section>
-
       <section className="flex flex-col gap-4 rounded-2xl border border-[#EAEEF8] bg-white p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-sm font-semibold text-slate-900">
@@ -390,10 +297,6 @@ export function MahasiswaBerkasAkhirView() {
           ) : missingRequirements.length > 0 ? (
             <p className="mt-0.5 text-xs text-amber-700">
               Masih perlu dilengkapi: {missingRequirements.join(", ")}.
-            </p>
-          ) : isDirty ? (
-            <p className="mt-0.5 text-xs text-amber-700">
-              Klik Simpan nilai terlebih dahulu sebelum mengirim seluruh berkas.
             </p>
           ) : (
             <p className="mt-0.5 text-xs text-slate-500">

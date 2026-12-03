@@ -8,10 +8,6 @@ import { ConfirmDialog } from "@/components/uis/confirm-dialog";
 import { ErrorStateCard, LoadingStateCard } from "@/components/uis/page-state";
 import { StatusBadge } from "@/components/uis/status-badge";
 import {
-  PenilaianBuktiModal,
-  type BuktiModalMode,
-} from "@/features/penilaians/components/penilaian-bukti-modal";
-import {
   usePenilaianDetailQuery,
   usePublishPenilaianMutation,
   useSavePenilaianDraftMutation,
@@ -94,7 +90,6 @@ export function DosenPenilaianDetailView({
   const saveDraftMutation = useSavePenilaianDraftMutation();
   const publishMutation = usePublishPenilaianMutation();
 
-  const [buktiMode, setBuktiMode] = useState<BuktiModalMode>(null);
   const [publishConfirmOpen, setPublishConfirmOpen] = useState(false);
   const [pendingPublishValues, setPendingPublishValues] =
     useState<PenilaianFormValues | null>(null);
@@ -263,7 +258,7 @@ export function DosenPenilaianDetailView({
     );
   }
 
-  const { mahasiswa, matakuliah, pendataan, buktiPendukung, evaluasi } = data;
+  const { mahasiswa, matakuliah, pendataan, evaluasi } = data;
   const isReadOnly = data.isLocked || !data.canEvaluate;
   const kesesuaianBadge = KESESUAIAN_BADGE_MAP[evaluasi.tingkatKesesuaian];
   const statusBadge = PENILAIAN_STATUS_BADGE_MAP[evaluasi.statusPenilaian];
@@ -391,167 +386,6 @@ export function DosenPenilaianDetailView({
                   <path
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M14 2v6h6"
-                  />
-                </svg>
-              </div>
-              <div>
-                <h2 className="font-heading text-base font-bold text-brand-ink">
-                  Bukti Pendukung Konversi
-                </h2>
-                <p className="text-xs text-brand-muted">
-                  Periksa aktivitas yang relevan sebelum memberikan nilai.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
-              <button
-                type="button"
-                onClick={() => setBuktiMode("logbook")}
-                className="flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF]"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#09198F] shadow-xs">
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="h-4 w-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={1.9}
-                      aria-hidden="true"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                      />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-brand-ink">
-                      Logbook {matakuliah.namaMk}
-                    </p>
-                    <p className="text-[11px] text-brand-muted">
-                      {buktiPendukung.logbookSummary.totalEntri} entri ·{" "}
-                      {buktiPendukung.logbookSummary.tervalidasi} tervalidasi
-                    </p>
-                  </div>
-                </div>
-                <span className="text-sm text-slate-400" aria-hidden="true">
-                  &gt;
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setBuktiMode("berkas")}
-                className="flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF]"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#09198F] shadow-xs">
-                    <svg
-                      viewBox="0 0 24 24"
-                      className="h-4 w-4"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth={1.9}
-                      aria-hidden="true"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                      />
-                    </svg>
-                  </div>
-                  <div>
-                    <p className="text-xs font-bold text-brand-ink">
-                      Laporan &amp; Berkas Akhir
-                    </p>
-                    <p className="text-[11px] text-brand-muted">
-                      {buktiPendukung.berkasAkhir
-                        ? `${buktiPendukung.berkasAkhir.wajibTerunggahCount} dari 5 wajib`
-                        : "Belum ada berkas"}
-                    </p>
-                  </div>
-                </div>
-                <span className="text-sm text-slate-400" aria-hidden="true">
-                  &gt;
-                </span>
-              </button>
-
-              {buktiPendukung.rubrikKonversiPdfUrl ? (
-                <a
-                  href={buktiPendukung.rubrikKonversiPdfUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF]"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#09198F] shadow-xs">
-                      <svg
-                        viewBox="0 0 24 24"
-                        className="h-4 w-4"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={1.9}
-                        aria-hidden="true"
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                        />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-xs font-bold text-brand-ink">
-                        Rubrik Konversi {matakuliah.namaMk}
-                      </p>
-                      <p className="text-[11px] text-brand-muted">
-                        Buka dokumen PDF pemetaan CPL
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-sm text-slate-400" aria-hidden="true">
-                    &gt;
-                  </span>
-                </a>
-              ) : (
-                <div className="flex min-h-[68px] items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/40 px-4 py-3 opacity-60">
-                  <div>
-                    <p className="text-xs font-bold text-slate-600">
-                      Rubrik Konversi {matakuliah.namaMk}
-                    </p>
-                    <p className="text-[11px] text-slate-400">
-                      PDF rubrik belum diunggah mahasiswa
-                    </p>
-                  </div>
-                </div>
-              )}
-            </div>
-          </section>
-
-          <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F]">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
                     d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4"
                   />
                 </svg>
@@ -609,6 +443,14 @@ export function DosenPenilaianDetailView({
                             aria-label={`Nilai ${meta?.namaKomponen ?? index + 1}`}
                             {...register(`nilaiRubriks.${index}.skor`, {
                               valueAsNumber: true,
+                              onChange: (event) => {
+                                const raw = Number(event.target.value);
+                                if (Number.isFinite(raw) && raw > 100) {
+                                  event.target.value = "100";
+                                } else if (Number.isFinite(raw) && raw < 0) {
+                                  event.target.value = "0";
+                                }
+                              },
                             })}
                             className="min-h-[44px] w-24 rounded-xl border border-slate-200 bg-slate-50 px-3 text-center text-sm font-bold text-[#09198F] outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
                           />
@@ -763,13 +605,6 @@ export function DosenPenilaianDetailView({
           )}
         </aside>
       </div>
-
-      <PenilaianBuktiModal
-        mode={buktiMode}
-        mahasiswaNama={data.mahasiswa.nama}
-        buktiPendukung={data.buktiPendukung}
-        onClose={() => setBuktiMode(null)}
-      />
 
       <ConfirmDialog
         isOpen={publishConfirmOpen}

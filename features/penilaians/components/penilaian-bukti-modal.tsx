@@ -211,7 +211,10 @@ export function PenilaianBuktiModal({
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="text-xs font-bold text-[#09198F]">
-                        Minggu ke-{entry.mingguKe} · {entry.tanggal}
+                        {entry.jenisCatatan === "REKAP_BULANAN"
+                          ? `Bulan ke-${entry.mingguKe}`
+                          : `Minggu ke-${entry.mingguKe}`}{" "}
+                        · {entry.tanggal}
                       </span>
                       <StatusBadge tone={statusInfo.tone}>
                         {statusInfo.label}

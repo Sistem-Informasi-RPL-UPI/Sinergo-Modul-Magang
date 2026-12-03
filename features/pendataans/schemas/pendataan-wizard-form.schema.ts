@@ -28,8 +28,8 @@ export const pendataanWizardFormSchema = z
     pembimbingLapangan: z
       .string()
       .trim()
-      .min(3, "Nama pembimbing lapangan minimal 3 karakter.")
-      .max(150, "Nama pembimbing lapangan maksimal 150 karakter."),
+      .max(150, "Nama pembimbing lapangan maksimal 150 karakter.")
+      .optional(),
     jenisProgram: z.enum([
       "MSIB",
       "SI",

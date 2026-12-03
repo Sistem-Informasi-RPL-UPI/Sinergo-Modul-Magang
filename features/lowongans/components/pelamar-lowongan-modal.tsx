@@ -1,0 +1,155 @@
+"use client";
+
+import { useQuery } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { ErrorStateCard, LoadingStateCard } from "@/components/uis/page-state";
+import { apiClient, getApiErrorMessage } from "@/libs/axios";
+import type { ApiResponse } from "@/types";
+
+interface PelamarLowonganResponse {
+  lowongan: {
+    id: string;
+    judulLowongan: string;
+    namaInstansi: string;
+    posisiBidang: string;
+    jumlahPelamar: number;
+  };
+  pelamars: Array<{
+    id: string;
+    tanggalMinat: string;
+    mahasiswa: {
+      id: string;
+      nim: string;
+      nama: string;
+      email: string;
+      prodi: string;
+      angkatan: number;
+    };
+  }>;
+}
+
+interface PelamarLowonganModalProps {
+  lowonganId: string | null;
+  onClose: () => void;
+}
+
+const dateFormatter = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+export function PelamarLowonganModal({
+  lowonganId,
+  onClose,
+}: PelamarLowonganModalProps) {
+  const query = useQuery({
+    queryKey: ["lowongans", "pelamars", lowonganId ?? ""],
+    queryFn: async () => {
+      const { data } = await apiClient.get<
+        ApiResponse<PelamarLowonganResponse>
+      >(`/lowongans/${lowonganId}/pelamars`);
+      return data.data;
+    },
+    enabled: Boolean(lowonganId),
+  });
+
+  useEffect(() => {
+    if (!lowonganId) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [lowonganId, onClose]);
+
+  if (!lowonganId) {
+    return null;
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pelamar-modal-title"
+      onClick={onClose}
+    >
+      <div
+        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-brand-border bg-white p-6 shadow-modal"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <h2
+              id="pelamar-modal-title"
+              className="font-heading text-lg font-bold text-brand-ink"
+            >
+              Daftar Pelamar Lowongan
+            </h2>
+            <p className="mt-0.5 text-xs text-brand-muted">
+              {query.data
+                ? `${query.data.lowongan.judulLowongan} · ${query.data.lowongan.namaInstansi} (${query.data.lowongan.jumlahPelamar} pelamar)`
+                : "Memuat informasi lowongan..."}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Tutup daftar pelamar"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-100"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div className="mt-4">
+          {query.isLoading ? (
+            <LoadingStateCard title="Memuat daftar mahasiswa pelamar..." />
+          ) : query.isError ? (
+            <ErrorStateCard
+              message={getApiErrorMessage(
+                query.error,
+                "Gagal memuat daftar pelamar lowongan.",
+              )}
+              onRetry={() => void query.refetch()}
+            />
+          ) : !query.data || query.data.pelamars.length === 0 ? (
+            <div className="rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500">
+              Belum ada mahasiswa yang melamar pada lowongan ini.
+            </div>
+          ) : (
+            <ul className="divide-y divide-slate-100">
+              {query.data.pelamars.map((item) => (
+                <li
+                  key={item.id}
+                  className="flex flex-wrap items-center justify-between gap-3 py-3.5"
+                >
+                  <div>
+                    <p className="text-sm font-bold text-brand-ink">
+                      {item.mahasiswa.nama}
+                    </p>
+                    <p className="text-xs text-brand-muted">
+                      NIM {item.mahasiswa.nim} · Angkatan{" "}
+                      {item.mahasiswa.angkatan} · {item.mahasiswa.email}
+                    </p>
+                  </div>
+                  <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-[11px] font-semibold text-[#09198F]">
+                    Melamar:{" "}
+                    {dateFormatter.format(new Date(item.tanggalMinat))}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

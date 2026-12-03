@@ -85,6 +85,7 @@ export interface PendataanDetailDto {
   verifiedBy: {
     id: string;
     nama: string;
+    role: string;
   } | null;
   submittedAt: string | null;
   verifiedAt: string | null;

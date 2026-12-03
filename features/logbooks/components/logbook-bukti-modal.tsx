@@ -81,7 +81,10 @@ export function LogbookBuktiModal({
               Detail &amp; Bukti Kegiatan
             </h3>
             <p className="mt-0.5 text-[12.5px] text-white/85">
-              {formatLogbookDate(logbook.tanggal)} · Minggu {logbook.mingguKe}
+              {formatLogbookDate(logbook.tanggal)} ·{" "}
+              {logbook.jenisCatatan === "REKAP_BULANAN"
+                ? `Bulan ${logbook.mingguKe}`
+                : `Minggu ${logbook.mingguKe}`}
             </p>
           </div>
 
