@@ -192,7 +192,7 @@ export function KelolaRubrikModal({
               id="kelola-rubrik-title"
               className="font-heading text-lg font-bold text-brand-ink"
             >
-              Kelola Komponen &amp; Bobot Rubrik
+              Kelola Kompetensi Capaian &amp; Bobot Rubrik
             </h2>
             <p className="mt-0.5 text-xs text-brand-muted">
               {rubrikQuery.data
@@ -267,7 +267,7 @@ export function KelolaRubrikModal({
                     <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_120px]">
                       <div>
                         <label className="mb-1 block text-[11px] font-semibold text-slate-600">
-                          Nama Komponen Capaian
+                          Kompetensi Capaian
                         </label>
                         <input
                           type="text"

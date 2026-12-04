@@ -7,6 +7,7 @@ import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
 import { ErrorStateCard, LoadingStateCard } from "@/components/uis/page-state";
 import { StatusBadge } from "@/components/uis/status-badge";
+import { KelolaRubrikModal } from "@/features/penilaians/components/kelola-rubrik-modal";
 import {
   usePenilaianDetailQuery,
   usePublishPenilaianMutation,
@@ -91,6 +92,7 @@ export function DosenPenilaianDetailView({
   const publishMutation = usePublishPenilaianMutation();
 
   const [publishConfirmOpen, setPublishConfirmOpen] = useState(false);
+  const [rubrikModalOpen, setRubrikModalOpen] = useState(false);
   const [pendingPublishValues, setPendingPublishValues] =
     useState<PenilaianFormValues | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -373,38 +375,50 @@ export function DosenPenilaianDetailView({
           </section>
 
           <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F]">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
-                  aria-hidden="true"
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F]">
+                  <svg
+                    viewBox="0 0 24 24"
+                    className="h-5 w-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.9}
+                    aria-hidden="true"
+                  >
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <h2 className="font-heading text-base font-bold text-brand-ink">
+                    Rubrik Penilaian {matakuliah.namaMk}
+                  </h2>
+                  <p className="text-xs text-brand-muted">
+                    Masukkan nilai 0-100 untuk setiap kompetensi capaian mata kuliah.
+                  </p>
+                </div>
+              </div>
+
+              {!isReadOnly ? (
+                <button
+                  type="button"
+                  onClick={() => setRubrikModalOpen(true)}
+                  className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF]"
                 >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4"
-                  />
-                </svg>
-              </div>
-              <div>
-                <h2 className="font-heading text-base font-bold text-brand-ink">
-                  Rubrik Penilaian {matakuliah.namaMk}
-                </h2>
-                <p className="text-xs text-brand-muted">
-                  Masukkan nilai 0-100 untuk setiap capaian mata kuliah.
-                </p>
-              </div>
+                  Atur Kompetensi &amp; Bobot Rubrik
+                </button>
+              ) : null}
             </div>
 
             <div className="mt-5 overflow-x-auto">
               <table className="w-full min-w-[540px] border-collapse text-left">
                 <thead>
                   <tr className="border-b border-slate-100 text-[11px] font-semibold text-slate-500">
-                    <th className="pb-3 pr-4">Komponen capaian</th>
+                    <th className="pb-3 pr-4">Kompetensi capaian</th>
                     <th className="pb-3 px-4 text-center">Bobot</th>
                     <th className="pb-3 pl-4 text-right">Nilai</th>
                   </tr>
@@ -605,6 +619,11 @@ export function DosenPenilaianDetailView({
           )}
         </aside>
       </div>
+
+      <KelolaRubrikModal
+        matakuliahId={rubrikModalOpen ? matakuliah.id : null}
+        onClose={() => setRubrikModalOpen(false)}
+      />
 
       <ConfirmDialog
         isOpen={publishConfirmOpen}

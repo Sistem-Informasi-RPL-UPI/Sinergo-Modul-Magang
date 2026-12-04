@@ -371,7 +371,26 @@ export function SkAutomationModal({
               </div>
             </div>
 
-            <div className="flex justify-end pt-1">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200/70 pt-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <a
+                  href={`/api/sks/usulan-docx?jenisSk=${encodeURIComponent(jenisSk)}${effectivePendataanId ? `&pendataanId=${encodeURIComponent(effectivePendataanId)}` : ""}${nomorSk.trim() ? `&nomorUsulan=${encodeURIComponent(nomorSk.trim())}` : ""}`}
+                  className={cn(
+                    "inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF]",
+                    !effectivePendataanId && "pointer-events-none opacity-50",
+                  )}
+                  aria-disabled={!effectivePendataanId}
+                >
+                  Generate Usulan SK (.docx)
+                </a>
+                <a
+                  href={`/api/sks/usulan-docx?jenisSk=${encodeURIComponent(jenisSk)}${nomorSk.trim() ? `&nomorUsulan=${encodeURIComponent(nomorSk.trim())}` : ""}`}
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:border-[#09198F] hover:text-[#09198F]"
+                >
+                  Generate Rekap Usulan (.docx)
+                </a>
+              </div>
+
               <button
                 type="button"
                 disabled={saveSkMutation.isPending || uploadMutation.isPending}
