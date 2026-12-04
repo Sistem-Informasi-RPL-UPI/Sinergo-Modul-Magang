@@ -72,14 +72,14 @@ export function decryptToken(cipherPayload: string): string {
 }
 
 export function mapSsoRoleToAppRole(rawRole: string): RoleUserType | null {
-  switch (rawRole) {
-    case "Mahasiswa":
+  switch (rawRole.trim().toLowerCase()) {
+    case "mahasiswa":
       return "MAHASISWA";
-    case "Dosen":
+    case "dosen":
       return "DOSEN";
-    case "Admin":
+    case "admin":
       return "ADMIN";
-    case "Kaprodi":
+    case "kaprodi":
       return "KAPRODI";
     default:
       return null;
