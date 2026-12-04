@@ -8,6 +8,7 @@ import {
   ErrorStateCard,
   LoadingStateCard,
 } from "@/components/uis/page-state";
+import { SectionHeader } from "@/components/uis/section-header";
 import { HeroSearchBanner } from "@/features/lowongans/components/hero-search-banner";
 import { LowonganCard } from "@/features/lowongans/components/lowongan-card";
 import { LowonganDetailModal } from "@/features/lowongans/components/lowongan-detail-modal";
@@ -122,43 +123,33 @@ export function MahasiswaBerandaView() {
       />
 
       <section aria-labelledby="jobs-heading" className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="mb-1 block text-[11px] font-extrabold tracking-[0.08em] text-brand-royal">
-              PELUANG TERBARU
-            </span>
-            <h2
-              id="jobs-heading"
-              ref={jobsHeadingRef}
-              className="font-heading text-[24px] font-extrabold tracking-[-0.02em] text-brand-ink"
+        <SectionHeader
+          eyebrow="PELUANG TERBARU"
+          title="Lowongan untukmu"
+          description={`Menampilkan maksimal ${BERANDA_MAX_CARDS} rekomendasi terbaru. Klik Lihat semua untuk membuka seluruh katalog lowongan.`}
+          headingId="jobs-heading"
+          headingRef={jobsHeadingRef}
+          action={
+            <Link
+              href="/mahasiswa/lowongans"
+              className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3.5 py-2 text-[13.5px] font-bold text-brand-royal transition-colors hover:bg-brand-royal/10 dark:text-blue-400 dark:hover:bg-blue-500/10"
             >
-              Lowongan untukmu
-            </h2>
-            <p className="mt-0.5 text-[13.5px] text-brand-muted">
-              Menampilkan maksimal {BERANDA_MAX_CARDS} rekomendasi terbaru. Klik
-              Lihat semua untuk membuka seluruh katalog lowongan.
-            </p>
-          </div>
-
-          <Link
-            href="/mahasiswa/lowongans"
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-full px-3.5 py-2 text-[13.5px] font-bold text-brand-royal transition-colors hover:bg-brand-royal/10"
-          >
-            <span>Lihat semua</span>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4"
-              aria-hidden="true"
-            >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </Link>
-        </div>
+              <span>Lihat semua</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.4}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4"
+                aria-hidden="true"
+              >
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </Link>
+          }
+        />
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
@@ -178,10 +169,10 @@ export function MahasiswaBerandaView() {
                   aria-selected={isActive}
                   onClick={() => setActiveSource(tab.key)}
                   className={cn(
-                    "inline-flex min-h-[44px] items-center gap-2 rounded-full px-[18px] py-2 text-[13px] font-semibold transition-all",
+                    "inline-flex min-h-[44px] items-center gap-2 rounded-full border px-[18px] py-2 text-[13px] font-semibold transition-colors duration-300",
                     isActive
-                      ? "bg-gradient-to-r from-brand-deep to-brand-royal text-white shadow-[0_4px_12px_rgba(11,19,184,0.22)]"
-                      : "border border-brand-border bg-white text-brand-muted hover:border-brand-royal hover:text-brand-royal",
+                      ? "border-transparent bg-gradient-to-r from-brand-deep to-brand-royal text-white shadow-[0_4px_12px_rgba(11,19,184,0.22)] dark:from-blue-600 dark:to-blue-600 dark:text-slate-100"
+                      : "border-brand-border bg-white text-brand-muted hover:border-brand-royal hover:text-brand-royal dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-500 dark:hover:text-blue-400",
                   )}
                 >
                   <span>{tab.label}</span>
@@ -191,7 +182,7 @@ export function MahasiswaBerandaView() {
                         "rounded-full px-2 py-0.5 text-[11px] font-bold",
                         isActive
                           ? "bg-white/20 text-white"
-                          : "bg-brand-soft text-brand-ink",
+                          : "bg-brand-soft text-brand-ink dark:bg-slate-700 dark:text-slate-200",
                       )}
                     >
                       {count}
@@ -202,7 +193,7 @@ export function MahasiswaBerandaView() {
             })}
           </div>
 
-          <span className="text-[12.5px] font-semibold text-brand-muted">
+          <span className="text-[12.5px] font-semibold text-brand-muted dark:text-slate-400">
             {isLoading
               ? "Memuat..."
               : `Menampilkan ${items.length} dari ${totalMatching} lowongan aktif`}
@@ -210,7 +201,7 @@ export function MahasiswaBerandaView() {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: BERANDA_MAX_CARDS }).map((_, index) => (
               <LoadingStateCard
                 key={index}
@@ -244,7 +235,7 @@ export function MahasiswaBerandaView() {
             }
           />
         ) : (
-          <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {items.map((item) => (
               <LowonganCard
                 key={item.id}

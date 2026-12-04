@@ -59,7 +59,7 @@ export function LogbookBuktiModal({
 
   return (
     <div
-      className="fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[4px]"
+      className="fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[4px] dark:bg-slate-950/75"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -70,7 +70,7 @@ export function LogbookBuktiModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="bukti-modal-title"
-        className="max-h-[90dvh] w-full max-w-[540px] overflow-y-auto rounded-[24px] bg-white shadow-[0_24px_48px_rgba(15,23,42,0.22)]"
+        className="max-h-[90dvh] w-full max-w-[540px] overflow-y-auto rounded-[24px] bg-white shadow-[0_24px_48px_rgba(15,23,42,0.22)] dark:border dark:border-slate-800 dark:bg-slate-900"
       >
         <div className="flex items-start justify-between gap-4 bg-gradient-to-r from-brand-deep to-brand-bright px-6 py-5 text-white">
           <div>
@@ -112,20 +112,20 @@ export function LogbookBuktiModal({
           </div>
 
           <div>
-            <p className="text-[11.5px] font-bold text-brand-muted">
+            <p className="text-[11.5px] font-bold text-brand-muted dark:text-slate-400">
               Deskripsi Kegiatan
             </p>
-            <p className="mt-1 whitespace-pre-line text-[13.5px] leading-relaxed text-brand-ink">
+            <p className="mt-1 whitespace-pre-line text-[13.5px] leading-relaxed text-brand-ink dark:text-slate-100">
               {logbook.deskripsiKegiatan}
             </p>
           </div>
 
           {logbook.catatanPembimbing ? (
-            <div className="rounded-[14px] border border-brand-border bg-brand-soft p-3.5">
-              <p className="text-[11.5px] font-bold text-brand-ink">
+            <div className="rounded-[14px] border border-brand-border bg-brand-soft p-3.5 dark:border-slate-700 dark:bg-slate-800">
+              <p className="text-[11.5px] font-bold text-brand-ink dark:text-slate-100">
                 Catatan Dosen Pembimbing
               </p>
-              <p className="mt-1 text-[13px] text-brand-muted">
+              <p className="mt-1 text-[13px] text-brand-muted dark:text-slate-300">
                 {logbook.catatanPembimbing}
               </p>
             </div>
@@ -133,19 +133,19 @@ export function LogbookBuktiModal({
 
           <div>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <p className="text-[11.5px] font-bold text-brand-muted">
+              <p className="text-[11.5px] font-bold text-brand-muted dark:text-slate-400">
                 Foto Bukti ({logbook.namaFileBukti})
               </p>
               <a
                 href={logbook.fotoBuktiUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[12px] font-bold text-brand-royal hover:underline"
+                className="text-[12px] font-bold text-brand-royal hover:underline dark:text-blue-400"
               >
                 Buka ukuran penuh
               </a>
             </div>
-            <div className="overflow-hidden rounded-[16px] border border-brand-border bg-brand-soft">
+            <div className="overflow-hidden rounded-[16px] border border-brand-border bg-brand-soft dark:border-slate-700 dark:bg-slate-800">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={logbook.fotoBuktiUrl}
@@ -155,7 +155,7 @@ export function LogbookBuktiModal({
             </div>
           </div>
 
-          <div className="flex justify-end border-t border-slate-100 pt-4">
+          <div className="flex justify-end border-t border-slate-100 pt-4 dark:border-slate-800">
             <button
               type="button"
               onClick={onClose}

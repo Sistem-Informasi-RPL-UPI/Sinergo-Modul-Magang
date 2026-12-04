@@ -24,11 +24,11 @@ export function PendataanSummarySticky({
   return (
     <aside
       aria-label="Ringkasan Pendataan"
-      className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card lg:sticky lg:top-4"
+      className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
     >
       <div
         aria-hidden="true"
-        className="mb-5 flex h-12 w-12 items-center justify-center rounded-[14px] bg-brand-soft text-brand-royal"
+        className="mb-5 flex h-12 w-12 items-center justify-center rounded-[14px] bg-brand-soft text-brand-royal dark:bg-blue-950/60 dark:text-blue-400"
       >
         <svg
           viewBox="0 0 24 24"
@@ -44,49 +44,49 @@ export function PendataanSummarySticky({
         </svg>
       </div>
 
-      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
         Ringkasan Pendataan
       </h2>
       {semesterName ? (
-        <p className="mt-0.5 text-[12px] font-medium text-brand-muted">
+        <p className="mt-0.5 text-[12px] font-medium text-brand-muted dark:text-slate-400">
           Semester {semesterName}
         </p>
       ) : null}
 
       <div className="mt-5 space-y-4">
         <div>
-          <span className="block text-[11.5px] font-medium text-brand-muted">
+          <span className="block text-[11.5px] font-medium text-brand-muted dark:text-slate-400">
             Mahasiswa
           </span>
-          <p className="mt-0.5 text-[14px] font-bold text-brand-ink">
+          <p className="mt-0.5 text-[14px] font-bold text-brand-ink dark:text-slate-100">
             {studentName}
           </p>
-          <p className="text-[12px] font-medium text-brand-muted">
+          <p className="text-[12px] font-medium text-brand-muted dark:text-slate-400">
             {studentNim}
           </p>
         </div>
 
         <div>
-          <span className="block text-[11.5px] font-medium text-brand-muted">
+          <span className="block text-[11.5px] font-medium text-brand-muted dark:text-slate-400">
             Konversi MK
           </span>
-          <p className="mt-0.5 text-[14px] font-bold text-brand-ink">
+          <p className="mt-0.5 text-[14px] font-bold text-brand-ink dark:text-slate-100">
             {totalCourses} mata kuliah
           </p>
-          <p className="text-[12px] font-medium text-brand-muted">
+          <p className="text-[12px] font-medium text-brand-muted dark:text-slate-400">
             Total {totalSks} SKS
           </p>
         </div>
 
         <div>
-          <span className="mb-1.5 block text-[11.5px] font-medium text-brand-muted">
+          <span className="mb-1.5 block text-[11.5px] font-medium text-brand-muted dark:text-slate-400">
             Status
           </span>
           <StatusBadge tone={statusMeta.tone}>{statusMeta.label}</StatusBadge>
         </div>
       </div>
 
-      <div className="mt-5 flex items-start gap-2 border-t border-slate-100 pt-4 text-[12px] leading-relaxed text-brand-muted">
+      <div className="mt-5 flex items-start gap-2 border-t border-slate-100 pt-4 text-[12px] leading-relaxed text-brand-muted dark:border-slate-800 dark:text-slate-400">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -94,7 +94,7 @@ export function PendataanSummarySticky({
           strokeWidth={2.4}
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="mt-0.5 h-4 w-4 shrink-0 text-[#047857]"
+          className="mt-0.5 h-4 w-4 shrink-0 text-[#047857] dark:text-emerald-400"
           aria-hidden="true"
         >
           <polyline points="20 6 9 17 4 12" />

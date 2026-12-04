@@ -122,7 +122,7 @@ export function MahasiswaSemuaLowonganView() {
       <div>
         <Link
           href="/mahasiswa"
-          className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-bold text-brand-royal hover:underline"
+          className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-bold text-brand-royal hover:underline dark:text-blue-400"
         >
           <span aria-hidden="true">&larr;</span>
           <span>Kembali ke Beranda</span>
@@ -130,13 +130,13 @@ export function MahasiswaSemuaLowonganView() {
 
         <div className="mt-1 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="mb-1 block text-[11px] font-extrabold tracking-[0.08em] text-brand-royal uppercase">
+            <span className="mb-1 block text-[11px] font-extrabold tracking-[0.08em] text-brand-royal uppercase dark:text-blue-400">
               Katalog Lengkap
             </span>
-            <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink">
+            <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink dark:text-slate-100">
               Semua Lowongan Magang
             </h1>
-            <p className="mt-0.5 text-[13.5px] text-brand-muted">
+            <p className="mt-0.5 text-[13.5px] text-brand-muted dark:text-slate-400">
               Telusuri seluruh peluang magang aktif dari mitra kampus dan
               tawaran dosen.
             </p>
@@ -164,7 +164,7 @@ export function MahasiswaSemuaLowonganView() {
               onChange={(event) => setSearchInput(event.target.value)}
               placeholder="Cari posisi atau perusahaan..."
               aria-label="Cari posisi atau perusahaan"
-              className="min-h-[44px] w-full rounded-full border border-brand-border bg-white pr-4 pl-10 text-xs font-medium text-brand-ink shadow-xs outline-none transition focus:border-brand-royal"
+              className="min-h-[44px] w-full rounded-full border border-brand-border bg-white pr-4 pl-10 text-xs font-medium text-brand-ink shadow-xs outline-none transition focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
             />
           </div>
         </div>
@@ -195,7 +195,7 @@ export function MahasiswaSemuaLowonganView() {
                     "inline-flex min-h-[44px] items-center gap-2 rounded-full px-[18px] py-2 text-[13px] font-semibold transition-all",
                     isActive
                       ? "bg-gradient-to-r from-brand-deep to-brand-royal text-white shadow-[0_4px_12px_rgba(11,19,184,0.22)]"
-                      : "border border-brand-border bg-white text-brand-muted hover:border-brand-royal hover:text-brand-royal",
+                      : "border border-brand-border bg-white text-brand-muted hover:border-brand-royal hover:text-brand-royal dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-400 dark:hover:text-blue-400",
                   )}
                 >
                   <span>{tab.label}</span>
@@ -205,7 +205,7 @@ export function MahasiswaSemuaLowonganView() {
                         "rounded-full px-2 py-0.5 text-[11px] font-bold",
                         isActive
                           ? "bg-white/20 text-white"
-                          : "bg-brand-soft text-brand-ink",
+                          : "bg-brand-soft text-brand-ink dark:bg-slate-800 dark:text-slate-200",
                       )}
                     >
                       {count}
@@ -216,13 +216,13 @@ export function MahasiswaSemuaLowonganView() {
             })}
           </div>
 
-          <span className="text-[12.5px] font-semibold text-brand-muted">
+          <span className="text-[12.5px] font-semibold text-brand-muted dark:text-slate-400">
             {isLoading ? "Memuat..." : `${totalMatching} lowongan aktif`}
           </span>
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, index) => (
               <LoadingStateCard
                 key={index}
@@ -257,7 +257,7 @@ export function MahasiswaSemuaLowonganView() {
           />
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-[18px] sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {items.map((item) => (
                 <LowonganCard
                   key={item.id}
@@ -269,7 +269,7 @@ export function MahasiswaSemuaLowonganView() {
             </div>
 
             {pagination && pagination.totalPages > 1 ? (
-              <div className="flex items-center justify-between rounded-2xl border border-brand-border/75 bg-white px-5 py-3.5 text-xs text-slate-600 shadow-xs">
+              <div className="flex items-center justify-between rounded-2xl border border-brand-border/75 bg-white px-5 py-3.5 text-xs text-slate-600 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
                 <span>
                   Halaman {pagination.page} dari {pagination.totalPages} (
                   {pagination.totalItems} lowongan aktif)
@@ -279,7 +279,7 @@ export function MahasiswaSemuaLowonganView() {
                     type="button"
                     disabled={pagination.page <= 1}
                     onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                    className="min-h-[40px] rounded-full border border-slate-200 px-4 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-[40px] rounded-full border border-slate-200 px-4 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     Sebelumnya
                   </button>
@@ -287,7 +287,7 @@ export function MahasiswaSemuaLowonganView() {
                     type="button"
                     disabled={pagination.page >= pagination.totalPages}
                     onClick={() => setPage((prev) => prev + 1)}
-                    className="min-h-[40px] rounded-full border border-slate-200 px-4 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="min-h-[40px] rounded-full border border-slate-200 px-4 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     Berikutnya
                   </button>
@@ -313,7 +313,7 @@ export function MahasiswaSemuaLowonganView() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-[80] max-w-sm rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)]"
+          className="fixed bottom-6 right-6 z-[80] max-w-sm rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)] dark:border dark:border-slate-700 dark:bg-slate-800"
         >
           {toastMessage}
         </div>

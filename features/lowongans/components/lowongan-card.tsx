@@ -1,5 +1,6 @@
 "use client";
 
+import { Building2, Calendar, ChevronRight } from "lucide-react";
 import { CompanyLogoBox } from "@/components/uis/company-logo-box";
 import type { LowonganCardDto } from "@/features/lowongans/types/lowongan.type";
 import { cn } from "@/utils/cn";
@@ -38,26 +39,26 @@ export function LowonganCard({
   );
 
   return (
-    <article className="flex flex-col overflow-hidden rounded-[20px] border border-brand-border/75 bg-white shadow-card transition-all duration-200 hover:-translate-y-1 hover:shadow-card-hover">
+    <article className="flex h-full w-full flex-col overflow-hidden rounded-[20px] border border-slate-200/80 bg-white shadow-card transition-colors duration-300 hover:-translate-y-1 hover:shadow-card-hover dark:border-slate-800 dark:bg-slate-900">
       <div
         className={cn(
-          "relative h-[86px] px-4 py-3.5",
+          "relative flex flex-col items-start gap-2.5 overflow-hidden px-4 py-3.5",
           isDosen
-            ? "bg-gradient-to-br from-[#F5C531] to-[#FDE38A]"
-            : "bg-gradient-to-br from-[#0912B5] to-[#2A3EFF]",
+            ? "bg-[linear-gradient(159.42deg,#F5B82E_0%,#FDE078_100%)]"
+            : "bg-[linear-gradient(159.42deg,#0300B7_0%,#514EFF_100%)]",
         )}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-6 -top-4 h-[90px] w-[90px] rounded-full border-[18px] border-white/15"
+          className="pointer-events-none absolute -right-7 -top-14 h-[130px] w-[130px] rounded-full border-[14px] border-white/[0.12]"
         />
 
         <span
           className={cn(
-            "relative z-10 inline-block rounded-full px-[11px] py-1 text-[11px] font-bold",
+            "relative z-10 inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold leading-none",
             isDosen
-              ? "bg-brand-ink/10 text-brand-ink"
-              : "bg-white text-brand-ink",
+              ? "bg-[#0B2A4C]/10 text-[#664A00]"
+              : "bg-[#F2F7FF]/95 text-[#0B2A4C]",
           )}
         >
           {isDosen ? "Binaan Dosen" : "Mitra Kampus"}
@@ -66,94 +67,58 @@ export function LowonganCard({
         <CompanyLogoBox
           companyName={lowongan.namaInstansi}
           logoUrl={lowongan.logoUrl}
-          size="md"
-          className="absolute -bottom-[18px] left-4 z-10 shadow-[0_4px_12px_rgba(15,23,42,0.12)]"
+          size="sm"
+          className="relative z-10 h-10 w-10 rounded-[11px] bg-white shadow-[0_6px_12px_rgba(0,0,50,0.12)] ring-0"
         />
       </div>
 
-      <div className="flex flex-1 flex-col px-4 pb-4 pt-7">
-        <div className="mb-1.5 flex items-center gap-1.5 text-[12px] font-semibold text-brand-muted">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-3.5 w-3.5 shrink-0"
-            aria-hidden="true"
-          >
-            <rect x="4" y="2" width="16" height="20" rx="2" />
-            <path d="M9 22v-4h6v4" />
-            <path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01" />
-          </svg>
+      <div className="flex flex-1 flex-col p-4">
+        <div className="flex items-center gap-1.5 text-[12px] font-semibold text-[#6D7890] dark:text-slate-400">
+          <Building2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span className="truncate">{lowongan.namaInstansi}</span>
         </div>
 
-        <h3 className="font-heading line-clamp-1 text-[15.5px] font-extrabold leading-[1.3] text-brand-ink">
+        <h3 className="mt-1.5 line-clamp-1 font-heading text-[16px] font-semibold leading-snug text-[#14213D] dark:text-slate-100">
           {lowongan.judulLowongan}
         </h3>
-        <p className="mb-3.5 mt-1 truncate text-[12.5px] font-medium text-brand-muted">
+        <p className="mt-1 truncate text-[12px] font-normal text-[#71809B] dark:text-slate-400">
           {lowongan.posisiBidang}
         </p>
 
-        <div className="mb-4 flex flex-wrap gap-1.5">
-          <span className="rounded-[8px] bg-brand-soft px-2.5 py-[5px] text-[11px] font-semibold text-brand-muted">
+        <div className="mt-3.5 flex flex-wrap gap-1.5">
+          <span className="rounded-[7px] bg-[#F2F5FF] px-2.5 py-1 text-[11px] font-semibold text-[#5F6A82] dark:bg-slate-800 dark:text-slate-200">
             {lowongan.lokasiModeKerja}
           </span>
-          <span className="rounded-[8px] bg-brand-soft px-2.5 py-[5px] text-[11px] font-semibold text-brand-muted">
+          <span className="rounded-[7px] bg-[#F2F5FF] px-2.5 py-1 text-[11px] font-semibold text-[#5F6A82] dark:bg-slate-800 dark:text-slate-200">
             {lowongan.jumlahPelamar} pelamar
           </span>
           {lowongan.sudahMelamar ? (
-            <span className="rounded-[8px] bg-[#D1FAE5] px-2.5 py-[5px] text-[11px] font-bold text-[#047857]">
+            <span className="rounded-[7px] bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
               Dilamar
             </span>
           ) : isSaved ? (
-            <span className="rounded-[8px] bg-[#FEF3C7] px-2.5 py-[5px] text-[11px] font-bold text-[#92400E]">
+            <span className="rounded-[7px] bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
               Tersimpan
             </span>
           ) : null}
         </div>
 
-        <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-3">
-          <span className="inline-flex items-center gap-1.5 text-[11.5px] font-medium text-brand-muted">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-[13px] w-[13px] shrink-0"
-              aria-hidden="true"
-            >
-              <rect x="3" y="4" width="18" height="18" rx="2" />
-              <line x1="16" y1="2" x2="16" y2="6" />
-              <line x1="8" y1="2" x2="8" y2="6" />
-              <line x1="3" y1="10" x2="21" y2="10" />
-            </svg>
-            <span>{displayDate}</span>
-          </span>
+        <div className="mt-auto pt-3.5">
+          <div className="flex items-center justify-between border-t border-[#E7EBF6] pt-3 dark:border-slate-800">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-normal text-[#9AA3B5] dark:text-slate-400">
+              <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>{displayDate}</span>
+            </span>
 
-          <button
-            type="button"
-            onClick={() => onOpenDetail(lowongan.id)}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 py-1 text-[12.5px] font-bold text-brand-royal transition-colors hover:bg-brand-soft"
-          >
-            <span>Lihat detail</span>
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2.4}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-3.5 w-3.5"
-              aria-hidden="true"
+            <button
+              type="button"
+              onClick={() => onOpenDetail(lowongan.id)}
+              className="inline-flex cursor-pointer items-center gap-0.5 text-[12px] font-bold text-[#0300B7] transition-colors duration-300 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
             >
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
+              <span>Lihat detail</span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </article>

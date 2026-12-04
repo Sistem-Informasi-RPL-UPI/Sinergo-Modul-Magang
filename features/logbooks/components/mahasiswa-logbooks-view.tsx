@@ -279,10 +279,10 @@ export function MahasiswaLogbooksView() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink">
+          <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink dark:text-slate-100">
             Logbook Kegiatan
           </h1>
-          <p className="mt-0.5 text-[13.5px] text-brand-muted">
+          <p className="mt-0.5 text-[13.5px] text-brand-muted dark:text-slate-400">
             Catat progres kegiatan dan pantau validasi dosen pembimbing.
           </p>
         </div>
@@ -331,13 +331,13 @@ export function MahasiswaLogbooksView() {
               void handleSubmit(onValidSubmit)(event);
             }}
             noValidate
-            className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card"
+            className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div
                   aria-hidden="true"
-                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal"
+                  className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal dark:bg-slate-800 dark:text-blue-400"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -353,10 +353,10 @@ export function MahasiswaLogbooksView() {
                   </svg>
                 </div>
                 <div>
-                  <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+                  <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
                     {editingItem ? "Ubah Kegiatan" : "Catat Kegiatan"}
                   </h2>
-                  <p className="text-[12px] text-brand-muted">
+                  <p className="text-[12px] text-brand-muted dark:text-slate-400">
                     {editingItem
                       ? `Memperbaiki catatan Minggu ${editingItem.mingguKe}`
                       : "Bagikan progresmu minggu ini."}
@@ -368,7 +368,7 @@ export function MahasiswaLogbooksView() {
                 <button
                   type="button"
                   onClick={startNewLogbook}
-                  className="text-[12px] font-bold text-brand-royal hover:underline"
+                  className="text-[12px] font-bold text-brand-royal hover:underline dark:text-blue-400"
                 >
                   Batal
                 </button>
@@ -379,7 +379,7 @@ export function MahasiswaLogbooksView() {
             <div
               role="tablist"
               aria-label="Jenis catatan logbook"
-              className="mt-5 grid grid-cols-2 rounded-full bg-brand-soft p-1"
+              className="mt-5 grid grid-cols-2 rounded-full bg-brand-soft p-1 dark:bg-slate-800"
             >
               <button
                 type="button"
@@ -393,8 +393,8 @@ export function MahasiswaLogbooksView() {
                 className={cn(
                   "min-h-[40px] rounded-full px-3 py-1.5 text-[12.5px] font-bold transition-all",
                   watchedJenisCatatan === "MINGGUAN"
-                    ? "bg-white text-brand-royal shadow-sm"
-                    : "text-brand-muted hover:text-brand-ink",
+                    ? "bg-white text-brand-royal shadow-sm dark:bg-slate-900 dark:text-blue-400"
+                    : "text-brand-muted hover:text-brand-ink dark:text-slate-400 dark:hover:text-slate-100",
                 )}
               >
                 Mingguan
@@ -411,8 +411,8 @@ export function MahasiswaLogbooksView() {
                 className={cn(
                   "min-h-[40px] rounded-full px-3 py-1.5 text-[12.5px] font-bold transition-all",
                   watchedJenisCatatan === "REKAP_BULANAN"
-                    ? "bg-white text-brand-royal shadow-sm"
-                    : "text-brand-muted hover:text-brand-ink",
+                    ? "bg-white text-brand-royal shadow-sm dark:bg-slate-900 dark:text-blue-400"
+                    : "text-brand-muted hover:text-brand-ink dark:text-slate-400 dark:hover:text-slate-100",
                 )}
               >
                 Rekap Bulanan
@@ -422,7 +422,7 @@ export function MahasiswaLogbooksView() {
             {formActionError ? (
               <div
                 role="alert"
-                className="mt-4 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-[12.5px] font-medium text-[#991B1B]"
+                className="mt-4 rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-[12.5px] font-medium text-[#991B1B] dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300"
               >
                 {formActionError}
               </div>
@@ -432,7 +432,7 @@ export function MahasiswaLogbooksView() {
               <div>
                 <label
                   htmlFor="logbook-tanggal"
-                  className="mb-1.5 block text-[12px] font-bold text-brand-ink"
+                  className="mb-1.5 block text-[12px] font-bold text-brand-ink dark:text-slate-100"
                 >
                   {watchedJenisCatatan === "REKAP_BULANAN"
                     ? "Tanggal rekap bulanan"
@@ -448,10 +448,10 @@ export function MahasiswaLogbooksView() {
                     tanggalRegisterRef(el);
                     dateInputRef.current = el;
                   }}
-                  className="w-full rounded-[14px] border border-brand-border bg-white px-3.5 py-2.5 text-[13px] font-semibold text-brand-ink outline-none focus:border-brand-royal"
+                  className="w-full rounded-[14px] border border-brand-border bg-white px-3.5 py-2.5 text-[13px] font-semibold text-brand-ink outline-none focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400"
                 />
                 {errors.tanggal ? (
-                  <p className="mt-1 text-[11.5px] font-medium text-[#B91C1C]">
+                  <p className="mt-1 text-[11.5px] font-medium text-[#B91C1C] dark:text-rose-400">
                     {errors.tanggal.message}
                   </p>
                 ) : null}
@@ -460,7 +460,7 @@ export function MahasiswaLogbooksView() {
               <div>
                 <label
                   htmlFor="logbook-minggu"
-                  className="mb-1.5 block text-[12px] font-bold text-brand-ink"
+                  className="mb-1.5 block text-[12px] font-bold text-brand-ink dark:text-slate-100"
                 >
                   {watchedJenisCatatan === "REKAP_BULANAN"
                     ? "Bulan ke-"
@@ -472,10 +472,10 @@ export function MahasiswaLogbooksView() {
                   min={1}
                   max={watchedJenisCatatan === "REKAP_BULANAN" ? 12 : 30}
                   {...register("mingguKe", { valueAsNumber: true })}
-                  className="w-full rounded-[14px] border border-brand-border bg-white px-3.5 py-2.5 text-[13px] font-bold text-brand-ink outline-none focus:border-brand-royal"
+                  className="w-full rounded-[14px] border border-brand-border bg-white px-3.5 py-2.5 text-[13px] font-bold text-brand-ink outline-none focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400"
                 />
                 {errors.mingguKe ? (
-                  <p className="mt-1 text-[11.5px] font-medium text-[#B91C1C]">
+                  <p className="mt-1 text-[11.5px] font-medium text-[#B91C1C] dark:text-rose-400">
                     {errors.mingguKe.message}
                   </p>
                 ) : null}
@@ -486,7 +486,7 @@ export function MahasiswaLogbooksView() {
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <label
                   htmlFor="logbook-deskripsi"
-                  className="block text-[12px] font-bold text-brand-ink"
+                  className="block text-[12px] font-bold text-brand-ink dark:text-slate-100"
                 >
                   Deskripsi kegiatan
                 </label>
@@ -494,7 +494,7 @@ export function MahasiswaLogbooksView() {
                   <button
                     type="button"
                     onClick={applyRekapBulananTemplate}
-                    className="text-[11.5px] font-bold text-brand-royal hover:underline"
+                    className="text-[11.5px] font-bold text-brand-royal hover:underline dark:text-blue-400"
                   >
                     Isi template 4 poin
                   </button>
@@ -509,10 +509,10 @@ export function MahasiswaLogbooksView() {
                     : "Ceritakan kegiatan, progres, atau kendala yang dihadapi..."
                 }
                 {...register("deskripsiKegiatan")}
-                className="w-full rounded-[14px] border border-brand-border bg-white px-3.5 py-2.5 text-[13px] text-brand-ink outline-none placeholder:text-brand-muted focus:border-brand-royal"
+                className="w-full rounded-[14px] border border-brand-border bg-white px-3.5 py-2.5 text-[13px] text-brand-ink outline-none placeholder:text-brand-muted focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
               />
               {errors.deskripsiKegiatan ? (
-                <p className="mt-1 text-[11.5px] font-medium text-[#B91C1C]">
+                <p className="mt-1 text-[11.5px] font-medium text-[#B91C1C] dark:text-rose-400">
                   {errors.deskripsiKegiatan.message}
                 </p>
               ) : null}
@@ -531,12 +531,12 @@ export function MahasiswaLogbooksView() {
                 type="button"
                 disabled={uploadMutation.isPending}
                 onClick={() => fileInputRef.current?.click()}
-                className="flex min-h-[56px] w-full items-center justify-between gap-3 rounded-[16px] border border-dashed border-slate-300 bg-white px-4 py-3 text-left transition-colors hover:border-brand-royal hover:bg-brand-soft/30 disabled:opacity-60"
+                className="flex min-h-[56px] w-full items-center justify-between gap-3 rounded-[16px] border border-dashed border-slate-300 bg-white px-4 py-3 text-left transition-colors hover:border-brand-royal hover:bg-brand-soft/30 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-blue-400 dark:hover:bg-slate-800/80"
               >
                 <div className="flex min-w-0 items-center gap-3">
                   <span
                     aria-hidden="true"
-                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal"
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal dark:bg-slate-900 dark:text-blue-400"
                   >
                     <svg
                       viewBox="0 0 24 24"
@@ -552,18 +552,18 @@ export function MahasiswaLogbooksView() {
                       <line x1="12" y1="3" x2="12" y2="15" />
                     </svg>
                   </span>
-                  <span className="min-w-0 truncate text-[12.5px] font-bold text-brand-ink">
+                  <span className="min-w-0 truncate text-[12.5px] font-bold text-brand-ink dark:text-slate-100">
                     {uploadMutation.isPending
                       ? "Mengunggah foto..."
                       : watchedFotoNama || "Unggah foto bukti"}
                   </span>
                 </div>
-                <span className="shrink-0 text-[11px] font-medium text-brand-muted">
+                <span className="shrink-0 text-[11px] font-medium text-brand-muted dark:text-slate-400">
                   {watchedFotoUrl ? "Ganti foto" : "PNG atau JPG, maksimal 4 MB"}
                 </span>
               </button>
               {errors.fotoBuktiUrl ? (
-                <p className="mt-1 text-[11.5px] font-medium text-[#B91C1C]">
+                <p className="mt-1 text-[11.5px] font-medium text-[#B91C1C] dark:text-rose-400">
                   {errors.fotoBuktiUrl.message}
                 </p>
               ) : null}
@@ -585,14 +585,14 @@ export function MahasiswaLogbooksView() {
           {/* Right Card: Riwayat Kegiatan */}
           <section
             aria-label="Riwayat Kegiatan Logbook"
-            className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card"
+            className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+                <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
                   Riwayat Kegiatan
                 </h2>
-                <p className="mt-0.5 text-[12.5px] text-brand-muted">
+                <p className="mt-0.5 text-[12.5px] text-brand-muted dark:text-slate-400">
                   {stats?.totalEntri ?? items.length} aktivitas tercatat ·{" "}
                   {stats?.tervalidasi ?? 0} tervalidasi
                 </p>
@@ -603,7 +603,7 @@ export function MahasiswaLogbooksView() {
               </StatusBadge>
             </div>
 
-            <div className="grid grid-cols-[120px_minmax(0,1fr)_60px] gap-3 rounded-[12px] bg-brand-soft px-4 py-2.5 text-[11.5px] font-bold text-brand-muted">
+            <div className="grid grid-cols-[120px_minmax(0,1fr)_60px] gap-3 rounded-[12px] bg-brand-soft px-4 py-2.5 text-[11.5px] font-bold text-brand-muted dark:bg-slate-800 dark:text-slate-400">
               <span>Tanggal</span>
               <span>Kegiatan</span>
               <span className="text-right">Bukti</span>
@@ -611,16 +611,16 @@ export function MahasiswaLogbooksView() {
 
             {items.length === 0 ? (
               <div className="px-4 py-12 text-center">
-                <p className="font-heading text-[15px] font-bold text-brand-ink">
+                <p className="font-heading text-[15px] font-bold text-brand-ink dark:text-slate-100">
                   Belum ada catatan logbook
                 </p>
-                <p className="mt-1 text-[13px] text-brand-muted">
+                <p className="mt-1 text-[13px] text-brand-muted dark:text-slate-400">
                   Gunakan formulir Catat Kegiatan di sebelah kiri untuk mencatat
                   aktivitas pertama Anda.
                 </p>
               </div>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                 {items.map((item) => {
                   const statusMeta =
                     item.statusValidasi === "TERVALIDASI"
@@ -638,10 +638,10 @@ export function MahasiswaLogbooksView() {
                       className="grid grid-cols-1 items-start gap-3 px-2 py-4 sm:grid-cols-[120px_minmax(0,1fr)_60px] sm:px-4"
                     >
                       <div>
-                        <p className="text-[12.5px] font-extrabold text-brand-ink">
+                        <p className="text-[12.5px] font-extrabold text-brand-ink dark:text-slate-100">
                           {formatTableDate(item.tanggal)}
                         </p>
-                        <p className="mt-0.5 text-[11.5px] font-medium text-brand-muted">
+                        <p className="mt-0.5 text-[11.5px] font-medium text-brand-muted dark:text-slate-400">
                           {item.jenisCatatan === "REKAP_BULANAN"
                             ? `Bulan ${item.mingguKe}`
                             : `Minggu ${item.mingguKe}`}
@@ -649,7 +649,7 @@ export function MahasiswaLogbooksView() {
                       </div>
 
                       <div className="min-w-0">
-                        <p className="line-clamp-2 text-[13px] leading-relaxed text-brand-ink">
+                        <p className="line-clamp-2 text-[13px] leading-relaxed text-brand-ink dark:text-slate-200">
                           {item.deskripsiKegiatan}
                         </p>
 
@@ -669,14 +669,14 @@ export function MahasiswaLogbooksView() {
                               <button
                                 type="button"
                                 onClick={() => startEditLogbook(item)}
-                                className="px-2 py-1 text-[11.5px] font-bold text-brand-royal hover:underline"
+                                className="px-2 py-1 text-[11.5px] font-bold text-brand-royal hover:underline dark:text-blue-400"
                               >
                                 Ubah
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setDeletingLogbookId(item.id)}
-                                className="px-2 py-1 text-[11.5px] font-bold text-[#B91C1C] hover:underline"
+                                className="px-2 py-1 text-[11.5px] font-bold text-[#B91C1C] hover:underline dark:text-rose-400"
                               >
                                 Hapus
                               </button>
@@ -685,8 +685,8 @@ export function MahasiswaLogbooksView() {
                         </div>
 
                         {item.catatanPembimbing ? (
-                          <p className="mt-2 rounded-[10px] bg-brand-soft px-3 py-2 text-[12px] text-brand-muted">
-                            <strong className="text-brand-ink">
+                          <p className="mt-2 rounded-[10px] bg-brand-soft px-3 py-2 text-[12px] text-brand-muted dark:bg-slate-800 dark:text-slate-300">
+                            <strong className="text-brand-ink dark:text-slate-100">
                               Catatan pembimbing:
                             </strong>{" "}
                             {item.catatanPembimbing}
@@ -699,7 +699,7 @@ export function MahasiswaLogbooksView() {
                           type="button"
                           onClick={() => setPreviewLogbookId(item.id)}
                           aria-label={`Lihat bukti kegiatan Minggu ${item.mingguKe}`}
-                          className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand-royal transition-colors hover:bg-brand-royal hover:text-white"
+                          className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-soft text-brand-royal transition-colors hover:bg-brand-royal hover:text-white dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-blue-600 dark:hover:text-white"
                         >
                           <svg
                             viewBox="0 0 24 24"
@@ -750,7 +750,7 @@ export function MahasiswaLogbooksView() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-[80] max-w-sm rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)]"
+          className="fixed bottom-6 right-6 z-[80] max-w-sm rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)] dark:border dark:border-slate-700 dark:bg-slate-800"
         >
           {toastMessage}
         </div>

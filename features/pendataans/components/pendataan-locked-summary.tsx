@@ -39,16 +39,16 @@ export function PendataanLockedSummary({
         role="status"
         className={
           isVerified
-            ? "flex flex-col gap-3 rounded-[20px] border border-[#A7F3D0] bg-[#ECFDF5] p-5 sm:flex-row sm:items-center sm:justify-between"
-            : "flex flex-col gap-3 rounded-[20px] border border-[#FDE68A] bg-[#FFFBEB] p-5 sm:flex-row sm:items-center sm:justify-between"
+            ? "flex flex-col gap-3 rounded-[20px] border border-[#A7F3D0] bg-[#ECFDF5] p-5 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-800/60 dark:bg-emerald-950/40"
+            : "flex flex-col gap-3 rounded-[20px] border border-[#FDE68A] bg-[#FFFBEB] p-5 sm:flex-row sm:items-center sm:justify-between dark:border-amber-800/60 dark:bg-amber-950/40"
         }
       >
         <div>
           <p
             className={
               isVerified
-                ? "font-heading text-[16px] font-extrabold text-[#065F46]"
-                : "font-heading text-[16px] font-extrabold text-[#92400E]"
+                ? "font-heading text-[16px] font-extrabold text-[#065F46] dark:text-emerald-200"
+                : "font-heading text-[16px] font-extrabold text-[#92400E] dark:text-amber-200"
             }
           >
             {isVerified
@@ -58,8 +58,8 @@ export function PendataanLockedSummary({
           <p
             className={
               isVerified
-                ? "mt-1 text-[13px] text-[#047857]"
-                : "mt-1 text-[13px] text-[#B45309]"
+                ? "mt-1 text-[13px] text-[#047857] dark:text-emerald-300"
+                : "mt-1 text-[13px] text-[#B45309] dark:text-amber-300"
             }
           >
             {isVerified
@@ -78,7 +78,7 @@ export function PendataanLockedSummary({
             </Link>
             <Link
               href="/mahasiswa/berkas-akhir"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#047857] bg-white px-5 py-2 text-[13px] font-bold text-[#047857] transition-colors hover:bg-[#D1FAE5]"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#047857] bg-white px-5 py-2 text-[13px] font-bold text-[#047857] transition-colors hover:bg-[#D1FAE5] dark:border-emerald-600 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-emerald-950/60"
             >
               Berkas Akhir
             </Link>
@@ -87,13 +87,13 @@ export function PendataanLockedSummary({
       </div>
 
       {isVerified ? (
-        <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card">
+        <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+              <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
                 Dokumen Surat Keputusan (SK) Resmi
               </h2>
-              <p className="mt-0.5 text-[13px] text-brand-muted">
+              <p className="mt-0.5 text-[13px] text-brand-muted dark:text-slate-400">
                 SK yang telah disahkan oleh Kaprodi dapat diunduh langsung dalam
                 format PDF.
               </p>
@@ -106,7 +106,7 @@ export function PendataanLockedSummary({
           </div>
 
           {pendataan.dokumenSks.length === 0 ? (
-            <div className="rounded-[16px] bg-brand-soft p-4 text-[13px] text-brand-muted">
+            <div className="rounded-[16px] bg-brand-soft p-4 text-[13px] text-brand-muted dark:bg-slate-800/70 dark:text-slate-400">
               Belum ada dokumen SK yang disahkan oleh Ketua Program Studi.
               Silakan cek kembali secara berkala setelah Admin Prodi menerbitkan
               draf SK dan Kaprodi melakukan pengesahan.
@@ -116,13 +116,13 @@ export function PendataanLockedSummary({
               {pendataan.dokumenSks.map((sk) => (
                 <div
                   key={sk.id}
-                  className="flex flex-col gap-3 rounded-[16px] border border-brand-border bg-brand-soft/60 p-4 sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-3 rounded-[16px] border border-brand-border bg-brand-soft/60 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800/60"
                 >
                   <div>
-                    <p className="font-heading text-[14px] font-extrabold text-brand-ink">
+                    <p className="font-heading text-[14px] font-extrabold text-brand-ink dark:text-slate-100">
                       {getJenisSkLabel(sk.jenisSk)}
                     </p>
-                    <p className="mt-0.5 text-[12.5px] font-medium text-brand-muted">
+                    <p className="mt-0.5 text-[12.5px] font-medium text-brand-muted dark:text-slate-400">
                       Nomor: {sk.nomorSk}
                     </p>
                   </div>
@@ -132,7 +132,7 @@ export function PendataanLockedSummary({
                       href={`${sk.fileSkUrl}?download=0`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-4 py-2 text-[12.5px] font-bold text-brand-ink transition-colors hover:border-brand-royal hover:text-brand-royal"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-4 py-2 text-[12.5px] font-bold text-brand-ink transition-colors hover:border-brand-royal hover:text-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
                     >
                       Pratinjau PDF
                     </a>
@@ -150,83 +150,83 @@ export function PendataanLockedSummary({
         </section>
       ) : null}
 
-      <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card">
+      <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-[16px] border border-brand-border/75 bg-brand-soft/40 p-4">
-            <h3 className="font-heading text-[14px] font-extrabold text-brand-ink">
+          <div className="rounded-[16px] border border-brand-border/75 bg-brand-soft/40 p-4 dark:border-slate-800 dark:bg-slate-800/60">
+            <h3 className="font-heading text-[14px] font-extrabold text-brand-ink dark:text-slate-100">
               Data Instansi
             </h3>
             <dl className="mt-3 space-y-2 text-[13px]">
               <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted">Instansi</dt>
-                <dd className="text-right font-bold text-brand-ink">
+                <dt className="text-brand-muted dark:text-slate-400">Instansi</dt>
+                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                   {pendataan.namaInstansi}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted">Posisi</dt>
-                <dd className="text-right font-bold text-brand-ink">
+                <dt className="text-brand-muted dark:text-slate-400">Posisi</dt>
+                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                   {pendataan.posisi}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted">Kontak</dt>
-                <dd className="text-right font-semibold text-brand-ink break-all">
+                <dt className="text-brand-muted dark:text-slate-400">Kontak</dt>
+                <dd className="text-right font-semibold text-brand-ink break-all dark:text-slate-100">
                   {pendataan.kontakInstansi}
                 </dd>
               </div>
               <div>
-                <dt className="text-brand-muted">Alamat</dt>
-                <dd className="mt-0.5 font-medium text-brand-ink">
+                <dt className="text-brand-muted dark:text-slate-400">Alamat</dt>
+                <dd className="mt-0.5 font-medium text-brand-ink dark:text-slate-200">
                   {pendataan.alamatInstansi}
                 </dd>
               </div>
             </dl>
           </div>
 
-          <div className="rounded-[16px] border border-brand-border/75 bg-brand-soft/40 p-4">
-            <h3 className="font-heading text-[14px] font-extrabold text-brand-ink">
+          <div className="rounded-[16px] border border-brand-border/75 bg-brand-soft/40 p-4 dark:border-slate-800 dark:bg-slate-800/60">
+            <h3 className="font-heading text-[14px] font-extrabold text-brand-ink dark:text-slate-100">
               Program &amp; Pembimbing
             </h3>
             <dl className="mt-3 space-y-2 text-[13px]">
               <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted">Program</dt>
-                <dd className="text-right font-bold text-brand-ink">
+                <dt className="text-brand-muted dark:text-slate-400">Program</dt>
+                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                   {getProgramShortLabel(pendataan.jenisProgram)}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted">Mode</dt>
-                <dd className="text-right font-bold text-brand-ink">
+                <dt className="text-brand-muted dark:text-slate-400">Mode</dt>
+                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                   {getModeKegiatanLabel(pendataan.modeKegiatan)}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted">Periode</dt>
-                <dd className="text-right font-bold text-brand-ink">
+                <dt className="text-brand-muted dark:text-slate-400">Periode</dt>
+                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                   {formatRange(pendataan.tanggalMulai, pendataan.tanggalSelesai)}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted">Pembimbing UPI</dt>
-                <dd className="text-right font-bold text-brand-ink">
+                <dt className="text-brand-muted dark:text-slate-400">Pembimbing UPI</dt>
+                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                   {pendataan.dosenPembimbing.namaBergelar}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted">Pembimbing Lapangan</dt>
-                <dd className="text-right font-bold text-brand-ink">
+                <dt className="text-brand-muted dark:text-slate-400">Pembimbing Lapangan</dt>
+                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                   {pendataan.pembimbingLapangan || "-"}
                 </dd>
               </div>
               <div className="flex justify-between gap-3 pt-1">
-                <dt className="text-brand-muted">Berkas LOA</dt>
+                <dt className="text-brand-muted dark:text-slate-400">Berkas LOA</dt>
                 <dd>
                   <a
                     href={pendataan.fileLoaAwalUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-bold text-brand-royal hover:underline"
+                    className="font-bold text-brand-royal hover:underline dark:text-blue-400"
                   >
                     {pendataan.fileLoaAwalNama}
                   </a>
@@ -237,7 +237,7 @@ export function PendataanLockedSummary({
         </div>
 
         <div className="mt-5">
-          <h3 className="font-heading text-[14px] font-extrabold text-brand-ink">
+          <h3 className="font-heading text-[14px] font-extrabold text-brand-ink dark:text-slate-100">
             Konversi Mata Kuliah ({pendataan.totalMkKonversi} MK ·{" "}
             {pendataan.totalSksKonversi} SKS)
           </h3>
@@ -245,13 +245,13 @@ export function PendataanLockedSummary({
             {pendataan.konversiMks.map((km) => (
               <div
                 key={km.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-brand-soft px-4 py-3"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-brand-soft px-4 py-3 dark:bg-slate-800/70"
               >
                 <div className="min-w-0">
-                  <p className="text-[13px] font-bold text-brand-ink">
+                  <p className="text-[13px] font-bold text-brand-ink dark:text-slate-100">
                     {km.kodeMk} · {km.namaMk}
                   </p>
-                  <p className="text-[11.5px] text-brand-muted">
+                  <p className="text-[11.5px] text-brand-muted dark:text-slate-400">
                     Pengampu: {km.dosenPengampu.namaBergelar}
                   </p>
                 </div>
@@ -269,7 +269,7 @@ export function PendataanLockedSummary({
                         : "Sesuai"}
                     </StatusBadge>
                   ) : null}
-                  <span className="text-[13px] font-extrabold text-brand-royal">
+                  <span className="text-[13px] font-extrabold text-brand-royal dark:text-blue-400">
                     {km.sksKonversi} SKS
                   </span>
                 </div>

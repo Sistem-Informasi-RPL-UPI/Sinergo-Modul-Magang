@@ -15,17 +15,17 @@ export function LoadingStateCard({
       role="status"
       aria-live="polite"
       className={cn(
-        "rounded-[20px] border border-brand-border/70 bg-white p-6 shadow-card",
+        "rounded-[20px] border border-brand-border/70 bg-white p-6 shadow-card transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900",
         className,
       )}
     >
       <span className="sr-only">{title}</span>
-      <div className="h-5 w-48 animate-pulse rounded-md bg-slate-200" />
+      <div className="h-5 w-48 animate-pulse rounded-md bg-slate-200 dark:bg-slate-800" />
       <div className="mt-4 space-y-3">
         {Array.from({ length: rows }).map((_, index) => (
           <div
             key={index}
-            className="h-14 w-full animate-pulse rounded-xl bg-brand-soft"
+            className="h-14 w-full animate-pulse rounded-xl bg-brand-soft dark:bg-slate-800/70"
           />
         ))}
       </div>
@@ -47,14 +47,14 @@ export function EmptyStateCard({
   return (
     <div
       className={cn(
-        "rounded-[20px] border border-brand-border/70 bg-white px-6 py-12 text-center shadow-card",
+        "rounded-[20px] border border-brand-border/70 bg-white px-6 py-12 text-center shadow-card transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900",
         className,
       )}
     >
-      <h3 className="font-heading text-[18px] font-extrabold text-brand-ink">
+      <h3 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
         {title}
       </h3>
-      <p className="mx-auto mt-1.5 max-w-md text-[13.5px] leading-relaxed text-brand-muted">
+      <p className="mx-auto mt-1.5 max-w-md text-[13.5px] leading-relaxed text-brand-muted dark:text-slate-400">
         {description}
       </p>
       {action ? <div className="mt-5 flex justify-center">{action}</div> : null}
@@ -77,14 +77,14 @@ export function ErrorStateCard({
     <div
       role="alert"
       className={cn(
-        "rounded-[20px] border border-[#FECACA] bg-[#FEF2F2] px-6 py-8 text-center",
+        "rounded-[20px] border border-[#FECACA] bg-[#FEF2F2] px-6 py-8 text-center dark:border-rose-900/60 dark:bg-rose-950/40",
         className,
       )}
     >
-      <h3 className="font-heading text-[17px] font-bold text-[#991B1B]">
+      <h3 className="font-heading text-[17px] font-bold text-[#991B1B] dark:text-rose-200">
         {title}
       </h3>
-      <p className="mx-auto mt-1.5 max-w-md text-[13.5px] leading-relaxed text-[#7F1D1D]">
+      <p className="mx-auto mt-1.5 max-w-md text-[13.5px] leading-relaxed text-[#7F1D1D] dark:text-rose-300">
         {message}
       </p>
       {onRetry ? (

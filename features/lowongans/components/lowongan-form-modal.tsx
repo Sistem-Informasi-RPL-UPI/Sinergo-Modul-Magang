@@ -230,14 +230,14 @@ export function LowonganFormModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
       role="dialog"
       aria-modal="true"
       aria-labelledby="lowongan-modal-title"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] bg-white shadow-modal"
+        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] bg-white shadow-modal dark:border dark:border-slate-800 dark:bg-slate-900"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 bg-gradient-to-r from-[#09198F] to-[#1D30C0] px-6 py-5 text-white">
@@ -275,13 +275,13 @@ export function LowonganFormModal({
               {submitError ? (
                 <div
                   role="alert"
-                  className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700"
+                  className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300"
                 >
                   {submitError}
                 </div>
               ) : null}
 
-              <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-800/50">
                 <div className="flex items-center gap-3.5">
                   <CompanyLogoBox
                     companyName={watchedNamaInstansi?.trim() || "Mitra"}
@@ -289,10 +289,10 @@ export function LowonganFormModal({
                     size="lg"
                   />
                   <div>
-                    <p className="text-xs font-bold text-slate-800">
+                    <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
                       Logo Instansi / Mitra
                     </p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                       Format JPG, PNG, atau WEBP (maksimal 2 MB).
                     </p>
                   </div>
@@ -312,7 +312,7 @@ export function LowonganFormModal({
                     type="button"
                     disabled={uploadMutation.isPending}
                     onClick={() => logoInputRef.current?.click()}
-                    className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] disabled:opacity-60"
+                    className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] disabled:opacity-60 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-blue-950/60"
                   >
                     {uploadMutation.isPending
                       ? "Mengunggah..."
@@ -329,7 +329,7 @@ export function LowonganFormModal({
                           shouldValidate: true,
                         })
                       }
-                      className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50"
+                      className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-800 dark:text-rose-400 dark:hover:bg-rose-950/60"
                     >
                       Hapus
                     </button>
@@ -341,7 +341,7 @@ export function LowonganFormModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="judulLowongan"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                   >
                     Judul lowongan
                   </label>
@@ -350,10 +350,10 @@ export function LowonganFormModal({
                     type="text"
                     placeholder="Contoh: UI/UX Designer Intern"
                     {...register("judulLowongan")}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.judulLowongan ? (
-                    <p className="text-xs text-rose-600">
+                    <p className="text-xs text-rose-600 dark:text-rose-400">
                       {errors.judulLowongan.message}
                     </p>
                   ) : null}
@@ -362,7 +362,7 @@ export function LowonganFormModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="namaInstansi"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                   >
                     Nama instansi
                   </label>
@@ -371,10 +371,10 @@ export function LowonganFormModal({
                     type="text"
                     placeholder="Nama perusahaan atau unit"
                     {...register("namaInstansi")}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.namaInstansi ? (
-                    <p className="text-xs text-rose-600">
+                    <p className="text-xs text-rose-600 dark:text-rose-400">
                       {errors.namaInstansi.message}
                     </p>
                   ) : null}
@@ -383,7 +383,7 @@ export function LowonganFormModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="posisiBidang"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                   >
                     Posisi / bidang
                   </label>
@@ -392,10 +392,10 @@ export function LowonganFormModal({
                     type="text"
                     placeholder="Product Design"
                     {...register("posisiBidang")}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.posisiBidang ? (
-                    <p className="text-xs text-rose-600">
+                    <p className="text-xs text-rose-600 dark:text-rose-400">
                       {errors.posisiBidang.message}
                     </p>
                   ) : null}
@@ -404,7 +404,7 @@ export function LowonganFormModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="lokasiKota"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                   >
                     Lokasi &amp; mode kerja
                   </label>
@@ -414,13 +414,15 @@ export function LowonganFormModal({
                       type="text"
                       placeholder="Ketik lokasi (cth: Bandung)"
                       {...register("lokasiKota")}
-                      className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
+                      className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                     />
                     <span
                       aria-hidden="true"
                       className={cn(
                         "shrink-0 text-sm font-extrabold transition",
-                        hasValidLokasi ? "text-[#09198F]" : "text-slate-300",
+                        hasValidLokasi
+                          ? "text-[#09198F] dark:text-blue-400"
+                          : "text-slate-300 dark:text-slate-600",
                       )}
                     >
                       -
@@ -430,7 +432,7 @@ export function LowonganFormModal({
                       aria-label="Pilih mode kerja"
                       disabled={!hasValidLokasi}
                       {...register("modeKerja")}
-                      className="min-h-[44px] w-[122px] shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-55"
+                      className="min-h-[44px] w-[122px] shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-55 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                     >
                       {MODE_KEGIATAN_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
@@ -440,7 +442,7 @@ export function LowonganFormModal({
                     </select>
                   </div>
                   {hasValidLokasi ? (
-                    <p className="text-[11px] font-semibold text-[#09198F]">
+                    <p className="text-[11px] font-semibold text-[#09198F] dark:text-blue-400">
                       Hasil akhir: {previewLokasiMode}
                     </p>
                   ) : (
@@ -449,11 +451,11 @@ export function LowonganFormModal({
                     </p>
                   )}
                   {errors.lokasiKota ? (
-                    <p className="text-xs text-rose-600">
+                    <p className="text-xs text-rose-600 dark:text-rose-400">
                       {errors.lokasiKota.message}
                     </p>
                   ) : errors.modeKerja ? (
-                    <p className="text-xs text-rose-600">
+                    <p className="text-xs text-rose-600 dark:text-rose-400">
                       {errors.modeKerja.message}
                     </p>
                   ) : null}
@@ -462,7 +464,7 @@ export function LowonganFormModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="sumberLowongan"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                   >
                     Sumber lowongan
                   </label>
@@ -477,7 +479,7 @@ export function LowonganFormModal({
                         });
                       }
                     }}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   >
                     <option value="MITRA_KAMPUS">Mitra Kampus</option>
                     <option value="BINAAN_DOSEN">Tawaran Dosen</option>
@@ -487,7 +489,7 @@ export function LowonganFormModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="kontakInstansi"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                   >
                     Kontak
                   </label>
@@ -496,10 +498,10 @@ export function LowonganFormModal({
                     type="text"
                     placeholder="talent@perusahaan.id"
                     {...register("kontakInstansi")}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.kontakInstansi ? (
-                    <p className="text-xs text-rose-600">
+                    <p className="text-xs text-rose-600 dark:text-rose-400">
                       {errors.kontakInstansi.message}
                     </p>
                   ) : null}
@@ -508,7 +510,7 @@ export function LowonganFormModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="deskripsi"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                   >
                     Deskripsi
                   </label>
@@ -517,10 +519,10 @@ export function LowonganFormModal({
                     rows={3}
                     placeholder="Jelaskan lingkup pekerjaan..."
                     {...register("deskripsi")}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.deskripsi ? (
-                    <p className="text-xs text-rose-600">
+                    <p className="text-xs text-rose-600 dark:text-rose-400">
                       {errors.deskripsi.message}
                     </p>
                   ) : null}
@@ -529,7 +531,7 @@ export function LowonganFormModal({
                 <div className="space-y-1.5">
                   <label
                     htmlFor="persyaratan"
-                    className="block text-xs font-semibold text-slate-700"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                   >
                     Persyaratan
                   </label>
@@ -538,10 +540,10 @@ export function LowonganFormModal({
                     rows={3}
                     placeholder="Tuliskan kemampuan yang dibutuhkan..."
                     {...register("persyaratan")}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.persyaratan ? (
-                    <p className="text-xs text-rose-600">
+                    <p className="text-xs text-rose-600 dark:text-rose-400">
                       {errors.persyaratan.message}
                     </p>
                   ) : null}
@@ -551,14 +553,14 @@ export function LowonganFormModal({
                   <div className="space-y-1.5 sm:col-span-2">
                     <label
                       htmlFor="dosenPjId"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                     >
                       Dosen penanggung jawab
                     </label>
                     <select
                       id="dosenPjId"
                       {...register("dosenPjId")}
-                      className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
+                      className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                     >
                       <option value="">Pilih dosen</option>
                       {dosens.map((dosen) => (
@@ -568,7 +570,7 @@ export function LowonganFormModal({
                       ))}
                     </select>
                     {errors.dosenPjId ? (
-                      <p className="text-xs text-rose-600">
+                      <p className="text-xs text-rose-600 dark:text-rose-400">
                         {errors.dosenPjId.message}
                       </p>
                     ) : null}
@@ -579,14 +581,14 @@ export function LowonganFormModal({
                   <div className="space-y-1.5 sm:col-span-2">
                     <label
                       htmlFor="statusLowongan"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                     >
                       Status publikasi
                     </label>
                     <select
                       id="statusLowongan"
                       {...register("statusLowongan")}
-                      className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white"
+                      className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                     >
                       <option value="AKTIF">Aktif (Tampil di Portal)</option>
                       <option value="DRAF">Draf</option>
@@ -596,11 +598,11 @@ export function LowonganFormModal({
                 ) : null}
               </div>
 
-              <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
+              <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={onClose}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-slate-200 bg-white px-5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-slate-200 bg-white px-5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   Batal
                 </button>
@@ -613,7 +615,7 @@ export function LowonganFormModal({
                       setValue("statusLowongan", "DRAF");
                       void handleSubmit(submitForm)();
                     }}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#09198F] bg-white px-5 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#09198F] bg-white px-5 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] disabled:cursor-not-allowed disabled:opacity-60 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-blue-950/60"
                   >
                     Simpan draf
                   </button>

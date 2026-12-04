@@ -60,10 +60,10 @@ export function BerkasSlotCard({
   return (
     <article
       className={cn(
-        "flex min-h-[184px] flex-col justify-between rounded-[20px] bg-white p-5 transition-colors",
+        "flex min-h-[184px] flex-col justify-between rounded-[20px] bg-white p-5 transition-colors dark:bg-slate-900",
         isUploaded
-          ? "border border-[#A7F3D0] shadow-card"
-          : "border border-dashed border-slate-300",
+          ? "border border-[#A7F3D0] shadow-card dark:border-emerald-700/60"
+          : "border border-dashed border-slate-300 dark:border-slate-700",
       )}
     >
       <input
@@ -80,8 +80,8 @@ export function BerkasSlotCard({
           className={cn(
             "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
             isUploaded
-              ? "bg-[#D1FAE5] text-[#047857]"
-              : "bg-brand-soft text-brand-royal",
+              ? "bg-[#D1FAE5] text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-300"
+              : "bg-brand-soft text-brand-royal dark:bg-slate-800 dark:text-blue-400",
           )}
         >
           {isUploaded ? (
@@ -122,14 +122,14 @@ export function BerkasSlotCard({
 
       <div className="my-3.5">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-heading text-[15px] font-extrabold text-brand-ink">
+          <h3 className="font-heading text-[15px] font-extrabold text-brand-ink dark:text-slate-100">
             {slot.label}
           </h3>
           {!slot.isRequired ? (
             <StatusBadge tone="info">Opsional</StatusBadge>
           ) : null}
         </div>
-        <p className="mt-1 truncate text-[12px] text-brand-muted">
+        <p className="mt-1 truncate text-[12px] text-brand-muted dark:text-slate-400">
           {isUploaded
             ? extractFileName(slot.fileUrl)
             : "Klik atau letakkan dokumen PDF di sini"}
@@ -149,7 +149,7 @@ export function BerkasSlotCard({
                   href={slot.fileUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-[36px] items-center rounded-lg px-2 py-1 text-[12px] font-bold text-brand-royal hover:bg-brand-soft"
+                  className="inline-flex min-h-[36px] items-center rounded-lg px-2 py-1 text-[12px] font-bold text-brand-royal hover:bg-brand-soft dark:text-blue-400 dark:hover:bg-slate-800"
                 >
                   Lihat
                 </a>
@@ -160,7 +160,7 @@ export function BerkasSlotCard({
                   type="button"
                   disabled={isUploading}
                   onClick={() => inputRef.current?.click()}
-                  className="inline-flex min-h-[36px] items-center rounded-lg px-2 py-1 text-[12px] font-bold text-brand-ink hover:bg-brand-soft disabled:opacity-60"
+                  className="inline-flex min-h-[36px] items-center rounded-lg px-2 py-1 text-[12px] font-bold text-brand-ink hover:bg-brand-soft disabled:opacity-60 dark:text-slate-100 dark:hover:bg-slate-800"
                 >
                   {isUploading ? "Mengunggah..." : "Ganti"}
                 </button>
@@ -172,7 +172,7 @@ export function BerkasSlotCard({
             type="button"
             disabled={!isEditable || isUploading}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-1 py-1 text-[12.5px] font-bold text-brand-royal hover:underline disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-1 py-1 text-[12.5px] font-bold text-brand-royal hover:underline disabled:opacity-50 dark:text-blue-400"
           >
             <span>{isUploading ? "Mengunggah PDF..." : "Pilih berkas"}</span>
             <span aria-hidden="true">&rsaquo;</span>

@@ -118,7 +118,7 @@ export function CompanyLogoBox({
     <div
       aria-hidden="true"
       className={cn(
-        "flex shrink-0 items-center justify-center bg-brand-soft font-heading font-extrabold text-brand-royal ring-1 ring-brand-border/60",
+        "flex shrink-0 items-center justify-center bg-brand-soft font-heading font-extrabold text-brand-royal ring-1 ring-brand-border/60 dark:bg-slate-800 dark:text-blue-400 dark:ring-slate-700",
         dimension.box,
         dimension.text,
         className,

@@ -74,7 +74,7 @@ export function RoleShell({
   };
 
   return (
-    <div className="min-h-dvh bg-brand-canvas text-brand-ink">
+    <div className="flex h-screen w-full overflow-hidden bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-full focus:bg-brand-royal focus:px-4 focus:py-2.5 focus:text-sm focus:font-bold focus:text-white focus:shadow-lg"
@@ -82,7 +82,7 @@ export function RoleShell({
         Lewati ke konten utama
       </a>
 
-      <div className="mx-auto flex min-h-dvh max-w-[1480px] gap-6 p-3 sm:p-4">
+      <div className="flex h-full w-full overflow-hidden lg:pl-4">
         <AppSidebar
           roleLabel={roleLabel}
           navItems={navItems}
@@ -92,19 +92,21 @@ export function RoleShell({
           onRequestLogout={() => setLogoutDialogOpen(true)}
         />
 
-        <div className="flex min-w-0 flex-1 flex-col gap-5 pb-7">
-          <TopProfileHeader
-            role={role}
-            roleLabel={roleLabel}
-            displayName={resolvedName}
-            rawIdentity={resolvedRawIdentity}
-            isMobileSidebarOpen={isMobileSidebarOpen}
-            onToggleMobileSidebar={toggleMobileSidebar}
-          />
+        <div className="custom-scrollbar flex h-full min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
+          <div className="mx-auto flex w-full max-w-screen-2xl flex-1 flex-col gap-5 p-6 md:p-8">
+            <TopProfileHeader
+              role={role}
+              roleLabel={roleLabel}
+              displayName={resolvedName}
+              rawIdentity={resolvedRawIdentity}
+              isMobileSidebarOpen={isMobileSidebarOpen}
+              onToggleMobileSidebar={toggleMobileSidebar}
+            />
 
-          <main id="main-content" className="min-w-0 flex-1">
-            {children}
-          </main>
+            <main id="main-content" className="min-w-0 flex-1">
+              {children}
+            </main>
+          </div>
         </div>
       </div>
 

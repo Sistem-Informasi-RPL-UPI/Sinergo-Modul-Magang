@@ -39,14 +39,14 @@ export function HasilKonversiPanel({ enabled }: { enabled: boolean }) {
   return (
     <section
       aria-label="Hasil Konversi Mata Kuliah"
-      className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card"
+      className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+          <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
             Hasil Nilai Konversi Mata Kuliah
           </h2>
-          <p className="mt-0.5 text-[12.5px] text-brand-muted">
+          <p className="mt-0.5 text-[12.5px] text-brand-muted dark:text-slate-400">
             Nilai akhir dan huruf mutu tampil otomatis setelah dipublikasikan
             oleh Dosen Pengampu.
           </p>
@@ -68,7 +68,7 @@ export function HasilKonversiPanel({ enabled }: { enabled: boolean }) {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse">
           <thead>
-            <tr className="bg-brand-soft text-left text-[11.5px] font-bold text-brand-muted">
+            <tr className="bg-brand-soft text-left text-[11.5px] font-bold text-brand-muted dark:bg-slate-800 dark:text-slate-400">
               <th className="rounded-l-xl px-4 py-3">Mata Kuliah</th>
               <th className="px-4 py-3">Dosen Pengampu</th>
               <th className="px-4 py-3">SKS</th>
@@ -77,26 +77,26 @@ export function HasilKonversiPanel({ enabled }: { enabled: boolean }) {
               <th className="rounded-r-xl px-4 py-3 text-right">Huruf</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100 text-[13px]">
+          <tbody className="divide-y divide-slate-100 text-[13px] dark:divide-slate-800">
             {data.items.map((item) => {
               const isPublished = item.statusPenilaian === "DIPUBLIKASIKAN";
 
               return (
                 <tr key={item.konversiId}>
                   <td className="px-4 py-3.5">
-                    <p className="font-heading font-extrabold text-brand-ink">
+                    <p className="font-heading font-extrabold text-brand-ink dark:text-slate-100">
                       {item.kodeMk} · {item.namaMk}
                     </p>
                     {item.catatanDosenPengampu ? (
-                      <p className="mt-0.5 text-[11.5px] text-brand-muted">
+                      <p className="mt-0.5 text-[11.5px] text-brand-muted dark:text-slate-400">
                         Catatan: {item.catatanDosenPengampu}
                       </p>
                     ) : null}
                   </td>
-                  <td className="px-4 py-3.5 font-medium text-brand-muted">
+                  <td className="px-4 py-3.5 font-medium text-brand-muted dark:text-slate-400">
                     {item.dosenPengampu.namaBergelar}
                   </td>
-                  <td className="px-4 py-3.5 font-bold text-brand-ink">
+                  <td className="px-4 py-3.5 font-bold text-brand-ink dark:text-slate-100">
                     {item.sksKonversi} SKS
                   </td>
                   <td className="px-4 py-3.5">
@@ -104,7 +104,7 @@ export function HasilKonversiPanel({ enabled }: { enabled: boolean }) {
                       {isPublished ? "Dipublikasikan" : "Menunggu penilaian"}
                     </StatusBadge>
                   </td>
-                  <td className="px-4 py-3.5 text-right font-heading font-extrabold text-brand-ink">
+                  <td className="px-4 py-3.5 text-right font-heading font-extrabold text-brand-ink dark:text-slate-100">
                     {isPublished && item.nilaiAkhir !== null
                       ? item.nilaiAkhir.toFixed(2)
                       : "-"}
@@ -113,7 +113,7 @@ export function HasilKonversiPanel({ enabled }: { enabled: boolean }) {
                     {isPublished && item.nilaiHuruf ? (
                       <StatusBadge tone="brand">{item.nilaiHuruf}</StatusBadge>
                     ) : (
-                      <span className="font-semibold text-brand-muted">-</span>
+                      <span className="font-semibold text-brand-muted dark:text-slate-400">-</span>
                     )}
                   </td>
                 </tr>

@@ -12,13 +12,13 @@ const config: Config = {
     extend: {
       colors: {
         brand: {
-          primary: "#0101B7",
+          primary: "#0300B7",
           deep: "#0000A8",
           royal: "#0B13B8",
           bright: "#243BFF",
           navy: "#091353",
           secondary: "#8DCCF1",
-          accent: "#FFD166",
+          accent: "#FFCE55",
           gold: "#F5C531",
           goldHover: "#E5B520",
           canvas: "#F4F7FC",
@@ -48,7 +48,7 @@ const config: Config = {
             background: "#F2F7FF",
             foreground: "#0F172A",
             primary: {
-              DEFAULT: "#0101B7",
+              DEFAULT: "#0300B7",
               foreground: "#FFFFFF",
             },
             secondary: {
@@ -56,7 +56,7 @@ const config: Config = {
               foreground: "#0F172A",
             },
             warning: {
-              DEFAULT: "#FFD166",
+              DEFAULT: "#FFCE55",
               foreground: "#0F172A",
             },
           },

@@ -38,12 +38,14 @@ export default async function MahasiswaLayout({
   await requireRoleSession(["MAHASISWA"], "/mahasiswa");
 
   return (
-    <RoleShell
-      role="MAHASISWA"
-      roleLabel="Mahasiswa"
-      navItems={mahasiswaNavItems}
-    >
-      {children}
-    </RoleShell>
+    <div className="flex h-screen w-full overflow-hidden">
+      <RoleShell
+        role="MAHASISWA"
+        roleLabel="Mahasiswa"
+        navItems={mahasiswaNavItems}
+      >
+        {children}
+      </RoleShell>
+    </div>
   );
 }

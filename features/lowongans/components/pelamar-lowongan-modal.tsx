@@ -75,25 +75,25 @@ export function PelamarLowonganModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pelamar-modal-title"
       onClick={onClose}
     >
       <div
-        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-brand-border bg-white p-6 shadow-modal"
+        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-brand-border bg-white p-6 shadow-modal dark:border-slate-800 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div>
             <h2
               id="pelamar-modal-title"
-              className="font-heading text-lg font-bold text-brand-ink"
+              className="font-heading text-lg font-bold text-brand-ink dark:text-slate-100"
             >
               Daftar Pelamar Lowongan
             </h2>
-            <p className="mt-0.5 text-xs text-brand-muted">
+            <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
               {query.data
                 ? `${query.data.lowongan.judulLowongan} · ${query.data.lowongan.namaInstansi} (${query.data.lowongan.jumlahPelamar} pelamar)`
                 : "Memuat informasi lowongan..."}
@@ -103,7 +103,7 @@ export function PelamarLowonganModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup daftar pelamar"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-100"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
           >
             ✕
           </button>
@@ -121,26 +121,26 @@ export function PelamarLowonganModal({
               onRetry={() => void query.refetch()}
             />
           ) : !query.data || query.data.pelamars.length === 0 ? (
-            <div className="rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500">
+            <div className="rounded-2xl bg-slate-50 p-6 text-center text-sm text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
               Belum ada mahasiswa yang melamar pada lowongan ini.
             </div>
           ) : (
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
               {query.data.pelamars.map((item) => (
                 <li
                   key={item.id}
                   className="flex flex-wrap items-center justify-between gap-3 py-3.5"
                 >
                   <div>
-                    <p className="text-sm font-bold text-brand-ink">
+                    <p className="text-sm font-bold text-brand-ink dark:text-slate-100">
                       {item.mahasiswa.nama}
                     </p>
-                    <p className="text-xs text-brand-muted">
+                    <p className="text-xs text-brand-muted dark:text-slate-400">
                       NIM {item.mahasiswa.nim} · Angkatan{" "}
                       {item.mahasiswa.angkatan} · {item.mahasiswa.email}
                     </p>
                   </div>
-                  <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-[11px] font-semibold text-[#09198F]">
+                  <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-[11px] font-semibold text-[#09198F] dark:bg-blue-950/60 dark:text-blue-300">
                     Melamar:{" "}
                     {dateFormatter.format(new Date(item.tanggalMinat))}
                   </span>

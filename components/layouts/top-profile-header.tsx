@@ -1,5 +1,8 @@
 "use client";
 
+import { Moon, Sun } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useSyncExternalStore } from "react";
 import { HamburgerMenuIcon } from "@/components/layouts/nav-icons";
 import { NotificationBell } from "@/components/layouts/notification-bell";
 import type { RoleUserType } from "@/types";
@@ -63,6 +66,8 @@ function formatRoleIdentity(role: RoleUserType, rawIdentity: string): string {
   return trimmed;
 }
 
+const emptySubscribe = () => () => {};
+
 export function TopProfileHeader({
   role,
   roleLabel,
@@ -71,6 +76,14 @@ export function TopProfileHeader({
   isMobileSidebarOpen,
   onToggleMobileSidebar,
 }: TopProfileHeaderProps) {
+  const { resolvedTheme, setTheme } = useTheme();
+  const isMounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
+  const isDark = isMounted && resolvedTheme === "dark";
+
   const initials = computeInitials(displayName);
   const formattedIdentity = formatRoleIdentity(role, rawIdentity);
 
@@ -81,19 +94,33 @@ export function TopProfileHeader({
         onClick={onToggleMobileSidebar}
         aria-label="Buka menu navigasi"
         aria-expanded={isMobileSidebarOpen}
-        className="mr-auto inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white text-brand-ink shadow-card transition-colors hover:bg-brand-soft lg:hidden"
+        className="mr-auto inline-flex h-11 w-11 items-center justify-center rounded-xl border border-transparent bg-white text-slate-900 shadow-card transition-colors duration-300 hover:bg-brand-soft dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800 lg:hidden"
       >
         <HamburgerMenuIcon />
       </button>
 
       <div className="flex items-center gap-3.5 sm:gap-4">
+        <button
+          type="button"
+          onClick={() => setTheme(isDark ? "light" : "dark")}
+          aria-label={isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
+          title={isDark ? "Mode terang" : "Mode gelap"}
+          className="flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-white text-slate-900 shadow-sm transition hover:border-[#09198F] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
+        >
+          {isDark ? (
+            <Sun className="h-[19px] w-[19px]" aria-hidden="true" />
+          ) : (
+            <Moon className="h-[19px] w-[19px]" aria-hidden="true" />
+          )}
+        </button>
+
         <NotificationBell />
 
-        <div className="hidden min-w-[108px] flex-col items-start rounded-[14px] border border-brand-border bg-white px-4 py-1.5 sm:flex">
-          <span className="text-[10px] font-semibold leading-tight text-brand-muted">
+        <div className="hidden min-w-[108px] flex-col items-start rounded-[14px] border border-brand-border bg-white px-4 py-1.5 dark:border-slate-700 dark:bg-slate-900 sm:flex">
+          <span className="text-[10px] font-semibold leading-tight text-brand-muted dark:text-slate-400">
             Role
           </span>
-          <span className="text-[12.5px] font-bold leading-snug text-brand-ink">
+          <span className="text-[12.5px] font-bold leading-snug text-slate-900 dark:text-slate-100">
             {roleLabel}
           </span>
         </div>
@@ -106,10 +133,10 @@ export function TopProfileHeader({
             {initials}
           </div>
           <div className="flex min-w-0 flex-col text-left">
-            <span className="max-w-[190px] truncate text-[13.5px] font-bold leading-tight text-brand-ink sm:max-w-[280px]">
+            <span className="max-w-[190px] truncate text-[13.5px] font-bold leading-tight text-slate-900 dark:text-slate-100 sm:max-w-[280px]">
               {displayName}
             </span>
-            <span className="mt-0.5 text-[11px] font-medium leading-tight text-brand-muted">
+            <span className="mt-0.5 text-[11px] font-medium leading-tight text-brand-muted dark:text-slate-400">
               {formattedIdentity}
             </span>
           </div>

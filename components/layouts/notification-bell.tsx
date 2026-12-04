@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { Bell } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { NotificationItemDto } from "@/app/api/notifications/route";
@@ -69,39 +70,29 @@ export function NotificationBell() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Notifikasi"
         aria-expanded={open}
-        className="relative flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-white text-brand-ink transition hover:border-[#09198F] hover:text-[#09198F]"
+        className="relative flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-white text-[#14213D] shadow-sm transition hover:border-[#09198F] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
       >
-        <svg
-          viewBox="0 0 24 24"
-          className="h-5 w-5"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.9}
-          aria-hidden="true"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"
-          />
-        </svg>
-        {count > 0 ? (
-          <span className="absolute -top-1 -right-1 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
-            {count > 99 ? "99+" : count}
-          </span>
-        ) : null}
+        <span className="relative inline-flex items-center justify-center">
+          <Bell className="h-[19px] w-[19px]" aria-hidden="true" />
+          {count > 0 ? (
+            <span
+              className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-rose-500 dark:border-slate-900"
+              aria-label={`${count} notifikasi belum dibaca`}
+            />
+          ) : null}
+        </span>
       </button>
 
       {open ? (
-        <div className="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-brand-border bg-white shadow-modal sm:w-96">
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <h3 className="text-xs font-bold tracking-wide text-brand-ink uppercase">
+        <div className="absolute right-0 z-50 mt-3 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-gray-100 bg-white shadow-xl shadow-slate-200/50 dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/60 sm:w-96">
+          <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4 dark:border-slate-800">
+            <h3 className="text-xs font-bold tracking-wide text-slate-900 uppercase dark:text-slate-100">
               Notifikasi ({count})
             </h3>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="text-xs font-semibold text-slate-400 hover:text-slate-700"
+              className="text-xs font-semibold text-gray-400 transition-colors hover:text-gray-600 dark:text-slate-400 dark:hover:text-slate-200"
             >
               Tutup
             </button>
@@ -109,33 +100,33 @@ export function NotificationBell() {
 
           <div className="max-h-96 overflow-y-auto">
             {isLoading ? (
-              <p className="p-4 text-center text-xs text-slate-500">
+              <p className="p-5 text-center text-xs text-slate-500 dark:text-slate-400">
                 Memuat notifikasi...
               </p>
             ) : items.length === 0 ? (
-              <p className="p-6 text-center text-xs text-slate-500">
+              <p className="p-6 text-center text-xs text-slate-500 dark:text-slate-400">
                 Belum ada notifikasi baru saat ini.
               </p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-gray-100 dark:divide-slate-800">
                 {items.map((item) => (
                   <li key={item.id}>
                     <Link
                       href={item.href}
                       onClick={() => setOpen(false)}
-                      className="flex items-start gap-3 px-4 py-3 transition hover:bg-slate-50"
+                      className="flex items-start gap-3 px-5 py-3.5 transition-colors hover:bg-slate-50 dark:hover:bg-slate-800/70"
                     >
                       <span
                         className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${TONE_DOT_MAP[item.tone]}`}
                       />
                       <div className="min-w-0 flex-1">
-                        <p className="text-xs font-bold text-brand-ink">
+                        <p className="text-xs font-bold leading-snug text-slate-900 dark:text-slate-100">
                           {item.title}
                         </p>
-                        <p className="mt-0.5 line-clamp-2 text-[11.5px] text-slate-600">
+                        <p className="mt-0.5 line-clamp-2 text-[11.5px] leading-relaxed text-slate-600 dark:text-slate-200">
                           {item.description}
                         </p>
-                        <p className="mt-1 text-[10.5px] text-slate-400">
+                        <p className="mt-1 text-[10.5px] text-slate-400 dark:text-slate-400">
                           {shortTimeFormatter.format(new Date(item.timestamp))}
                         </p>
                       </div>

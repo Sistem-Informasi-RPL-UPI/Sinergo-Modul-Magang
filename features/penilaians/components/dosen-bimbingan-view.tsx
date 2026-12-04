@@ -48,22 +48,22 @@ export function DosenBimbinganView() {
     <div className="space-y-6">
       <header className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold tracking-wide text-[#09198F] uppercase">
+          <p className="text-xs font-semibold tracking-wide text-[#09198F] uppercase dark:text-blue-400">
             Bimbingan &amp; Bukti Pendukung Konversi
           </p>
-          <h1 className="font-heading text-2xl font-bold text-brand-ink sm:text-[26px]">
+          <h1 className="font-heading text-2xl font-bold text-brand-ink sm:text-[26px] dark:text-slate-100">
             Mahasiswa Bimbingan Magang
           </h1>
-          <p className="mt-1 text-sm text-brand-muted">
+          <p className="mt-1 text-sm text-brand-muted dark:text-slate-400">
             Tinjau bukti pendukung konversi (logbook, laporan &amp; berkas
             akhir, rubrik konversi, serta dokumen SK) untuk mahasiswa yang Anda
             bimbing.
           </p>
         </div>
         {data?.dosen ? (
-          <div className="rounded-2xl border border-brand-border bg-white px-4 py-2.5 text-right shadow-xs">
-            <p className="text-[11px] text-brand-muted">Dosen Pembimbing</p>
-            <p className="text-xs font-bold text-brand-ink">
+          <div className="rounded-2xl border border-brand-border bg-white px-4 py-2.5 text-right shadow-xs dark:border-slate-800 dark:bg-slate-900">
+            <p className="text-[11px] text-brand-muted dark:text-slate-400">Dosen Pembimbing</p>
+            <p className="text-xs font-bold text-brand-ink dark:text-slate-100">
               {data.dosen.namaBergelar}
             </p>
           </div>
@@ -71,39 +71,39 @@ export function DosenBimbinganView() {
       </header>
 
       <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <div className="rounded-2xl border border-brand-border bg-white p-4">
-          <p className="text-xs font-medium text-brand-muted">
+        <div className="rounded-2xl border border-brand-border bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
             Mahasiswa Bimbingan
           </p>
-          <p className="mt-1 font-heading text-2xl font-bold text-brand-ink">
+          <p className="mt-1 font-heading text-2xl font-bold text-brand-ink dark:text-slate-100">
             {data?.stats.totalMahasiswa ?? 0}
           </p>
         </div>
-        <div className="rounded-2xl border border-brand-border bg-white p-4">
-          <p className="text-xs font-medium text-brand-muted">
+        <div className="rounded-2xl border border-brand-border bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
             Logbook Menunggu Validasi
           </p>
-          <p className="mt-1 font-heading text-2xl font-bold text-amber-600">
+          <p className="mt-1 font-heading text-2xl font-bold text-amber-600 dark:text-amber-400">
             {data?.stats.totalLogbookMenunggu ?? 0}
           </p>
         </div>
-        <div className="rounded-2xl border border-brand-border bg-white p-4">
-          <p className="text-xs font-medium text-brand-muted">
+        <div className="rounded-2xl border border-brand-border bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
             Berkas Akhir Lengkap
           </p>
-          <p className="mt-1 font-heading text-2xl font-bold text-emerald-700">
+          <p className="mt-1 font-heading text-2xl font-bold text-emerald-700 dark:text-emerald-400">
             {data?.stats.berkasLengkap ?? 0}
           </p>
         </div>
-        <div className="rounded-2xl border border-brand-border bg-white p-4">
-          <p className="text-xs font-medium text-brand-muted">SK Disahkan</p>
-          <p className="mt-1 font-heading text-2xl font-bold text-[#09198F]">
+        <div className="rounded-2xl border border-brand-border bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs font-medium text-brand-muted dark:text-slate-400">SK Disahkan</p>
+          <p className="mt-1 font-heading text-2xl font-bold text-[#09198F] dark:text-blue-400">
             {data?.stats.totalSkDisahkan ?? 0}
           </p>
         </div>
       </section>
 
-      <div className="rounded-2xl border border-brand-border bg-white p-4">
+      <div className="rounded-2xl border border-brand-border bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <label htmlFor="search-bimbingan" className="sr-only">
           Cari mahasiswa bimbingan
         </label>
@@ -113,7 +113,7 @@ export function DosenBimbinganView() {
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Cari nama mahasiswa, NIM, instansi mitra, atau posisi..."
-          className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 text-sm text-brand-ink outline-none transition focus:border-[#09198F] focus:bg-white"
+          className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 text-sm text-brand-ink outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
         />
       </div>
 
@@ -143,12 +143,12 @@ export function DosenBimbinganView() {
             return (
               <article
                 key={item.pendataanId}
-                className="rounded-[24px] border border-brand-border bg-white p-5 shadow-xs"
+                className="rounded-[24px] border border-brand-border bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
               >
-                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-heading text-lg font-bold text-brand-ink">
+                      <h2 className="font-heading text-lg font-bold text-brand-ink dark:text-slate-100">
                         {item.mahasiswa.nama}
                       </h2>
                       <StatusBadge
@@ -163,16 +163,16 @@ export function DosenBimbinganView() {
                           : "Dosen Kunjung"}
                       </StatusBadge>
                     </div>
-                    <p className="mt-0.5 text-xs text-brand-muted">
+                    <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
                       NIM {item.mahasiswa.nim} · Angkatan{" "}
                       {item.mahasiswa.angkatan} · {item.semester.namaSemester}
                     </p>
-                    <p className="mt-1 text-xs font-medium text-slate-700">
+                    <p className="mt-1 text-xs font-medium text-slate-700 dark:text-slate-300">
                       {item.pendataan.namaInstansi} — {item.pendataan.posisi} (
                       {formatProgramLabel(item.pendataan.jenisProgram)} ·{" "}
                       {item.pendataan.modeKegiatan})
                     </p>
-                    <p className="mt-0.5 text-[11px] text-slate-500">
+                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                       Periode: {item.pendataan.tanggalMulai} s.d.{" "}
                       {item.pendataan.tanggalSelesai} · Pembimbing Lapangan:{" "}
                       {item.pendataan.pembimbingLapangan || "-"}
@@ -185,7 +185,7 @@ export function DosenBimbinganView() {
                         href={item.pendataan.fileLoaAwalUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex min-h-[38px] items-center rounded-full border border-slate-200 px-3.5 text-xs font-semibold text-brand-ink transition hover:border-[#09198F] hover:text-[#09198F]"
+                        className="inline-flex min-h-[38px] items-center rounded-full border border-slate-200 px-3.5 text-xs font-semibold text-brand-ink transition hover:border-[#09198F] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
                       >
                         Lihat LOA
                       </a>
@@ -195,10 +195,10 @@ export function DosenBimbinganView() {
 
                 {/* Bukti Pendukung Konversi */}
                 <div className="mt-4">
-                  <p className="text-xs font-bold text-brand-ink">
+                  <p className="text-xs font-bold text-brand-ink dark:text-slate-100">
                     Bukti Pendukung Konversi
                   </p>
-                  <p className="mt-0.5 text-xs text-brand-muted">
+                  <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
                     Periksa logbook kegiatan, laporan &amp; berkas akhir, serta
                     rubrik konversi mahasiswa bimbingan Anda.
                   </p>
@@ -209,13 +209,13 @@ export function DosenBimbinganView() {
                       onClick={() =>
                         setActiveModal({ item, mode: "logbook" })
                       }
-                      className="flex min-h-[72px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF]"
+                      className="flex min-h-[72px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF] dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-blue-400 dark:hover:bg-slate-800"
                     >
                       <div>
-                        <p className="text-xs font-bold text-brand-ink">
+                        <p className="text-xs font-bold text-brand-ink dark:text-slate-100">
                           Logbook Kegiatan Magang
                         </p>
-                        <p className="mt-0.5 text-[11px] text-brand-muted">
+                        <p className="mt-0.5 text-[11px] text-brand-muted dark:text-slate-400">
                           {logbookSummary.totalEntri} entri ·{" "}
                           {logbookSummary.tervalidasi} tervalidasi ·{" "}
                           {logbookSummary.menungguValidasi} menunggu
@@ -229,13 +229,13 @@ export function DosenBimbinganView() {
                     <button
                       type="button"
                       onClick={() => setActiveModal({ item, mode: "berkas" })}
-                      className="flex min-h-[72px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF]"
+                      className="flex min-h-[72px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF] dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-blue-400 dark:hover:bg-slate-800"
                     >
                       <div>
-                        <p className="text-xs font-bold text-brand-ink">
+                        <p className="text-xs font-bold text-brand-ink dark:text-slate-100">
                           Laporan &amp; Berkas Akhir
                         </p>
-                        <p className="mt-0.5 text-[11px] text-brand-muted">
+                        <p className="mt-0.5 text-[11px] text-brand-muted dark:text-slate-400">
                           {berkasAkhir
                             ? `${berkasAkhir.wajibTerunggahCount} dari 5 wajib`
                             : "Belum ada berkas"}
@@ -251,13 +251,13 @@ export function DosenBimbinganView() {
                         href={rubrikKonversiPdfUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="flex min-h-[72px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF]"
+                        className="flex min-h-[72px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF] dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-blue-400 dark:hover:bg-slate-800"
                       >
                         <div>
-                          <p className="text-xs font-bold text-brand-ink">
+                          <p className="text-xs font-bold text-brand-ink dark:text-slate-100">
                             Rubrik Konversi MK
                           </p>
-                          <p className="mt-0.5 text-[11px] text-brand-muted">
+                          <p className="mt-0.5 text-[11px] text-brand-muted dark:text-slate-400">
                             Buka dokumen PDF pemetaan CPL
                           </p>
                         </div>
@@ -266,12 +266,12 @@ export function DosenBimbinganView() {
                         </span>
                       </a>
                     ) : (
-                      <div className="flex min-h-[72px] items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/40 px-4 py-3">
+                      <div className="flex min-h-[72px] items-center justify-between gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/40 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/40">
                         <div>
-                          <p className="text-xs font-bold text-slate-500">
+                          <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
                             Rubrik Konversi MK
                           </p>
-                          <p className="mt-0.5 text-[11px] text-slate-400">
+                          <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
                             Belum diunggah mahasiswa
                           </p>
                         </div>
@@ -281,20 +281,20 @@ export function DosenBimbinganView() {
                 </div>
 
                 {/* Mata Kuliah Konversi & Dokumen SK */}
-                <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 lg:grid-cols-2">
+                <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 lg:grid-cols-2 dark:border-slate-800">
                   <div>
-                    <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase">
+                    <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
                       Mata Kuliah Konversi ({item.konversiMks.length} MK)
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
                       {item.konversiMks.map((mk) => (
                         <span
                           key={mk.id}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700"
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                         >
-                          <strong className="text-[#09198F]">{mk.kodeMk}</strong>
+                          <strong className="text-[#09198F] dark:text-blue-400">{mk.kodeMk}</strong>
                           <span>{mk.namaMk}</span>
-                          <span className="text-[11px] text-slate-500">
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
                             ({mk.sksKonversi} SKS
                             {mk.nilaiHuruf ? ` · ${mk.nilaiHuruf}` : ""})
                           </span>
@@ -304,7 +304,7 @@ export function DosenBimbinganView() {
                   </div>
 
                   <div>
-                    <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase">
+                    <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
                       Dokumen SK Terkait ({item.dokumenSks.length})
                     </p>
                     {item.dokumenSks.length === 0 ? (
@@ -319,10 +319,10 @@ export function DosenBimbinganView() {
                             href={`/api/sks/${sk.id}/unduh`}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-[#09198F] transition hover:border-[#09198F] hover:bg-[#F5F7FF]"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-[#09198F] transition hover:border-[#09198F] hover:bg-[#F5F7FF] dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400 dark:hover:border-blue-400 dark:hover:bg-slate-800/80"
                           >
                             <span>{sk.nomorSk}</span>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-[11px] text-slate-500 dark:text-slate-400">
                               ({sk.statusPengesahan === "DISAHKAN" ? "Resmi" : "Draf"})
                             </span>
                           </a>

@@ -7,13 +7,17 @@ const statusBadgeVariants = cva(
   {
     variants: {
       tone: {
-        success: "bg-[#D1FAE5] text-[#047857]",
-        warning: "bg-[#FEF3C7] text-[#92400E]",
-        danger: "bg-[#FEE2E2] text-[#B91C1C]",
-        info: "bg-[#E0F2FE] text-[#0369A1]",
-        neutral: "bg-[#F1F5F9] text-[#0F172A]",
+        success:
+          "bg-[#D1FAE5] text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-300",
+        warning:
+          "bg-[#FEF3C7] text-[#92400E] dark:bg-amber-950/60 dark:text-amber-300",
+        danger:
+          "bg-[#FEE2E2] text-[#B91C1C] dark:bg-rose-950/60 dark:text-rose-300",
+        info: "bg-[#E0F2FE] text-[#0369A1] dark:bg-sky-950/60 dark:text-sky-300",
+        neutral:
+          "bg-[#F1F5F9] text-[#0F172A] dark:bg-slate-800 dark:text-slate-200",
         gold: "bg-brand-gold text-brand-ink",
-        brand: "bg-brand-royal text-white",
+        brand: "bg-brand-royal text-white dark:bg-blue-600",
       },
     },
     defaultVariants: {

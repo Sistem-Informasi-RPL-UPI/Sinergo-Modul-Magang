@@ -228,7 +228,7 @@ export function DosenPenilaianDetailView({
       <div className="space-y-4">
         <Link
           href="/dosen/penilaian"
-          className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-bold text-[#09198F] hover:underline"
+          className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-bold text-[#09198F] hover:underline dark:text-blue-400"
         >
           <span aria-hidden="true">&larr;</span>
           <span>Kembali ke daftar mahasiswa</span>
@@ -243,7 +243,7 @@ export function DosenPenilaianDetailView({
       <div className="space-y-4">
         <Link
           href="/dosen/penilaian"
-          className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-bold text-[#09198F] hover:underline"
+          className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-bold text-[#09198F] hover:underline dark:text-blue-400"
         >
           <span aria-hidden="true">&larr;</span>
           <span>Kembali ke daftar mahasiswa</span>
@@ -283,7 +283,7 @@ export function DosenPenilaianDetailView({
       <div className="space-y-2">
         <Link
           href="/dosen/penilaian"
-          className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-bold text-[#09198F] hover:underline"
+          className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-bold text-[#09198F] hover:underline dark:text-blue-400"
         >
           <span aria-hidden="true">&larr;</span>
           <span>Kembali ke daftar mahasiswa</span>
@@ -291,10 +291,10 @@ export function DosenPenilaianDetailView({
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink">
+            <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink dark:text-slate-100">
               Penilaian {mahasiswa.nama}
             </h1>
-            <p className="mt-0.5 text-[13.5px] text-brand-muted">
+            <p className="mt-0.5 text-[13.5px] text-brand-muted dark:text-slate-400">
               Nilai hanya diberikan untuk mata kuliah {matakuliah.namaMk} yang
               diampu oleh {matakuliah.dosenPengampu.namaBergelar}.
             </p>
@@ -309,8 +309,8 @@ export function DosenPenilaianDetailView({
           className={cn(
             "rounded-2xl border px-4 py-3 text-sm font-medium",
             feedback.tone === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-rose-200 bg-rose-50 text-rose-800",
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300",
           )}
         >
           {feedback.text}
@@ -319,17 +319,17 @@ export function DosenPenilaianDetailView({
 
       <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
-          <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card">
+          <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#09198F] text-base font-bold text-white">
                   {getInitials(mahasiswa.nama)}
                 </div>
                 <div>
-                  <h2 className="font-heading text-lg font-bold text-brand-ink">
+                  <h2 className="font-heading text-lg font-bold text-brand-ink dark:text-slate-100">
                     {mahasiswa.nama}
                   </h2>
-                  <p className="text-xs text-brand-muted">
+                  <p className="text-xs text-brand-muted dark:text-slate-400">
                     {mahasiswa.nim} · {mahasiswa.prodi}
                   </p>
                 </div>
@@ -340,33 +340,33 @@ export function DosenPenilaianDetailView({
             </div>
 
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl bg-slate-50 px-4 py-3">
-                <p className="text-[11px] font-medium text-slate-500">
+              <div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/60">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   Instansi
                 </p>
-                <p className="mt-0.5 text-xs font-bold text-brand-ink">
+                <p className="mt-0.5 text-xs font-bold text-brand-ink dark:text-slate-100">
                   {pendataan.namaInstansi}
                 </p>
               </div>
-              <div className="rounded-2xl bg-slate-50 px-4 py-3">
-                <p className="text-[11px] font-medium text-slate-500">Posisi</p>
-                <p className="mt-0.5 text-xs font-bold text-brand-ink">
+              <div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/60">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">Posisi</p>
+                <p className="mt-0.5 text-xs font-bold text-brand-ink dark:text-slate-100">
                   {pendataan.posisi}
                 </p>
               </div>
-              <div className="rounded-2xl bg-slate-50 px-4 py-3">
-                <p className="text-[11px] font-medium text-slate-500">
+              <div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/60">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   Program
                 </p>
-                <p className="mt-0.5 text-xs font-bold text-brand-ink">
+                <p className="mt-0.5 text-xs font-bold text-brand-ink dark:text-slate-100">
                   {PROGRAM_LABEL_MAP[pendataan.jenisProgram]}
                 </p>
               </div>
-              <div className="rounded-2xl bg-slate-50 px-4 py-3">
-                <p className="text-[11px] font-medium text-slate-500">
+              <div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/60">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   Periode
                 </p>
-                <p className="mt-0.5 text-xs font-bold text-brand-ink">
+                <p className="mt-0.5 text-xs font-bold text-brand-ink dark:text-slate-100">
                   {formatShortDate(pendataan.tanggalMulai)} -{" "}
                   {formatShortDate(pendataan.tanggalSelesai)}
                 </p>
@@ -374,10 +374,10 @@ export function DosenPenilaianDetailView({
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card">
+          <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F]">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
                   <svg
                     viewBox="0 0 24 24"
                     className="h-5 w-5"
@@ -394,10 +394,10 @@ export function DosenPenilaianDetailView({
                   </svg>
                 </div>
                 <div>
-                  <h2 className="font-heading text-base font-bold text-brand-ink">
+                  <h2 className="font-heading text-base font-bold text-brand-ink dark:text-slate-100">
                     Rubrik Penilaian {matakuliah.namaMk}
                   </h2>
-                  <p className="text-xs text-brand-muted">
+                  <p className="text-xs text-brand-muted dark:text-slate-400">
                     Masukkan nilai 0-100 untuk setiap kompetensi capaian mata kuliah.
                   </p>
                 </div>
@@ -407,7 +407,7 @@ export function DosenPenilaianDetailView({
                 <button
                   type="button"
                   onClick={() => setRubrikModalOpen(true)}
-                  className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF]"
+                  className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] dark:border-blue-400 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-slate-700"
                 >
                   Atur Kompetensi &amp; Bobot Rubrik
                 </button>
@@ -417,33 +417,33 @@ export function DosenPenilaianDetailView({
             <div className="mt-5 overflow-x-auto">
               <table className="w-full min-w-[540px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[11px] font-semibold text-slate-500">
+                  <tr className="border-b border-slate-100 text-[11px] font-semibold text-slate-500 dark:border-slate-800 dark:text-slate-400">
                     <th className="pb-3 pr-4">Kompetensi capaian</th>
                     <th className="pb-3 px-4 text-center">Bobot</th>
                     <th className="pb-3 pl-4 text-right">Nilai</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {fields.map((field, index) => {
                     const meta = evaluasi.rubrikItems[index];
                     const rowError = errors.nilaiRubriks?.[index]?.skor;
                     return (
                       <tr key={field.id}>
                         <td className="py-4 pr-4">
-                          <p className="text-sm font-bold text-brand-ink">
+                          <p className="text-sm font-bold text-brand-ink dark:text-slate-100">
                             {meta?.namaKomponen ?? `Komponen ${index + 1}`}
                           </p>
-                          <p className="mt-0.5 text-xs text-brand-muted">
+                          <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
                             {meta?.deskripsiKomponen}
                           </p>
                           {rowError ? (
-                            <p className="mt-1 text-xs font-medium text-rose-600">
+                            <p className="mt-1 text-xs font-medium text-rose-600 dark:text-rose-400">
                               {rowError.message}
                             </p>
                           ) : null}
                         </td>
                         <td className="py-4 px-4 text-center">
-                          <span className="text-sm font-bold text-[#09198F]">
+                          <span className="text-sm font-bold text-[#09198F] dark:text-blue-400">
                             {meta?.bobotPersen ?? 0}%
                           </span>
                         </td>
@@ -466,7 +466,7 @@ export function DosenPenilaianDetailView({
                                 }
                               },
                             })}
-                            className="min-h-[44px] w-24 rounded-xl border border-slate-200 bg-slate-50 px-3 text-center text-sm font-bold text-[#09198F] outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                            className="min-h-[44px] w-24 rounded-xl border border-slate-200 bg-slate-50 px-3 text-center text-sm font-bold text-[#09198F] outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                           />
                         </td>
                       </tr>
@@ -476,10 +476,10 @@ export function DosenPenilaianDetailView({
               </table>
             </div>
 
-            <div className="mt-5 space-y-1.5 border-t border-slate-100 pt-5">
+            <div className="mt-5 space-y-1.5 border-t border-slate-100 pt-5 dark:border-slate-800">
               <label
                 htmlFor="catatanDosenPengampu"
-                className="block text-xs font-semibold text-slate-600"
+                className="block text-xs font-semibold text-slate-600 dark:text-slate-300"
               >
                 Catatan dosen pengampu
               </label>
@@ -489,10 +489,10 @@ export function DosenPenilaianDetailView({
                 disabled={isReadOnly}
                 placeholder="Tuliskan catatan evaluasi capaian pembelajaran mahasiswa..."
                 {...register("catatanDosenPengampu")}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
               />
               {errors.catatanDosenPengampu ? (
-                <p className="text-xs font-medium text-rose-600">
+                <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
                   {errors.catatanDosenPengampu.message}
                 </p>
               ) : null}
@@ -500,9 +500,9 @@ export function DosenPenilaianDetailView({
           </section>
         </div>
 
-        <aside className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card xl:sticky xl:top-6">
+        <aside className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card xl:sticky xl:top-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="flex flex-col items-center text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F]">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
               <svg
                 viewBox="0 0 24 24"
                 className="h-6 w-6"
@@ -518,23 +518,23 @@ export function DosenPenilaianDetailView({
                 />
               </svg>
             </div>
-            <p className="mt-3 text-[11px] font-bold tracking-[0.08em] text-[#09198F] uppercase">
+            <p className="mt-3 text-[11px] font-bold tracking-[0.08em] text-[#09198F] uppercase dark:text-blue-400">
               Hasil Konversi
             </p>
-            <h2 className="mt-1 font-heading text-lg font-bold text-brand-ink">
+            <h2 className="mt-1 font-heading text-lg font-bold text-brand-ink dark:text-slate-100">
               {matakuliah.namaMk}
             </h2>
-            <p className="text-xs text-brand-muted">
+            <p className="text-xs text-brand-muted dark:text-slate-400">
               {matakuliah.kodeMk} · {evaluasi.sksKonversi} SKS
             </p>
 
-            <div className="mt-5 flex h-28 w-28 flex-col items-center justify-center rounded-full border-[6px] border-[#E6EAF8] bg-[#F8FAFF]">
-              <span className="text-3xl font-extrabold text-[#09198F] tabular-nums">
+            <div className="mt-5 flex h-28 w-28 flex-col items-center justify-center rounded-full border-[6px] border-[#E6EAF8] bg-[#F8FAFF] dark:border-slate-700 dark:bg-slate-800">
+              <span className="text-3xl font-extrabold text-[#09198F] tabular-nums dark:text-blue-400">
                 {displayedFinalScore !== null
                   ? Math.round(displayedFinalScore)
                   : "--"}
               </span>
-              <span className="text-[11px] font-medium text-slate-500">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Nilai akhir
               </span>
             </div>
@@ -547,19 +547,19 @@ export function DosenPenilaianDetailView({
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-slate-50 p-3 text-center">
-              <p className="text-[11px] font-medium text-slate-500">
+            <div className="rounded-2xl bg-slate-50 p-3 text-center dark:bg-slate-800/60">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Nilai instansi
               </p>
-              <p className="mt-1 text-lg font-extrabold text-brand-ink tabular-nums">
+              <p className="mt-1 text-lg font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
                 {evaluasi.nilaiInstansiRef ?? "-"}
               </p>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-3 text-center">
-              <p className="text-[11px] font-medium text-slate-500">
+            <div className="rounded-2xl bg-slate-50 p-3 text-center dark:bg-slate-800/60">
+              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                 Nilai dosen
               </p>
-              <p className="mt-1 text-lg font-extrabold text-brand-ink tabular-nums">
+              <p className="mt-1 text-lg font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
                 {displayedDosenScore !== null
                   ? Math.round(displayedDosenScore)
                   : "-"}
@@ -567,20 +567,20 @@ export function DosenPenilaianDetailView({
             </div>
           </div>
 
-          <div className="mt-5 flex items-center gap-3 border-t border-slate-100 pt-4">
+          <div className="mt-5 flex items-center gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#09198F] text-xs font-bold text-white">
               {getInitials(matakuliah.dosenPengampu.namaBergelar)}
             </div>
             <div className="min-w-0">
               <p className="text-[11px] text-slate-400">Dinilai oleh</p>
-              <p className="truncate text-xs font-bold text-brand-ink">
+              <p className="truncate text-xs font-bold text-brand-ink dark:text-slate-100">
                 {matakuliah.dosenPengampu.namaBergelar}
               </p>
             </div>
           </div>
 
           {isReadOnly ? (
-            <div className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 text-center text-xs font-semibold text-emerald-800">
+            <div className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 text-center text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
               {data.isLocked
                 ? "Nilai telah dipublikasikan dan dikunci."
                 : "Anda hanya memiliki akses baca untuk mata kuliah ini."}
@@ -609,7 +609,7 @@ export function DosenPenilaianDetailView({
                 onClick={() => {
                   void handleSubmit(handleRequestPublish)();
                 }}
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-brand-ink transition hover:border-[#09198F] hover:text-[#09198F] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-brand-ink transition hover:border-[#09198F] hover:text-[#09198F] disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
               >
                 {publishMutation.isPending
                   ? "Mempublikasikan..."

@@ -46,10 +46,10 @@ export function KaprodiAnalitikSection() {
     <section aria-label="Aktivitas MBKM per Angkatan" className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-heading text-lg font-extrabold text-[#09198F]">
+          <h2 className="font-heading text-lg font-extrabold text-[#09198F] dark:text-blue-400">
             Aktivitas MBKM per Angkatan
           </h2>
-          <p className="mt-0.5 text-xs text-brand-muted">
+          <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
             Pantau mahasiswa yang sedang berkegiatan pada semester aktif.
           </p>
         </div>
@@ -64,7 +64,7 @@ export function KaprodiAnalitikSection() {
             onChange={(event) =>
               setSelectedSemesterId(event.target.value || undefined)
             }
-            className="min-h-[44px] rounded-full border border-brand-border bg-white px-4 text-xs font-semibold text-brand-ink shadow-xs outline-none transition focus:border-[#09198F]"
+            className="min-h-[44px] rounded-full border border-brand-border bg-white px-4 text-xs font-semibold text-brand-ink shadow-xs outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400"
           >
             {semesters.length === 0 && data?.semester ? (
               <option value={data.semester.id}>
@@ -99,7 +99,7 @@ export function KaprodiAnalitikSection() {
       ) : (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card">
+            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#09198F] text-white">
                 <svg
                   viewBox="0 0 24 24"
@@ -117,17 +117,17 @@ export function KaprodiAnalitikSection() {
                 </svg>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums">
+                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
                   {data.metrics.mahasiswaAktif}
                 </p>
-                <p className="text-xs font-medium text-brand-muted">
+                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
                   Mahasiswa aktif
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0369A1]">
+            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0369A1] dark:bg-sky-950/60 dark:text-sky-300">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-5 w-5"
@@ -149,17 +149,17 @@ export function KaprodiAnalitikSection() {
                 </svg>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums">
+                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
                   {data.metrics.sedangMagang}
                 </p>
-                <p className="text-xs font-medium text-brand-muted">
+                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
                   Sedang magang
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E]">
+            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E] dark:bg-amber-950/60 dark:text-amber-300">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-5 w-5"
@@ -181,17 +181,17 @@ export function KaprodiAnalitikSection() {
                 </svg>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums">
+                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
                   {data.metrics.angkatanAktif}
                 </p>
-                <p className="text-xs font-medium text-brand-muted">
+                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
                   Angkatan aktif
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EDE9FE] text-[#6D28D9]">
+            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EDE9FE] text-[#6D28D9] dark:bg-violet-950/60 dark:text-violet-300">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-5 w-5"
@@ -208,10 +208,10 @@ export function KaprodiAnalitikSection() {
                 </svg>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums">
+                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
                   {data.metrics.mitraKegiatan}
                 </p>
-                <p className="text-xs font-medium text-brand-muted">
+                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
                   Mitra kegiatan
                 </p>
               </div>
@@ -219,19 +219,19 @@ export function KaprodiAnalitikSection() {
           </div>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card">
+            <div className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-heading text-base font-bold text-brand-ink">
+                  <h3 className="font-heading text-base font-bold text-brand-ink dark:text-slate-100">
                     Mahasiswa per Angkatan
                   </h3>
-                  <p className="text-xs text-brand-muted">
+                  <p className="text-xs text-brand-muted dark:text-slate-400">
                     Magang dan kegiatan MBKM lainnya
                   </p>
                 </div>
-                <div className="flex items-center gap-4 text-xs font-medium text-brand-muted">
+                <div className="flex items-center gap-4 text-xs font-medium text-brand-muted dark:text-slate-400">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#09198F]" />
+                    <span className="h-2.5 w-2.5 rounded-full bg-[#09198F] dark:bg-blue-500" />
                     Magang
                   </span>
                   <span className="inline-flex items-center gap-1.5">
@@ -243,7 +243,7 @@ export function KaprodiAnalitikSection() {
 
               <div className="mt-5 space-y-4">
                 {data.mahasiswaPerAngkatan.length === 0 ? (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Belum ada data mahasiswa per angkatan pada semester ini.
                   </p>
                 ) : (
@@ -256,17 +256,17 @@ export function KaprodiAnalitikSection() {
                         className="grid grid-cols-[112px_minmax(0,1fr)_72px] items-center gap-3"
                       >
                         <div>
-                          <p className="text-xs font-bold text-brand-ink">
+                          <p className="text-xs font-bold text-brand-ink dark:text-slate-100">
                             Angkatan {row.angkatan}
                           </p>
-                          <p className="text-[11px] text-brand-muted">
+                          <p className="text-[11px] text-brand-muted dark:text-slate-400">
                             {row.total} mahasiswa
                           </p>
                         </div>
 
-                        <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="flex h-3 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                           <div
-                            className="h-full bg-[#09198F] transition-all duration-300"
+                            className="h-full bg-[#09198F] transition-all duration-300 dark:bg-blue-500"
                             style={{ width: `${magangPct}%` }}
                           />
                           <div
@@ -276,8 +276,10 @@ export function KaprodiAnalitikSection() {
                         </div>
 
                         <p className="text-right text-xs font-bold tabular-nums">
-                          <span className="text-[#09198F]">{row.magang}</span>{" "}
-                          <span className="text-sky-500">
+                          <span className="text-[#09198F] dark:text-blue-400">
+                            {row.magang}
+                          </span>{" "}
+                          <span className="text-sky-500 dark:text-sky-400">
                             +{row.mbkmLainnya}
                           </span>
                         </p>
@@ -288,22 +290,22 @@ export function KaprodiAnalitikSection() {
               </div>
             </div>
 
-            <div className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card">
+            <div className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <h3 className="font-heading text-base font-bold text-brand-ink">
+                  <h3 className="font-heading text-base font-bold text-brand-ink dark:text-slate-100">
                     Komposisi Program
                   </h3>
-                  <p className="text-xs text-brand-muted">
+                  <p className="text-xs text-brand-muted dark:text-slate-400">
                     Sebaran seluruh kegiatan mahasiswa
                   </p>
                 </div>
-                <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-xs font-bold text-[#09198F]">
+                <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-xs font-bold text-[#09198F] dark:bg-blue-950/60 dark:text-blue-300">
                   {data.metrics.mahasiswaAktif} total
                 </span>
               </div>
 
-              <div className="mt-5 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+              <div className="mt-5 flex h-2.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
                 {data.komposisiProgram.map((item) => (
                   <div
                     key={item.jenisProgram}
@@ -320,7 +322,7 @@ export function KaprodiAnalitikSection() {
 
               <div className="mt-4 space-y-2.5">
                 {data.komposisiProgram.length === 0 ? (
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
                     Belum ada sebaran program pada semester ini.
                   </p>
                 ) : (
@@ -331,7 +333,7 @@ export function KaprodiAnalitikSection() {
                         "flex items-center justify-between text-xs",
                       )}
                     >
-                      <span className="inline-flex items-center gap-2 font-medium text-slate-700">
+                      <span className="inline-flex items-center gap-2 font-medium text-slate-700 dark:text-slate-300">
                         <span
                           className="h-2.5 w-2.5 shrink-0 rounded-full"
                           style={{
@@ -341,7 +343,7 @@ export function KaprodiAnalitikSection() {
                         />
                         {item.labelProgram}
                       </span>
-                      <span className="font-bold text-brand-ink tabular-nums">
+                      <span className="font-bold text-brand-ink tabular-nums dark:text-slate-100">
                         {item.jumlah}
                       </span>
                     </div>

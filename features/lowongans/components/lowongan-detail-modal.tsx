@@ -107,7 +107,7 @@ export function LowonganDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[4px]"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[4px] dark:bg-slate-950/70"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -118,7 +118,7 @@ export function LowonganDetailModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="lowongan-modal-title"
-        className="max-h-[90dvh] w-full max-w-[560px] overflow-y-auto rounded-[24px] bg-white shadow-[0_24px_48px_rgba(15,23,42,0.22)]"
+        className="max-h-[90dvh] w-full max-w-[560px] overflow-y-auto rounded-[24px] bg-white shadow-[0_24px_48px_rgba(15,23,42,0.22)] dark:border dark:border-slate-800 dark:bg-slate-900"
       >
         <div
           className={cn(
@@ -163,21 +163,21 @@ export function LowonganDetailModal({
           {isLoading ? (
             <div className="space-y-4" role="status" aria-label="Memuat detail lowongan">
               <div className="flex items-center gap-3.5">
-                <div className="h-[52px] w-[52px] animate-pulse rounded-[14px] bg-slate-200" />
+                <div className="h-[52px] w-[52px] animate-pulse rounded-[14px] bg-slate-200 dark:bg-slate-800" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-3.5 w-32 animate-pulse rounded bg-slate-200" />
-                  <div className="h-5 w-56 animate-pulse rounded bg-slate-200" />
+                  <div className="h-3.5 w-32 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+                  <div className="h-5 w-56 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
                 </div>
               </div>
-              <div className="h-24 w-full animate-pulse rounded-xl bg-brand-soft" />
-              <div className="h-24 w-full animate-pulse rounded-xl bg-brand-soft" />
+              <div className="h-24 w-full animate-pulse rounded-xl bg-brand-soft dark:bg-slate-800" />
+              <div className="h-24 w-full animate-pulse rounded-xl bg-brand-soft dark:bg-slate-800" />
             </div>
           ) : isError || !detail ? (
-            <div className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-5 text-center">
-              <p className="text-sm font-bold text-[#991B1B]">
+            <div className="rounded-2xl border border-[#FECACA] bg-[#FEF2F2] p-5 text-center dark:border-rose-800/60 dark:bg-rose-950/60">
+              <p className="text-sm font-bold text-[#991B1B] dark:text-rose-300">
                 Gagal memuat detail lowongan
               </p>
-              <p className="mt-1 text-[13px] text-[#7F1D1D]">
+              <p className="mt-1 text-[13px] text-[#7F1D1D] dark:text-rose-200">
                 {getApiErrorMessage(
                   error,
                   "Terjadi kendala saat mengambil rincian lowongan.",
@@ -200,48 +200,48 @@ export function LowonganDetailModal({
                   size="lg"
                 />
                 <div className="min-w-0">
-                  <p className="text-[12.5px] font-semibold text-brand-muted">
+                  <p className="text-[12.5px] font-semibold text-brand-muted dark:text-slate-400">
                     {detail.namaInstansi}
                   </p>
                   <h2
                     id="lowongan-modal-title"
-                    className="font-heading text-[20px] font-extrabold leading-snug text-brand-ink"
+                    className="font-heading text-[20px] font-extrabold leading-snug text-brand-ink dark:text-slate-100"
                   >
                     {detail.judulLowongan}
                   </h2>
-                  <p className="text-[13px] text-brand-muted">
+                  <p className="text-[13px] text-brand-muted dark:text-slate-400">
                     {detail.posisiBidang}
                   </p>
                 </div>
               </div>
 
               <div className="mb-4 flex flex-wrap gap-2">
-                <span className="rounded-[8px] bg-brand-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-brand-muted">
+                <span className="rounded-[8px] bg-brand-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-brand-muted dark:bg-slate-800 dark:text-slate-300">
                   {detail.lokasiModeKerja}
                 </span>
-                <span className="rounded-[8px] bg-brand-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-brand-muted">
+                <span className="rounded-[8px] bg-brand-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-brand-muted dark:bg-slate-800 dark:text-slate-300">
                   {detail.jumlahPelamar} pelamar
                 </span>
-                <span className="rounded-[8px] bg-brand-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-brand-muted">
+                <span className="rounded-[8px] bg-brand-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-brand-muted dark:bg-slate-800 dark:text-slate-300">
                   Batas: {formatModalDate(detail.batasTanggal)}
                 </span>
               </div>
 
-              <div className="mb-4 grid grid-cols-1 gap-2.5 rounded-[14px] bg-brand-soft p-3.5 sm:grid-cols-2">
+              <div className="mb-4 grid grid-cols-1 gap-2.5 rounded-[14px] bg-brand-soft p-3.5 sm:grid-cols-2 dark:bg-slate-800/80">
                 <div>
-                  <span className="block text-[11px] font-semibold text-brand-muted">
+                  <span className="block text-[11px] font-semibold text-brand-muted dark:text-slate-400">
                     Kontak Instansi
                   </span>
-                  <span className="text-[13px] font-bold text-brand-ink break-all">
+                  <span className="text-[13px] font-bold text-brand-ink break-all dark:text-slate-100">
                     {detail.kontakInstansi}
                   </span>
                 </div>
                 {detail.dosenPj ? (
                   <div>
-                    <span className="block text-[11px] font-semibold text-brand-muted">
+                    <span className="block text-[11px] font-semibold text-brand-muted dark:text-slate-400">
                       Dosen Penanggung Jawab
                     </span>
-                    <span className="text-[13px] font-bold text-brand-ink">
+                    <span className="text-[13px] font-bold text-brand-ink dark:text-slate-100">
                       {detail.dosenPj.namaBergelar}
                     </span>
                   </div>
@@ -249,26 +249,26 @@ export function LowonganDetailModal({
               </div>
 
               <div className="mb-4">
-                <h3 className="text-[13.5px] font-bold text-brand-ink">
+                <h3 className="text-[13.5px] font-bold text-brand-ink dark:text-slate-100">
                   Deskripsi Pekerjaan
                 </h3>
-                <p className="mt-1.5 whitespace-pre-line text-[13px] leading-[1.6] text-brand-muted">
+                <p className="mt-1.5 whitespace-pre-line text-[13px] leading-[1.6] text-brand-muted dark:text-slate-300">
                   {detail.deskripsi}
                 </p>
               </div>
 
               <div className="mb-4">
-                <h3 className="text-[13.5px] font-bold text-brand-ink">
+                <h3 className="text-[13.5px] font-bold text-brand-ink dark:text-slate-100">
                   Kualifikasi
                 </h3>
                 {requirementsList.length > 1 ? (
-                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[13px] leading-[1.55] text-brand-muted">
+                  <ul className="mt-1.5 list-disc space-y-1 pl-5 text-[13px] leading-[1.55] text-brand-muted dark:text-slate-300">
                     {requirementsList.map((line, index) => (
                       <li key={index}>{line}</li>
                     ))}
                   </ul>
                 ) : (
-                  <p className="mt-1.5 whitespace-pre-line text-[13px] leading-[1.6] text-brand-muted">
+                  <p className="mt-1.5 whitespace-pre-line text-[13px] leading-[1.6] text-brand-muted dark:text-slate-300">
                     {detail.persyaratan}
                   </p>
                 )}
@@ -277,21 +277,21 @@ export function LowonganDetailModal({
               {mutationError ? (
                 <div
                   role="alert"
-                  className="mb-4 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-[13px] font-medium text-[#991B1B]"
+                  className="mb-4 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-[13px] font-medium text-[#991B1B] dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300"
                 >
                   {mutationError}
                 </div>
               ) : null}
 
-              <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end">
+              <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => onToggleSave(detail.id)}
                   className={cn(
                     "inline-flex min-h-[44px] items-center justify-center rounded-full px-5 py-2.5 text-[13.5px] font-bold transition-colors",
                     isSaved
-                      ? "bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A]"
-                      : "bg-brand-soft text-brand-ink hover:bg-slate-200",
+                      ? "bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A] dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60"
+                      : "bg-brand-soft text-brand-ink hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700",
                   )}
                 >
                   {isSaved ? "Tersimpan ★" : "Simpan Lowongan"}
@@ -310,7 +310,7 @@ export function LowonganDetailModal({
                     detail.sudahMelamar
                       ? "bg-[#047857]"
                       : detail.isExpired
-                        ? "bg-slate-400"
+                        ? "bg-slate-400 dark:bg-slate-700"
                         : "bg-gradient-to-r from-brand-deep to-brand-royal hover:opacity-92 disabled:opacity-60",
                   )}
                 >

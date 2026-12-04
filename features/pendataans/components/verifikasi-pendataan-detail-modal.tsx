@@ -99,14 +99,14 @@ export function VerifikasiPendataanDetailModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
       role="dialog"
       aria-modal="true"
       aria-labelledby="verifikasi-detail-modal-title"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[24px] bg-white shadow-modal"
+        className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-[24px] bg-white shadow-modal dark:border dark:border-slate-800 dark:bg-slate-900"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 bg-gradient-to-r from-[#09198F] to-[#1D30C0] px-6 py-5 text-white">
@@ -146,12 +146,12 @@ export function VerifikasiPendataanDetailModal({
             />
           ) : (
             <>
-              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/60">
                 <div>
-                  <p className="text-base font-bold text-brand-ink">
+                  <p className="text-base font-bold text-brand-ink dark:text-slate-100">
                     {data.mahasiswa.nama}
                   </p>
-                  <p className="text-xs text-brand-muted">
+                  <p className="text-xs text-brand-muted dark:text-slate-400">
                     NIM {data.mahasiswa.nim} · Angkatan{" "}
                     {data.mahasiswa.angkatan} · {data.mahasiswa.prodi}
                   </p>
@@ -162,26 +162,26 @@ export function VerifikasiPendataanDetailModal({
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <div className="rounded-2xl bg-slate-50 p-3.5">
-                  <p className="text-[11px] font-medium text-slate-500">
+                <div className="rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/70">
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                     Instansi &amp; Posisi
                   </p>
-                  <p className="mt-0.5 text-xs font-bold text-brand-ink">
+                  <p className="mt-0.5 text-xs font-bold text-brand-ink dark:text-slate-100">
                     {data.namaInstansi} · {data.posisi}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-500">
+                  <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
                     {data.alamatInstansi}
                   </p>
                 </div>
 
-                <div className="rounded-2xl bg-slate-50 p-3.5">
-                  <p className="text-[11px] font-medium text-slate-500">
+                <div className="rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/70">
+                  <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                     Pembimbing &amp; LOA
                   </p>
-                  <p className="mt-0.5 text-xs font-bold text-brand-ink">
+                  <p className="mt-0.5 text-xs font-bold text-brand-ink dark:text-slate-100">
                     UPI: {data.dosenPembimbing.namaBergelar}
                   </p>
-                  <p className="mt-0.5 text-[11px] text-slate-600">
+                  <p className="mt-0.5 text-[11px] text-slate-600 dark:text-slate-300">
                     Lapangan: {data.pembimbingLapangan || "-"}
                   </p>
                   {data.fileLoaAwalUrl ? (
@@ -189,7 +189,7 @@ export function VerifikasiPendataanDetailModal({
                       href={data.fileLoaAwalUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="mt-1 inline-block text-xs font-semibold text-[#09198F] hover:underline"
+                      className="mt-1 inline-block text-xs font-semibold text-[#09198F] hover:underline dark:text-blue-400"
                     >
                       Lihat LOA ({data.fileLoaAwalNama || "PDF"})
                     </a>
@@ -197,11 +197,11 @@ export function VerifikasiPendataanDetailModal({
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5">
-                <p className="text-[11px] font-medium text-slate-500">
+              <div className="rounded-2xl border border-slate-100 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-800/60">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
                   Pembimbing Lapangan (Input Mahasiswa)
                 </p>
-                <p className="mt-0.5 text-xs font-bold text-brand-ink">
+                <p className="mt-0.5 text-xs font-bold text-brand-ink dark:text-slate-100">
                   {data.pembimbingLapangan?.trim()
                     ? data.pembimbingLapangan
                     : "Belum diisi (opsional)"}
@@ -209,7 +209,7 @@ export function VerifikasiPendataanDetailModal({
               </div>
 
               <div className="space-y-2">
-                <h3 className="text-xs font-bold tracking-wide text-slate-600 uppercase">
+                <h3 className="text-xs font-bold tracking-wide text-slate-600 uppercase dark:text-slate-400">
                   Mata Kuliah Konversi ({data.totalMkKonversi} MK ·{" "}
                   {data.totalSksKonversi} SKS)
                 </h3>
@@ -217,13 +217,13 @@ export function VerifikasiPendataanDetailModal({
                   {data.konversiMks.map((mk) => (
                     <div
                       key={mk.id}
-                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 px-3.5 py-2.5 text-xs"
+                      className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/40"
                     >
                       <div>
-                        <p className="font-bold text-brand-ink">
+                        <p className="font-bold text-brand-ink dark:text-slate-100">
                           {mk.kodeMk} · {mk.namaMk}
                         </p>
-                        <p className="text-brand-muted">
+                        <p className="text-brand-muted dark:text-slate-400">
                           Pengampu: {mk.dosenPengampu.namaBergelar}
                         </p>
                       </div>
@@ -235,20 +235,20 @@ export function VerifikasiPendataanDetailModal({
 
               {data.dokumenSks.length > 0 ? (
                 <div className="space-y-2">
-                  <h3 className="text-xs font-bold tracking-wide text-slate-600 uppercase">
+                  <h3 className="text-xs font-bold tracking-wide text-slate-600 uppercase dark:text-slate-400">
                     Dokumen SK Terkait
                   </h3>
                   <div className="space-y-2">
                     {data.dokumenSks.map((sk) => (
                       <div
                         key={sk.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-xs"
+                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/60"
                       >
                         <div>
-                          <span className="font-bold text-[#09198F]">
+                          <span className="font-bold text-[#09198F] dark:text-blue-400">
                             {sk.nomorSk}
                           </span>{" "}
-                          <span className="text-slate-600">({sk.jenisSk})</span>
+                          <span className="text-slate-600 dark:text-slate-300">({sk.jenisSk})</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <StatusBadge
@@ -266,7 +266,7 @@ export function VerifikasiPendataanDetailModal({
                             href={`/api/sks/${sk.id}/unduh`}
                             target="_blank"
                             rel="noreferrer"
-                            className="font-semibold text-[#09198F] hover:underline"
+                            className="font-semibold text-[#09198F] hover:underline dark:text-blue-400"
                           >
                             Unduh
                           </a>
@@ -281,7 +281,7 @@ export function VerifikasiPendataanDetailModal({
                 <div
                   role="alert"
                   className={cn(
-                    "rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700",
+                    "rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs font-medium text-rose-700 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300",
                   )}
                 >
                   {actionError}
@@ -289,11 +289,11 @@ export function VerifikasiPendataanDetailModal({
               ) : null}
 
               {data.statusPendataan === "MENUNGGU" ? (
-                <div className="space-y-3 border-t border-slate-100 pt-4">
+                <div className="space-y-3 border-t border-slate-100 pt-4 dark:border-slate-800">
                   <div className="space-y-1.5">
                     <label
                       htmlFor="catatanRevisiModal"
-                      className="block text-xs font-semibold text-slate-700"
+                      className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                     >
                       Catatan revisi (wajib diisi jika meminta revisi)
                     </label>
@@ -303,7 +303,7 @@ export function VerifikasiPendataanDetailModal({
                       value={catatanRevisi}
                       onChange={(event) => setCatatanRevisi(event.target.value)}
                       placeholder="Tuliskan alasan revisi jika ada dokumen/data yang perlu diperbaiki..."
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 outline-none focus:border-[#09198F] focus:bg-white"
+                      className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 outline-none focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                     />
                   </div>
                   <div className="flex flex-wrap items-center justify-end gap-2.5">
@@ -313,7 +313,7 @@ export function VerifikasiPendataanDetailModal({
                       onClick={() => {
                         void handleRequestRevision();
                       }}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-rose-200 bg-rose-50 px-5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-rose-200 bg-rose-50 px-5 text-xs font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-60 dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-300 dark:hover:bg-rose-900/60"
                     >
                       Minta Revisi
                     </button>
@@ -333,7 +333,7 @@ export function VerifikasiPendataanDetailModal({
                 </div>
               ) : data.statusPendataan === "TERVERIFIKASI" &&
                 onOpenSkForStudent ? (
-                <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
+                <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
                   <button
                     type="button"
                     onClick={() => {

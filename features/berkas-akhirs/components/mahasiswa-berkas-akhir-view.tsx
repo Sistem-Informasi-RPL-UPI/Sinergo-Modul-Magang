@@ -163,38 +163,38 @@ export function MahasiswaBerkasAkhirView() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink">
+            <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink dark:text-slate-100">
               Pengumpulan Berkas Akhir
             </h1>
             {isVerifiedPendataan && isAlreadySubmitted ? (
               <StatusBadge tone="success">Lengkap & Dikirim</StatusBadge>
             ) : null}
           </div>
-          <p className="mt-0.5 text-[13.5px] text-brand-muted">
+          <p className="mt-0.5 text-[13.5px] text-brand-muted dark:text-slate-400">
             Unggah seluruh dokumen akhir dalam satu proses yang terpusat.
           </p>
         </div>
 
         <div className="flex items-center gap-3.5 sm:justify-end">
-          <span className="text-3xl font-extrabold tracking-tight text-[#09198F] tabular-nums">
+          <span className="text-3xl font-extrabold tracking-tight text-[#09198F] tabular-nums dark:text-blue-400">
             {progresPersen}%
           </span>
           <div className="min-w-[132px]">
-            <div className="h-2 w-full overflow-hidden rounded-full bg-[#E6EAF8]">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[#E6EAF8] dark:bg-slate-800">
               <div
-                className="h-full rounded-full bg-[#09198F] transition-all duration-300"
+                className="h-full rounded-full bg-[#09198F] transition-all duration-300 dark:bg-blue-500"
                 style={{ width: `${progresPersen}%` }}
               />
             </div>
-            <p className="mt-1 text-xs font-medium text-slate-500">
+            <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
               {jumlahTerunggah} dari {totalSlots} lengkap
             </p>
           </div>
         </div>
       </div>
 
-      <section className="flex items-start gap-3.5 rounded-2xl border border-[#CBEBFB] bg-[#EAF8FE] px-5 py-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#09198F] shadow-xs">
+      <section className="flex items-start gap-3.5 rounded-2xl border border-[#CBEBFB] bg-[#EAF8FE] px-5 py-4 dark:border-sky-900/60 dark:bg-sky-950/40">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#09198F] shadow-xs dark:bg-slate-900 dark:text-blue-400">
           <svg
             viewBox="0 0 24 24"
             className="h-5 w-5"
@@ -211,10 +211,10 @@ export function MahasiswaBerkasAkhirView() {
           </svg>
         </div>
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             One-Stop Submission
           </h2>
-          <p className="mt-0.5 text-xs text-slate-600">
+          <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
             Unggah semua dokumen di sini. Format PDF maksimal 4 MB per berkas.
           </p>
         </div>
@@ -252,8 +252,8 @@ export function MahasiswaBerkasAkhirView() {
               className={cn(
                 "rounded-2xl border px-4 py-3 text-sm font-medium",
                 feedback.tone === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  : "border-rose-200 bg-rose-50 text-rose-800",
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300"
+                  : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300",
               )}
             >
               {feedback.text}
@@ -277,29 +277,29 @@ export function MahasiswaBerkasAkhirView() {
             ))}
           </section>
 
-      <section className="flex flex-col gap-4 rounded-2xl border border-[#EAEEF8] bg-white p-5 shadow-card sm:flex-row sm:items-center sm:justify-between">
+      <section className="flex flex-col gap-4 rounded-2xl border border-[#EAEEF8] bg-white p-5 shadow-card sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-900">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
             {isAlreadySubmitted
               ? "Berkas akhir telah dikirim"
               : "Pastikan dokumen sudah benar"}
           </h2>
           {isAlreadySubmitted ? (
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               Dikirim pada {formatSubmittedAt(submittedAt)}. Dosen pembimbing
               sedang memeriksa kelengkapan dan nilai konversi Anda.
             </p>
           ) : !isVerifiedPendataan ? (
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               Berkas yang dikirim akan diperiksa oleh dosen pembimbing setelah
               pendataan magang Anda terverifikasi.
             </p>
           ) : missingRequirements.length > 0 ? (
-            <p className="mt-0.5 text-xs text-amber-700">
+            <p className="mt-0.5 text-xs text-amber-700 dark:text-amber-400">
               Masih perlu dilengkapi: {missingRequirements.join(", ")}.
             </p>
           ) : (
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
               Berkas yang dikirim akan diperiksa oleh dosen pembimbing.
             </p>
           )}
@@ -313,7 +313,7 @@ export function MahasiswaBerkasAkhirView() {
             "inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full px-6 text-sm font-semibold text-white transition",
             canSubmitFinal
               ? "bg-[#09198F] hover:bg-[#071474]"
-              : "cursor-not-allowed bg-[#969FD8]",
+              : "cursor-not-allowed bg-[#969FD8] dark:bg-slate-700 dark:text-slate-400",
           )}
         >
           {isAlreadySubmitted

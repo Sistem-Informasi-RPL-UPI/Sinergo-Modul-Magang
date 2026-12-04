@@ -24,18 +24,17 @@ export function HeroSearchBanner({
   return (
     <section
       aria-label="Pencarian Lowongan Magang"
-      className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-[24px] bg-gradient-to-br from-[#0000A6] via-[#0B16BF] to-[#233DFF] px-6 py-7 text-white shadow-[0_14px_32px_rgba(0,0,168,0.18)] md:flex-row md:items-center md:px-10 md:py-9"
+      className="relative flex items-center overflow-hidden rounded-[24px] bg-[linear-gradient(152.41deg,#0300A8_7.735%,#1816CA_55.072%,#4A4ADB_92.265%)] p-7 text-white shadow-[0_18px_36px_0_rgba(3,0,183,0.13)] md:min-h-[292px] md:px-[42px] md:py-7 md:pr-[310px] lg:pr-[340px]"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
-        <div className="absolute -top-[120px] right-20 h-[460px] w-[460px] rounded-full border-[56px] border-white/5" />
-        <div className="absolute -bottom-[140px] -right-[60px] h-[320px] w-[320px] rounded-full border-[56px] border-white/5" />
+        <div className="absolute -right-[140px] -top-[240px] h-[460px] w-[460px] rounded-[230px] border border-white/[0.14] shadow-[0_0_0_55px_rgba(255,255,255,0.04),0_0_0_110px_rgba(255,255,255,0.02)]" />
       </div>
 
-      <div className="relative z-10 w-full max-w-[560px]">
-        <div className="mb-[18px] inline-flex items-center gap-2 rounded-full bg-brand-gold px-3.5 py-1.5 text-[12px] font-bold text-brand-ink">
+      <div className="relative z-10 w-full max-w-[548px]">
+        <div className="inline-flex items-center gap-[5px] rounded-full bg-[#FFCE55] px-[10px] py-[6px] text-[10px] font-bold leading-none text-[#775400]">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -43,22 +42,23 @@ export function HeroSearchBanner({
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="h-3.5 w-3.5"
+            className="h-[13px] w-[13px] shrink-0"
             aria-hidden="true"
           >
-            <rect x="2" y="7" width="20" height="14" rx="2" />
-            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+            <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+            <path d="M20 3v4" />
+            <path d="M22 5h-4" />
           </svg>
           <span>Portal Magang Terpadu</span>
         </div>
 
-        <h1 className="font-heading text-[28px] font-extrabold leading-[1.15] tracking-[-0.025em] sm:text-[34px] xl:text-[38px]">
-          Mulai langkah menuju
+        <h1 className="mt-[14px] font-heading text-[24px] leading-[1.2] tracking-[-0.03em] text-white sm:text-[28px] md:text-[32px] md:leading-[37.76px] md:tracking-[-0.96px]">
+          <span className="font-normal">Mulai langkah menuju</span>
           <br />
-          <span className="text-brand-gold">karier impianmu.</span>
+          <span className="font-bold text-[#FFCE55]">karier impianmu.</span>
         </h1>
 
-        <p className="mt-3 text-[14px] leading-relaxed text-white/90">
+        <p className="mt-[10px] max-w-[510px] text-[11px] font-normal leading-[17.6px] text-white/[0.72] sm:text-[11.5px]">
           Temukan peluang, catat progres, dan tuntaskan program magang dalam
           satu tempat.
         </p>
@@ -66,11 +66,11 @@ export function HeroSearchBanner({
         <form
           onSubmit={handleSubmit}
           role="search"
-          className="mt-6 flex max-w-[490px] flex-wrap items-center gap-2 rounded-[18px] bg-white p-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)] sm:flex-nowrap sm:rounded-full sm:py-1.5 sm:pl-[18px] sm:pr-1.5"
+          className="mt-[22px] flex w-full max-w-[510px] flex-wrap items-center gap-[10px] rounded-[20px] border border-transparent bg-white p-[6px] shadow-[0_10px_11px_rgba(0,0,50,0.15)] transition-colors duration-300 dark:border-white/20 dark:bg-white/10 dark:backdrop-blur-sm sm:h-[50px] sm:flex-nowrap sm:rounded-full sm:py-[6px] sm:pl-[14px] sm:pr-[6px]"
         >
           <span
             aria-hidden="true"
-            className="inline-flex shrink-0 items-center text-brand-muted"
+            className="inline-flex shrink-0 items-center text-[rgba(20,33,61,0.5)] dark:text-slate-300"
           >
             <svg
               viewBox="0 0 24 24"
@@ -79,7 +79,7 @@ export function HeroSearchBanner({
               strokeWidth={2}
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="h-[18px] w-[18px]"
+              className="h-[19px] w-[19px]"
             >
               <circle cx="11" cy="11" r="8" />
               <line x1="21" y1="21" x2="16.65" y2="16.65" />
@@ -96,7 +96,7 @@ export function HeroSearchBanner({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Cari posisi atau perusahaan..."
             autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent py-1.5 text-[13.5px] text-brand-ink outline-none placeholder:text-brand-muted"
+            className="min-w-0 flex-1 bg-transparent py-1 text-[11.5px] font-normal text-brand-ink outline-none placeholder:text-[rgba(20,33,61,0.5)] dark:text-slate-100 dark:placeholder:text-slate-300 sm:text-[12px]"
           />
 
           {searchValue ? (
@@ -104,7 +104,7 @@ export function HeroSearchBanner({
               type="button"
               onClick={onSearchClear}
               aria-label="Hapus kata kunci pencarian"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[18px] font-bold text-brand-muted transition-colors hover:bg-slate-200 hover:text-brand-ink"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[16px] font-bold text-brand-muted transition-colors hover:bg-slate-200 hover:text-brand-ink dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
             >
               &times;
             </button>
@@ -112,7 +112,7 @@ export function HeroSearchBanner({
 
           <button
             type="submit"
-            className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-brand-gold px-[22px] py-2.5 text-[13px] font-bold text-brand-ink transition-colors hover:bg-brand-goldHover active:scale-[0.98] sm:w-auto"
+            className="inline-flex min-h-[38px] w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#FFCE55] px-[17px] text-[11px] font-bold leading-[15px] text-[#5E4600] transition-colors hover:bg-[#F5C531] active:scale-[0.98] sm:w-auto"
           >
             Cari lowongan
           </button>
@@ -121,46 +121,33 @@ export function HeroSearchBanner({
 
       <div
         aria-hidden="true"
-        className="relative z-10 hidden h-[230px] w-[280px] shrink-0 items-end justify-end self-end md:flex lg:w-[310px]"
+        className="pointer-events-none absolute bottom-0 right-4 z-10 hidden h-[260px] w-[300px] origin-bottom-right md:block md:scale-90 lg:right-[38px] lg:scale-100"
       >
-        <div className="absolute bottom-4 left-6 h-[148px] w-[140px] rounded-[18px] bg-white/95 p-3.5 shadow-lg">
-          <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-[#93C5FD]" />
-            <span className="h-2 w-2 rounded-full bg-[#93C5FD]" />
-            <span className="h-2 w-2 rounded-full bg-[#93C5FD]" />
-          </div>
-          <div className="mt-4 flex items-center gap-2.5">
-            <span className="h-6 w-6 rounded-[7px] bg-[#DBEAFE]" />
-            <div className="flex-1 space-y-1.5">
-              <div className="h-2 w-full rounded bg-slate-200" />
-              <div className="h-1.5 w-3/4 rounded bg-slate-100" />
+        <div className="absolute left-[60px] top-[70px] h-[240px] w-[240px] rounded-full border border-white/[0.18]" />
+        <div className="absolute left-[95px] top-[105px] h-[170px] w-[170px] rounded-full border border-white/[0.18]" />
+
+        <div className="absolute left-[31px] top-[54px] flex h-[138px] w-[157px] items-center justify-center">
+          <div className="flex h-[130px] w-[150px] -rotate-3 flex-col rounded-[18px] bg-white p-4 drop-shadow-[0_16px_16px_rgba(0,0,50,0.22)]">
+            <div className="flex items-center gap-1">
+              <span className="h-[5px] w-[5px] rounded-full bg-[#88CCF1]" />
+              <span className="h-[5px] w-[5px] rounded-full bg-[#88CCF1]" />
+              <span className="h-[5px] w-[5px] rounded-full bg-[#88CCF1]" />
+            </div>
+            <div className="flex items-center gap-2 pt-4">
+              <span className="h-[21px] w-[21px] shrink-0 rounded-[7px] bg-[#DCEEFF]" />
+              <div className="h-[7px] w-[72px] rounded-full bg-[#E7EAF4]" />
+            </div>
+            <div className="flex items-center gap-2 pt-[10px]">
+              <span className="h-[21px] w-[21px] shrink-0 rounded-[7px] bg-[#DCEEFF]" />
+              <div className="h-[7px] w-[72px] rounded-full bg-[#E7EAF4]" />
+            </div>
+            <div className="pl-[30px] pt-[13px]">
+              <div className="h-[15px] w-[65px] rounded-full bg-[#0300B7]" />
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2.5">
-            <span className="h-6 w-6 rounded-[7px] bg-[#DBEAFE]" />
-            <div className="flex-1 space-y-1.5">
-              <div className="h-2 w-full rounded bg-slate-200" />
-              <div className="h-1.5 w-4/5 rounded bg-slate-100" />
-            </div>
-          </div>
-          <div className="ml-auto mt-3.5 h-4 w-16 rounded-full bg-brand-royal" />
         </div>
 
-        <div className="absolute bottom-8 left-1 flex h-10 w-10 items-center justify-center rounded-[12px] bg-brand-gold text-brand-ink shadow-md">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={3}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-5 w-5"
-          >
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        </div>
-
-        <div className="absolute right-0 top-1 flex h-10 w-10 rotate-12 items-center justify-center rounded-[13px] bg-[#7DD3FC]/90 text-brand-ink shadow-md">
+        <div className="absolute left-[247px] top-[28px] flex h-[46px] w-[46px] rotate-[9deg] items-center justify-center rounded-[16px] bg-[#88CCF1] text-[#091353] drop-shadow-[0_12px_10px_rgba(0,0,50,0.2)]">
           <svg
             viewBox="0 0 24 24"
             fill="none"
@@ -168,10 +155,24 @@ export function HeroSearchBanner({
             strokeWidth={2}
             strokeLinecap="round"
             strokeLinejoin="round"
-            className="h-5 w-5"
+            className="h-[21px] w-[21px]"
           >
             <rect x="2" y="7" width="20" height="14" rx="2" />
             <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+          </svg>
+        </div>
+
+        <div className="absolute left-0 top-[143px] flex h-[46px] w-[46px] -rotate-[8deg] items-center justify-center rounded-[16px] bg-[#FFCE55] text-[#5E4600] drop-shadow-[0_12px_10px_rgba(0,0,50,0.2)]">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="h-5 w-5"
+          >
+            <polyline points="20 6 9 17 4 12" />
           </svg>
         </div>
 
@@ -181,7 +182,7 @@ export function HeroSearchBanner({
           width={215}
           height={260}
           priority
-          className="relative z-10 h-[230px] w-auto object-contain"
+          className="absolute bottom-0 right-[-5px] z-10 h-[260px] w-[215px] object-contain object-bottom"
         />
       </div>
     </section>

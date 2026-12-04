@@ -31,10 +31,10 @@ export function AdminLowongansView() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink">
+          <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink dark:text-slate-100">
             Kelola Lowongan
           </h1>
-          <p className="mt-0.5 text-[13.5px] text-brand-muted">
+          <p className="mt-0.5 text-[13.5px] text-brand-muted dark:text-slate-400">
             Publikasikan dan perbarui informasi lowongan magang untuk mahasiswa.
           </p>
         </div>
@@ -55,8 +55,8 @@ export function AdminLowongansView() {
           className={cn(
             "rounded-2xl border px-4 py-3 text-sm font-medium",
             feedback.tone === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-rose-200 bg-rose-50 text-rose-800",
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300"
+              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300",
           )}
         >
           {feedback.text}

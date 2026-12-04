@@ -110,10 +110,10 @@ export function VerifikasiPendataanView({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink">
+          <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink dark:text-slate-100">
             Verifikasi &amp; Penilaian
           </h1>
-          <p className="mt-0.5 text-[13.5px] text-brand-muted">
+          <p className="mt-0.5 text-[13.5px] text-brand-muted dark:text-slate-400">
             Kelola verifikasi pendataan, pencatatan dokumen SK kampus, dan hasil
             evaluasi.
           </p>
@@ -153,8 +153,8 @@ export function VerifikasiPendataanView({
           className={cn(
             "rounded-2xl border px-4 py-3 text-sm font-medium",
             feedback.tone === "success"
-              ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-              : "border-rose-200 bg-rose-50 text-rose-800",
+              ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+              : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300",
           )}
         >
           {feedback.text}
@@ -178,8 +178,8 @@ export function VerifikasiPendataanView({
             aria-label="Ringkasan statistik verifikasi"
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F]">
+            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-5 w-5"
@@ -197,17 +197,17 @@ export function VerifikasiPendataanView({
                 </svg>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums">
+                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
                   {stats.menungguVerifikasi}
                 </p>
-                <p className="text-xs font-medium text-brand-muted">
+                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
                   Menunggu verifikasi
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F]">
+            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-5 w-5"
@@ -224,17 +224,17 @@ export function VerifikasiPendataanView({
                 </svg>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums">
+                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
                   {stats.pendataanAktif}
                 </p>
-                <p className="text-xs font-medium text-brand-muted">
+                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
                   Pendataan aktif
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F]">
+            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-5 w-5"
@@ -256,17 +256,17 @@ export function VerifikasiPendataanView({
                 </svg>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums">
+                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
                   {stats.skBelumDisahkan}
                 </p>
-                <p className="text-xs font-medium text-brand-muted">
+                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
                   SK belum disahkan
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F]">
+            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
                 <svg
                   viewBox="0 0 24 24"
                   className="h-5 w-5"
@@ -283,24 +283,24 @@ export function VerifikasiPendataanView({
                 </svg>
               </div>
               <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums">
+                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
                   {stats.kelengkapanBerkasPersen}%
                 </p>
-                <p className="text-xs font-medium text-brand-muted">
+                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
                   Kelengkapan berkas
                 </p>
               </div>
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card">
+          <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                  <h2 className="font-heading text-lg font-bold text-brand-ink">
+                  <h2 className="font-heading text-lg font-bold text-brand-ink dark:text-slate-100">
                     Rekap Pendataan Mahasiswa
                   </h2>
-                  <p className="mt-0.5 text-xs text-brand-muted">
+                  <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
                     {data?.semester
                       ? `Semester ${data.semester.namaSemester}`
                       : "Semester aktif"}
@@ -329,7 +329,7 @@ export function VerifikasiPendataanView({
                     onChange={(event) => setSearchInput(event.target.value)}
                     placeholder="Cari mahasiswa"
                     aria-label="Cari mahasiswa"
-                    className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-xs font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white"
+                    className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-xs font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                   />
                 </div>
               </div>
@@ -347,7 +347,7 @@ export function VerifikasiPendataanView({
                       "min-h-[38px] whitespace-nowrap rounded-full px-4 text-xs font-semibold transition",
                       statusFilter === option.value
                         ? "bg-[#09198F] text-white"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+                        : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700",
                     )}
                   >
                     {option.label}
@@ -368,7 +368,7 @@ export function VerifikasiPendataanView({
                 <div className="mt-5 overflow-x-auto">
                   <table className="w-full min-w-[900px] border-collapse text-left">
                     <thead>
-                      <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold text-slate-500">
+                      <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-400">
                         <th className="rounded-l-xl px-4 py-3">Mahasiswa</th>
                         <th className="px-4 py-3">Instansi</th>
                         <th className="px-4 py-3">Program</th>
@@ -380,7 +380,7 @@ export function VerifikasiPendataanView({
                         </th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                       {items.map((item) => {
                         const statusBadge =
                           STATUS_BADGE_MAP[item.statusPendataan];
@@ -388,26 +388,26 @@ export function VerifikasiPendataanView({
                         return (
                           <tr
                             key={item.id}
-                            className="transition-colors hover:bg-slate-50/60"
+                            className="transition-colors hover:bg-slate-50/60 dark:hover:bg-slate-800/50"
                           >
                             <td className="px-4 py-4">
-                              <p className="text-sm font-bold text-brand-ink">
+                              <p className="text-sm font-bold text-brand-ink dark:text-slate-100">
                                 {item.mahasiswa.nama}
                               </p>
-                              <p className="text-xs text-brand-muted">
+                              <p className="text-xs text-brand-muted dark:text-slate-400">
                                 {item.mahasiswa.nim}
                               </p>
                             </td>
-                            <td className="px-4 py-4 text-xs font-medium text-slate-700">
+                            <td className="px-4 py-4 text-xs font-medium text-slate-700 dark:text-slate-300">
                               {item.namaInstansi}
                             </td>
-                            <td className="px-4 py-4 text-xs font-medium text-slate-700">
+                            <td className="px-4 py-4 text-xs font-medium text-slate-700 dark:text-slate-300">
                               {PROGRAM_LABEL_MAP[item.jenisProgram]}
                             </td>
-                            <td className="px-4 py-4 text-xs font-medium text-slate-700">
+                            <td className="px-4 py-4 text-xs font-medium text-slate-700 dark:text-slate-300">
                               {item.dosenPembimbing.namaBergelar}
                             </td>
-                            <td className="px-4 py-4 text-xs font-semibold text-brand-ink">
+                            <td className="px-4 py-4 text-xs font-semibold text-brand-ink dark:text-slate-100">
                               {item.pembimbingLapangan || "-"}
                             </td>
                             <td className="px-4 py-4">
@@ -420,7 +420,7 @@ export function VerifikasiPendataanView({
                                 type="button"
                                 onClick={() => setDetailPendataanId(item.id)}
                                 aria-label={`Lihat detail pendataan ${item.mahasiswa.nama}`}
-                                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-bold text-slate-700 transition hover:border-[#09198F] hover:text-[#09198F]"
+                                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-bold text-slate-700 transition hover:border-[#09198F] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
                               >
                                 &bull;&bull;&bull;
                               </button>
@@ -433,7 +433,7 @@ export function VerifikasiPendataanView({
                 </div>
 
                 {pagination && pagination.totalPages > 1 ? (
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-600">
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
                     <span>
                       Halaman {pagination.page} dari {pagination.totalPages} (
                       {pagination.totalItems} mahasiswa)
@@ -443,7 +443,7 @@ export function VerifikasiPendataanView({
                         type="button"
                         disabled={pagination.page <= 1}
                         onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                        className="min-h-[40px] rounded-full border border-slate-200 px-4 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="min-h-[40px] rounded-full border border-slate-200 px-4 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                       >
                         Sebelumnya
                       </button>
@@ -451,7 +451,7 @@ export function VerifikasiPendataanView({
                         type="button"
                         disabled={pagination.page >= pagination.totalPages}
                         onClick={() => setPage((prev) => prev + 1)}
-                        className="min-h-[40px] rounded-full border border-slate-200 px-4 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="min-h-[40px] rounded-full border border-slate-200 px-4 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                       >
                         Berikutnya
                       </button>

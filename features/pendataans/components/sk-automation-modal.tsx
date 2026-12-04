@@ -222,14 +222,14 @@ export function SkAutomationModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
       role="dialog"
       aria-modal="true"
       aria-labelledby="sk-automation-modal-title"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[24px] bg-white shadow-modal"
+        className="max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-[24px] bg-white shadow-modal dark:border dark:border-slate-800 dark:bg-slate-900"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 bg-gradient-to-r from-[#09198F] to-[#1D30C0] px-6 py-5 text-white">
@@ -257,12 +257,12 @@ export function SkAutomationModal({
         </div>
 
         <div className="space-y-5 p-6">
-          <section className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
+          <section className="space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-800/50">
             <div>
-              <h3 className="font-heading text-sm font-bold text-brand-ink">
+              <h3 className="font-heading text-sm font-bold text-brand-ink dark:text-slate-100">
                 Input Dokumen SK dari Kampus
               </h3>
-              <p className="mt-0.5 text-xs text-brand-muted">
+              <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
                 Unggah file PDF SK resmi/draf yang diterbitkan lembaga kampus,
                 lalu simpan untuk diverifikasi dan disahkan Kaprodi.
               </p>
@@ -272,7 +272,7 @@ export function SkAutomationModal({
               <div className="space-y-1">
                 <label
                   htmlFor="sk-pendataan-select"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                 >
                   Mahasiswa terverifikasi
                 </label>
@@ -282,7 +282,7 @@ export function SkAutomationModal({
                   onChange={(event) =>
                     setSelectedPendataanId(event.target.value)
                   }
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 outline-none transition focus:border-[#09198F]"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
                 >
                   <option value="">Pilih mahasiswa...</option>
                   {verifiedOptions.map((mhs) => (
@@ -297,7 +297,7 @@ export function SkAutomationModal({
               <div className="space-y-1">
                 <label
                   htmlFor="sk-jenis-select"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                 >
                   Jenis SK
                 </label>
@@ -309,7 +309,7 @@ export function SkAutomationModal({
                       event.target.value as DokumenSkDetailDto["jenisSk"],
                     )
                   }
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 outline-none transition focus:border-[#09198F]"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
                 >
                   <option value="SK_PENUGASAN">SK Penugasan Magang</option>
                   <option value="SK_PEMBIMBING">
@@ -324,7 +324,7 @@ export function SkAutomationModal({
               <div className="space-y-1">
                 <label
                   htmlFor="sk-nomor-input"
-                  className="block text-xs font-semibold text-slate-700"
+                  className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                 >
                   Nomor SK
                 </label>
@@ -334,12 +334,12 @@ export function SkAutomationModal({
                   value={nomorSk}
                   onChange={(event) => setNomorSk(event.target.value)}
                   placeholder="Contoh: 124/UN40.C10/PK.01/2027"
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 outline-none transition focus:border-[#09198F]"
+                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
                 />
               </div>
 
               <div className="space-y-1">
-                <span className="block text-xs font-semibold text-slate-700">
+                <span className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
                   Unggah File PDF SK (maks. 4 MB)
                 </span>
                 <div className="flex items-center gap-2">
@@ -356,7 +356,7 @@ export function SkAutomationModal({
                     type="button"
                     disabled={uploadMutation.isPending}
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] disabled:opacity-60"
+                    className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] disabled:opacity-60 dark:border-blue-500 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-blue-950/60"
                   >
                     {uploadMutation.isPending
                       ? "Mengunggah..."
@@ -364,19 +364,19 @@ export function SkAutomationModal({
                         ? "Ganti PDF"
                         : "Pilih File PDF"}
                   </button>
-                  <span className="min-w-0 truncate text-xs text-slate-600">
+                  <span className="min-w-0 truncate text-xs text-slate-600 dark:text-slate-400">
                     {uploadedFileName || "Belum ada file dipilih"}
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200/70 pt-3">
+            <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-200/70 pt-3 dark:border-slate-700/70">
               <div className="flex flex-wrap items-center gap-2">
                 <a
                   href={`/api/sks/usulan-docx?jenisSk=${encodeURIComponent(jenisSk)}${effectivePendataanId ? `&pendataanId=${encodeURIComponent(effectivePendataanId)}` : ""}${nomorSk.trim() ? `&nomorUsulan=${encodeURIComponent(nomorSk.trim())}` : ""}`}
                   className={cn(
-                    "inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF]",
+                    "inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] dark:border-blue-500 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-blue-950/60",
                     !effectivePendataanId && "pointer-events-none opacity-50",
                   )}
                   aria-disabled={!effectivePendataanId}
@@ -385,7 +385,7 @@ export function SkAutomationModal({
                 </a>
                 <a
                   href={`/api/sks/usulan-docx?jenisSk=${encodeURIComponent(jenisSk)}${nomorSk.trim() ? `&nomorUsulan=${encodeURIComponent(nomorSk.trim())}` : ""}`}
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:border-[#09198F] hover:text-[#09198F]"
+                  className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-slate-300 bg-white px-4 text-xs font-semibold text-slate-700 transition hover:border-[#09198F] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
                 >
                   Generate Rekap Usulan (.docx)
                 </a>
@@ -412,8 +412,8 @@ export function SkAutomationModal({
               className={cn(
                 "rounded-2xl border px-4 py-3 text-xs font-medium",
                 feedback.tone === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-                  : "border-rose-200 bg-rose-50 text-rose-800",
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-300"
+                  : "border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300",
               )}
             >
               {feedback.text}
@@ -436,7 +436,7 @@ export function SkAutomationModal({
                   "min-h-[38px] whitespace-nowrap rounded-full px-4 text-xs font-semibold transition",
                   statusFilter === opt.value
                     ? "bg-[#09198F] text-white"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700",
                 )}
               >
                 {opt.label}
@@ -467,11 +467,11 @@ export function SkAutomationModal({
                 return (
                   <div
                     key={sk.id}
-                    className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:bg-slate-800/60"
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold text-[#09198F]">
+                        <span className="text-xs font-bold text-[#09198F] dark:text-blue-400">
                           {sk.nomorSk}
                         </span>
                         <StatusBadge tone={isApproved ? "success" : "warning"}>
@@ -481,11 +481,11 @@ export function SkAutomationModal({
                           {JENIS_SK_LABEL[sk.jenisSk]}
                         </StatusBadge>
                       </div>
-                      <p className="text-sm font-bold text-brand-ink">
+                      <p className="text-sm font-bold text-brand-ink dark:text-slate-100">
                         {sk.pendataan.mahasiswa.nama} (
                         {sk.pendataan.mahasiswa.nim})
                       </p>
-                      <p className="text-xs text-brand-muted">
+                      <p className="text-xs text-brand-muted dark:text-slate-400">
                         {sk.pendataan.namaInstansi} · {sk.pendataan.posisi}
                       </p>
                     </div>
@@ -495,7 +495,7 @@ export function SkAutomationModal({
                         href={`/api/sks/${sk.id}/unduh`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-brand-ink transition hover:border-[#09198F] hover:text-[#09198F]"
+                        className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-brand-ink transition hover:border-[#09198F] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
                       >
                         Unduh PDF
                       </a>

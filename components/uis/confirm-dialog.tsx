@@ -64,12 +64,12 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-dialog-title"
         aria-describedby="confirm-dialog-description"
-        className="w-full max-w-[400px] rounded-[24px] bg-white p-6 shadow-xl"
+        className="w-full max-w-[400px] rounded-[24px] border border-transparent bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900"
       >
         <div className="flex items-start justify-between gap-3">
           <h3
             id="confirm-dialog-title"
-            className="font-heading text-[18px] font-bold leading-snug text-brand-ink"
+            className="font-heading text-[18px] font-bold leading-snug text-brand-ink dark:text-slate-100"
           >
             {title}
           </h3>
@@ -78,7 +78,7 @@ export function ConfirmDialog({
             onClick={onClose}
             disabled={isLoading}
             aria-label="Tutup dialog konfirmasi"
-            className="inline-flex h-11 w-11 -mr-2 -mt-2 shrink-0 items-center justify-center rounded-full text-brand-muted transition-colors hover:bg-brand-soft hover:text-brand-ink disabled:opacity-50"
+            className="inline-flex h-11 w-11 -mr-2 -mt-2 shrink-0 items-center justify-center rounded-full text-brand-muted transition-colors hover:bg-brand-soft hover:text-brand-ink disabled:opacity-50 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
           >
             <CloseCrossIcon className="h-5 w-5" />
           </button>
@@ -86,18 +86,18 @@ export function ConfirmDialog({
 
         <p
           id="confirm-dialog-description"
-          className="mt-2 text-[13.5px] leading-relaxed text-brand-muted"
+          className="mt-2 text-[13.5px] leading-relaxed text-brand-muted dark:text-slate-400"
         >
           {description}
         </p>
 
-        <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4">
+        <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
           <button
             ref={cancelButtonRef}
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-5 py-2.5 text-[13.5px] font-bold text-brand-ink transition-colors hover:bg-brand-soft disabled:opacity-50"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-5 py-2.5 text-[13.5px] font-bold text-brand-ink transition-colors hover:bg-brand-soft disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             {cancelLabel}
           </button>

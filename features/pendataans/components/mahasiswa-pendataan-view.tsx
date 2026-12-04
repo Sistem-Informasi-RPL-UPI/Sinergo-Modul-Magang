@@ -391,10 +391,10 @@ export function MahasiswaPendataanView() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink">
+          <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink dark:text-slate-100">
             Pendataan Magang
           </h1>
-          <p className="mt-0.5 text-[13.5px] text-brand-muted">
+          <p className="mt-0.5 text-[13.5px] text-brand-muted dark:text-slate-400">
             Lengkapi informasi program dan pemetaan mata kuliahmu.
           </p>
         </div>
@@ -419,26 +419,30 @@ export function MahasiswaPendataanView() {
           message="Admin atau Kaprodi belum mengaktifkan periode semester berjalan pada sistem."
         />
       ) : isLocked && existingPendataan ? (
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
-          <PendataanLockedSummary pendataan={existingPendataan} />
-          <PendataanSummarySticky
-            studentName={studentName}
-            studentNim={studentNim}
-            semesterName={ownData.semester.namaSemester}
-            totalCourses={existingPendataan.totalMkKonversi}
-            totalSks={existingPendataan.totalSksKonversi}
-            statusPendataan={existingPendataan.statusPendataan}
-          />
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+          <div className="space-y-6 lg:col-span-2">
+            <PendataanLockedSummary pendataan={existingPendataan} />
+          </div>
+          <div className="lg:col-span-1">
+            <PendataanSummarySticky
+              studentName={studentName}
+              studentNim={studentNim}
+              semesterName={ownData.semester.namaSemester}
+              totalCourses={existingPendataan.totalMkKonversi}
+              totalSks={existingPendataan.totalSksKonversi}
+              statusPendataan={existingPendataan.statusPendataan}
+            />
+          </div>
         </div>
       ) : (
-        <>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
           {existingPendataan?.statusPendataan === "PERLU_REVISI" &&
           existingPendataan.catatanRevisi ? (
             <div
               role="alert"
-              className="rounded-[18px] border border-[#FECACA] bg-[#FEF2F2] px-5 py-4"
+              className="col-span-full rounded-[18px] border border-[#FECACA] bg-[#FEF2F2] px-5 py-4 dark:border-rose-900/60 dark:bg-rose-950/40"
             >
-              <p className="text-[13.5px] font-bold text-[#991B1B]">
+              <p className="text-[13.5px] font-bold text-[#991B1B] dark:text-rose-200">
                 Catatan Revisi dari{" "}
                 {existingPendataan.verifiedBy?.role === "KAPRODI"
                   ? "Kaprodi"
@@ -447,30 +451,32 @@ export function MahasiswaPendataanView() {
                   ? ` (${existingPendataan.verifiedBy.nama})`
                   : ""}
               </p>
-              <p className="mt-1 text-[13px] text-[#7F1D1D]">
+              <p className="mt-1 text-[13px] text-[#7F1D1D] dark:text-rose-300">
                 {existingPendataan.catatanRevisi}
               </p>
             </div>
           ) : null}
 
-          <PendataanStepper
-            currentStep={currentStep}
-            maxReachableStep={effectiveMaxReachableStep}
-            onSelectStep={setCurrentStep}
-          />
+          <div className="col-span-full">
+            <PendataanStepper
+              currentStep={currentStep}
+              maxReachableStep={effectiveMaxReachableStep}
+              onSelectStep={setCurrentStep}
+            />
+          </div>
 
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="space-y-6 lg:col-span-2">
             <form
               onSubmit={(event) => {
                 void handleSubmit(onValidSubmit)(event);
               }}
               noValidate
-              className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card sm:p-7"
+              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
             >
               {formActionError ? (
                 <div
                   role="alert"
-                  className="mb-5 rounded-[14px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] font-medium text-[#991B1B]"
+                  className="mb-5 rounded-[14px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] font-medium text-[#991B1B] dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
                 >
                   {formActionError}
                 </div>
@@ -482,7 +488,7 @@ export function MahasiswaPendataanView() {
                   <div className="flex items-center gap-3.5">
                     <div
                       aria-hidden="true"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal dark:bg-blue-950/60 dark:text-blue-400"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -499,20 +505,20 @@ export function MahasiswaPendataanView() {
                       </svg>
                     </div>
                     <div>
-                      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+                      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
                         Informasi Tempat Magang
                       </h2>
-                      <p className="text-[12.5px] text-brand-muted">
+                      <p className="text-[12.5px] text-brand-muted dark:text-slate-400">
                         Masukkan data sesuai Letter of Acceptance.
                       </p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                       <label
                         htmlFor="namaInstansi"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
                       >
                         Nama instansi
                       </label>
@@ -521,10 +527,10 @@ export function MahasiswaPendataanView() {
                         type="text"
                         placeholder="Contoh: PT Telkom Indonesia"
                         {...register("namaInstansi")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal"
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
                       />
                       {errors.namaInstansi ? (
-                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
                           {errors.namaInstansi.message}
                         </p>
                       ) : null}
@@ -533,7 +539,7 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="posisi"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
                       >
                         Posisi
                       </label>
@@ -542,10 +548,10 @@ export function MahasiswaPendataanView() {
                         type="text"
                         placeholder="Contoh: UI/UX Designer Intern"
                         {...register("posisi")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal"
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
                       />
                       {errors.posisi ? (
-                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
                           {errors.posisi.message}
                         </p>
                       ) : null}
@@ -554,7 +560,7 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="alamatInstansi"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
                       >
                         Alamat instansi
                       </label>
@@ -563,10 +569,10 @@ export function MahasiswaPendataanView() {
                         rows={3}
                         placeholder="Jl. Japati No. 1, Bandung, Jawa Barat"
                         {...register("alamatInstansi")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal"
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
                       />
                       {errors.alamatInstansi ? (
-                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
                           {errors.alamatInstansi.message}
                         </p>
                       ) : null}
@@ -575,7 +581,7 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="kontakInstansi"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
                       >
                         Kontak instansi
                       </label>
@@ -584,19 +590,19 @@ export function MahasiswaPendataanView() {
                         type="text"
                         placeholder="talent@perusahaan.co.id atau nomor HRD"
                         {...register("kontakInstansi")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal"
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
                       />
                       {errors.kontakInstansi ? (
-                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
                           {errors.kontakInstansi.message}
                         </p>
                       ) : null}
                     </div>
 
-                    <div className="sm:col-span-2">
+                    <div className="md:col-span-2">
                       <label
                         htmlFor="pembimbingLapangan"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
                       >
                         Pembimbing lapangan / mentor instansi (opsional)
                       </label>
@@ -605,17 +611,17 @@ export function MahasiswaPendataanView() {
                         type="text"
                         placeholder="Contoh: Bapak Arif Budiman, S.T."
                         {...register("pembimbingLapangan")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal"
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
                       />
                       {errors.pembimbingLapangan ? (
-                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
                           {errors.pembimbingLapangan.message}
                         </p>
                       ) : null}
                     </div>
                   </div>
 
-                  <div className="flex justify-end border-t border-slate-100 pt-5">
+                  <div className="mt-6 flex justify-end border-t border-slate-100 pt-5 dark:border-slate-800">
                     <button
                       type="button"
                       onClick={() => void handleNextFromStep1()}
@@ -634,7 +640,7 @@ export function MahasiswaPendataanView() {
                   <div className="flex items-center gap-3.5">
                     <div
                       aria-hidden="true"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal dark:bg-blue-950/60 dark:text-blue-400"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -652,10 +658,10 @@ export function MahasiswaPendataanView() {
                       </svg>
                     </div>
                     <div>
-                      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+                      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
                         Program &amp; Periode Magang
                       </h2>
-                      <p className="text-[12.5px] text-brand-muted">
+                      <p className="text-[12.5px] text-brand-muted dark:text-slate-400">
                         Tentukan skema program, pembimbing, dan durasi
                         kegiatan.
                       </p>
@@ -663,7 +669,7 @@ export function MahasiswaPendataanView() {
                   </div>
 
                   <div>
-                    <p className="mb-2.5 text-[12.5px] font-bold text-brand-ink">
+                    <p className="mb-2.5 text-[12.5px] font-bold text-brand-ink dark:text-slate-200">
                       Pilih Program
                     </p>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -683,25 +689,25 @@ export function MahasiswaPendataanView() {
                             className={cn(
                               "flex items-start gap-3 rounded-[16px] border p-4 text-left transition-all",
                               isSelected
-                                ? "border-brand-royal bg-brand-soft/60 ring-1 ring-brand-royal"
-                                : "border-brand-border bg-white hover:border-brand-royal/50",
+                                ? "border-brand-royal bg-brand-soft/60 ring-1 ring-brand-royal dark:border-blue-500 dark:bg-blue-950/50 dark:ring-blue-500"
+                                : "border-brand-border bg-white hover:border-brand-royal/50 dark:border-slate-700 dark:bg-slate-800/70 dark:hover:border-blue-500/50",
                             )}
                           >
                             <span
                               className={cn(
                                 "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-extrabold",
                                 isSelected
-                                  ? "bg-brand-royal text-white"
-                                  : "bg-brand-soft text-brand-royal",
+                                  ? "bg-brand-royal text-white dark:bg-blue-600"
+                                  : "bg-brand-soft text-brand-royal dark:bg-blue-950/60 dark:text-blue-400",
                               )}
                             >
                               {option.code}
                             </span>
                             <div className="min-w-0 flex-1">
-                              <p className="text-[13px] font-bold text-brand-ink">
+                              <p className="text-[13px] font-bold text-brand-ink dark:text-slate-100">
                                 {option.title}
                               </p>
-                              <p className="mt-1 line-clamp-3 text-[11.5px] leading-relaxed text-brand-muted">
+                              <p className="mt-1 line-clamp-3 text-[11.5px] leading-relaxed text-brand-muted dark:text-slate-400">
                                 {option.description}
                               </p>
                             </div>
@@ -710,8 +716,8 @@ export function MahasiswaPendataanView() {
                               className={cn(
                                 "mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border",
                                 isSelected
-                                  ? "border-brand-royal bg-brand-royal text-white"
-                                  : "border-slate-300 bg-white",
+                                  ? "border-brand-royal bg-brand-royal text-white dark:border-blue-500 dark:bg-blue-600"
+                                  : "border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-800",
                               )}
                             >
                               {isSelected ? (
@@ -735,13 +741,13 @@ export function MahasiswaPendataanView() {
                   </div>
 
                   {/* Upload LOA */}
-                  <div className="rounded-[18px] border border-brand-border bg-white p-4 sm:p-5">
+                  <div className="rounded-[18px] border border-brand-border bg-white p-4 sm:p-5 dark:border-slate-700 dark:bg-slate-800/50">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <p className="text-[13.5px] font-bold text-brand-ink">
+                        <p className="text-[13.5px] font-bold text-brand-ink dark:text-slate-100">
                           Letter of Acceptance
                         </p>
-                        <p className="text-[11.5px] text-brand-muted">
+                        <p className="text-[11.5px] text-brand-muted dark:text-slate-400">
                           Bukti resmi bahwa kamu telah diterima pada program.
                         </p>
                       </div>
@@ -760,14 +766,14 @@ export function MahasiswaPendataanView() {
                       className="sr-only"
                     />
 
-                    <div className="flex flex-col items-start justify-between gap-3 rounded-[14px] border border-dashed border-slate-300 bg-brand-soft/40 p-4 sm:flex-row sm:items-center">
+                    <div className="flex flex-col items-start justify-between gap-3 rounded-[14px] border border-dashed border-slate-300 bg-brand-soft/40 p-4 sm:flex-row sm:items-center dark:border-slate-700 dark:bg-slate-800/80">
                       <div className="min-w-0">
-                        <p className="truncate text-[13px] font-bold text-brand-ink">
+                        <p className="truncate text-[13px] font-bold text-brand-ink dark:text-slate-100">
                           {watchedLoaNama
                             ? watchedLoaNama
                             : "Klik atau letakkan Letter of Acceptance di sini"}
                         </p>
-                        <p className="text-[11.5px] text-brand-muted">
+                        <p className="text-[11.5px] text-brand-muted dark:text-slate-400">
                           {watchedLoaUrl
                             ? "Berkas LOA siap digunakan untuk verifikasi dan pratinjau."
                             : "PDF, JPG, atau PNG · Maksimal 4 MB"}
@@ -780,7 +786,7 @@ export function MahasiswaPendataanView() {
                             href={watchedLoaUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-4 py-2 text-[12.5px] font-bold text-brand-ink hover:border-brand-royal hover:text-brand-royal"
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-4 py-2 text-[12.5px] font-bold text-brand-ink hover:border-brand-royal hover:text-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
                           >
                             Lihat
                           </a>
@@ -789,7 +795,7 @@ export function MahasiswaPendataanView() {
                           type="button"
                           disabled={uploadMutation.isPending}
                           onClick={() => fileInputRef.current?.click()}
-                          className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand-soft px-4 py-2 text-[12.5px] font-bold text-brand-royal transition-colors hover:bg-brand-royal hover:text-white disabled:opacity-60"
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-brand-soft px-4 py-2 text-[12.5px] font-bold text-brand-royal transition-colors hover:bg-brand-royal hover:text-white disabled:opacity-60 dark:bg-blue-950/60 dark:text-blue-400 dark:hover:bg-blue-600 dark:hover:text-white"
                         >
                           {uploadMutation.isPending
                             ? "Mengunggah..."
@@ -800,24 +806,24 @@ export function MahasiswaPendataanView() {
                       </div>
                     </div>
                     {errors.fileLoaAwalUrl ? (
-                      <p className="mt-1.5 text-[12px] font-medium text-[#B91C1C]">
+                      <p className="mt-1.5 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
                         {errors.fileLoaAwalUrl.message}
                       </p>
                     ) : null}
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                       <label
                         htmlFor="dosenPembimbingId"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
                       >
                         Dosen pembimbing
                       </label>
                       <select
                         id="dosenPembimbingId"
                         {...register("dosenPembimbingId")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal"
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
                       >
                         <option value="">Pilih dosen pembimbing UPI</option>
                         {allDosens.map((dosen) => (
@@ -827,7 +833,7 @@ export function MahasiswaPendataanView() {
                         ))}
                       </select>
                       {errors.dosenPembimbingId ? (
-                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
                           {errors.dosenPembimbingId.message}
                         </p>
                       ) : null}
@@ -836,14 +842,14 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="modeKegiatan"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
                       >
                         Mode kegiatan
                       </label>
                       <select
                         id="modeKegiatan"
                         {...register("modeKegiatan")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal"
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
                       >
                         {MODE_KEGIATAN_OPTIONS.map((mode) => (
                           <option key={mode.value} value={mode.value}>
@@ -856,7 +862,7 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="tanggalMulai"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
                       >
                         Tanggal mulai
                       </label>
@@ -864,10 +870,10 @@ export function MahasiswaPendataanView() {
                         id="tanggalMulai"
                         type="date"
                         {...register("tanggalMulai")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal"
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
                       />
                       {errors.tanggalMulai ? (
-                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
                           {errors.tanggalMulai.message}
                         </p>
                       ) : null}
@@ -876,7 +882,7 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="tanggalSelesai"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink"
+                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
                       >
                         Tanggal selesai
                       </label>
@@ -884,21 +890,21 @@ export function MahasiswaPendataanView() {
                         id="tanggalSelesai"
                         type="date"
                         {...register("tanggalSelesai")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal"
+                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
                       />
                       {errors.tanggalSelesai ? (
-                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C]">
+                        <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
                           {errors.tanggalSelesai.message}
                         </p>
                       ) : null}
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5 sm:justify-end">
+                  <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5 sm:justify-end dark:border-slate-800">
                     <button
                       type="button"
                       onClick={goPrevStep}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-6 py-2.5 text-[13.5px] font-bold text-brand-ink hover:bg-brand-soft"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-6 py-2.5 text-[13.5px] font-bold text-brand-ink hover:bg-brand-soft dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       Kembali
                     </button>
@@ -926,7 +932,7 @@ export function MahasiswaPendataanView() {
                     <div className="flex items-center gap-3.5">
                       <div
                         aria-hidden="true"
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal dark:bg-blue-950/60 dark:text-blue-400"
                       >
                         <svg
                           viewBox="0 0 24 24"
@@ -942,10 +948,10 @@ export function MahasiswaPendataanView() {
                         </svg>
                       </div>
                       <div>
-                        <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+                        <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
                           Pemetaan Konversi Mata Kuliah
                         </h2>
-                        <p className="text-[12.5px] text-brand-muted">
+                        <p className="text-[12.5px] text-brand-muted dark:text-slate-400">
                           Pilih mata kuliah yang relevan dengan aktivitas
                           magang.
                         </p>
@@ -955,15 +961,15 @@ export function MahasiswaPendataanView() {
                     <button
                       type="button"
                       onClick={() => setMkPickerOpen(true)}
-                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-brand-border bg-white px-4 py-2 text-[13px] font-bold text-brand-ink transition-colors hover:border-brand-royal hover:text-brand-royal"
+                      className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-brand-border bg-white px-4 py-2 text-[13px] font-bold text-brand-ink transition-colors hover:border-brand-royal hover:text-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
                     >
                       <span>+</span>
                       <span>Tambah MK</span>
                     </button>
                   </div>
 
-                  <div className="overflow-hidden rounded-[16px] border border-brand-border/80">
-                    <div className="grid grid-cols-[minmax(0,1fr)_80px_48px] items-center bg-brand-soft px-4 py-2.5 text-[11.5px] font-bold text-brand-muted">
+                  <div className="overflow-hidden rounded-[16px] border border-brand-border/80 dark:border-slate-800">
+                    <div className="grid grid-cols-[minmax(0,1fr)_80px_48px] items-center bg-brand-soft px-4 py-2.5 text-[11.5px] font-bold text-brand-muted dark:bg-slate-800 dark:text-slate-400">
                       <span>Mata kuliah</span>
                       <span>SKS</span>
                       <span className="sr-only">Hapus</span>
@@ -971,37 +977,37 @@ export function MahasiswaPendataanView() {
 
                     {selectedCourses.length === 0 ? (
                       <div className="px-4 py-8 text-center">
-                        <p className="text-[13.5px] font-semibold text-brand-ink">
+                        <p className="text-[13.5px] font-semibold text-brand-ink dark:text-slate-100">
                           Belum ada mata kuliah konversi yang dipilih
                         </p>
-                        <p className="mt-1 text-[12.5px] text-brand-muted">
+                        <p className="mt-1 text-[12.5px] text-brand-muted dark:text-slate-400">
                           Tekan tombol + Tambah MK di kanan atas untuk memilih
                           minimal 1 mata kuliah.
                         </p>
                       </div>
                     ) : (
-                      <ul className="divide-y divide-slate-100">
+                      <ul className="divide-y divide-slate-100 dark:divide-slate-800">
                         {selectedCourses.map((mk) => (
                           <li
                             key={mk.id}
                             className="grid grid-cols-[minmax(0,1fr)_80px_48px] items-center gap-2 px-4 py-3.5"
                           >
                             <div className="min-w-0">
-                              <p className="font-heading text-[13.5px] font-extrabold text-brand-ink">
+                              <p className="font-heading text-[13.5px] font-extrabold text-brand-ink dark:text-slate-100">
                                 {mk.kodeMk}
                               </p>
-                              <p className="truncate text-[12px] text-brand-muted">
+                              <p className="truncate text-[12px] text-brand-muted dark:text-slate-400">
                                 {mk.namaMk} · {mk.dosenPengampu.namaBergelar}
                               </p>
                             </div>
-                            <span className="text-[13px] font-bold text-brand-ink">
+                            <span className="text-[13px] font-bold text-brand-ink dark:text-slate-100">
                               {mk.sks} SKS
                             </span>
                             <button
                               type="button"
                               onClick={() => handleToggleCourse(mk.id)}
                               aria-label={`Hapus ${mk.kodeMk} ${mk.namaMk}`}
-                              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-border text-[#B91C1C] transition-colors hover:border-[#B91C1C] hover:bg-[#FEE2E2]"
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-brand-border text-[#B91C1C] transition-colors hover:border-[#B91C1C] hover:bg-[#FEE2E2] dark:border-slate-700 dark:text-rose-400 dark:hover:border-rose-500 dark:hover:bg-rose-950/50"
                             >
                               <svg
                                 viewBox="0 0 24 24"
@@ -1024,35 +1030,35 @@ export function MahasiswaPendataanView() {
                   </div>
 
                   {errors.matakuliahIds ? (
-                    <p className="text-[12px] font-medium text-[#B91C1C]">
+                    <p className="text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
                       {errors.matakuliahIds.message}
                     </p>
                   ) : null}
 
-                  <div className="flex flex-wrap items-center justify-end gap-8 rounded-[14px] bg-brand-soft px-5 py-3.5">
+                  <div className="flex flex-wrap items-center justify-end gap-8 rounded-[14px] bg-brand-soft px-5 py-3.5 dark:bg-slate-800/80">
                     <div>
-                      <span className="block text-[11px] font-medium text-brand-muted">
+                      <span className="block text-[11px] font-medium text-brand-muted dark:text-slate-400">
                         Total mata kuliah
                       </span>
-                      <strong className="font-heading text-[14px] font-extrabold text-brand-ink">
+                      <strong className="font-heading text-[14px] font-extrabold text-brand-ink dark:text-slate-100">
                         {selectedCourses.length} mata kuliah
                       </strong>
                     </div>
                     <div>
-                      <span className="block text-[11px] font-medium text-brand-muted">
+                      <span className="block text-[11px] font-medium text-brand-muted dark:text-slate-400">
                         Total konversi
                       </span>
-                      <strong className="font-heading text-[14px] font-extrabold text-brand-ink">
+                      <strong className="font-heading text-[14px] font-extrabold text-brand-ink dark:text-slate-100">
                         {totalSks} SKS
                       </strong>
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5 sm:justify-end">
+                  <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5 sm:justify-end dark:border-slate-800">
                     <button
                       type="button"
                       onClick={goPrevStep}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-6 py-2.5 text-[13.5px] font-bold text-brand-ink hover:bg-brand-soft"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-6 py-2.5 text-[13.5px] font-bold text-brand-ink hover:bg-brand-soft dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       Kembali
                     </button>
@@ -1079,7 +1085,7 @@ export function MahasiswaPendataanView() {
                   <div className="flex items-center gap-3.5">
                     <div
                       aria-hidden="true"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal dark:bg-blue-950/60 dark:text-blue-400"
                     >
                       <svg
                         viewBox="0 0 24 24"
@@ -1096,17 +1102,17 @@ export function MahasiswaPendataanView() {
                       </svg>
                     </div>
                     <div>
-                      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink">
+                      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
                         Konfirmasi Pendataan
                       </h2>
-                      <p className="text-[12.5px] text-brand-muted">
+                      <p className="text-[12.5px] text-brand-muted dark:text-slate-400">
                         Periksa kembali informasi sebelum dikirim untuk
                         verifikasi.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 rounded-[16px] bg-[#ECFDF5] px-4 py-3.5">
+                  <div className="flex items-center gap-3 rounded-[16px] bg-[#ECFDF5] px-4 py-3.5 dark:border dark:border-emerald-800/60 dark:bg-emerald-950/40">
                     <span
                       aria-hidden="true"
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#047857] text-white"
@@ -1124,93 +1130,93 @@ export function MahasiswaPendataanView() {
                       </svg>
                     </span>
                     <div>
-                      <p className="text-[13.5px] font-bold text-[#065F46]">
+                      <p className="text-[13.5px] font-bold text-[#065F46] dark:text-emerald-200">
                         Seluruh data wajib sudah terisi
                       </p>
-                      <p className="text-[12px] text-[#047857]">
+                      <p className="text-[12px] text-[#047857] dark:text-emerald-300">
                         Setelah dikirim, perubahan memerlukan persetujuan Admin
                         Prodi.
                       </p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div className="rounded-[16px] border border-brand-border/80 p-4">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div className="rounded-[16px] border border-brand-border/80 p-4 dark:border-slate-800 dark:bg-slate-800/40">
                       <div className="mb-3 flex items-center justify-between gap-2">
-                        <h3 className="font-heading text-[13.5px] font-extrabold text-brand-ink">
+                        <h3 className="font-heading text-[13.5px] font-extrabold text-brand-ink dark:text-slate-100">
                           Data Instansi
                         </h3>
                         <button
                           type="button"
                           onClick={() => setCurrentStep(1)}
-                          className="text-[12px] font-bold text-brand-royal hover:underline"
+                          className="text-[12px] font-bold text-brand-royal hover:underline dark:text-blue-400"
                         >
                           Ubah
                         </button>
                       </div>
                       <dl className="space-y-1.5 text-[12.5px]">
                         <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted">Instansi</dt>
-                          <dd className="text-right font-bold text-brand-ink">
+                          <dt className="text-brand-muted dark:text-slate-400">Instansi</dt>
+                          <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                             {watchedValues.namaInstansi}
                           </dd>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted">Posisi</dt>
-                          <dd className="text-right font-bold text-brand-ink">
+                          <dt className="text-brand-muted dark:text-slate-400">Posisi</dt>
+                          <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                             {watchedValues.posisi}
                           </dd>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted">Kontak</dt>
-                          <dd className="text-right font-semibold text-brand-ink break-all">
+                          <dt className="text-brand-muted dark:text-slate-400">Kontak</dt>
+                          <dd className="text-right font-semibold text-brand-ink break-all dark:text-slate-100">
                             {watchedValues.kontakInstansi}
                           </dd>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted">
+                          <dt className="text-brand-muted dark:text-slate-400">
                             Pembimbing lapangan
                           </dt>
-                          <dd className="text-right font-bold text-brand-ink">
+                          <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                             {watchedValues.pembimbingLapangan || "-"}
                           </dd>
                         </div>
                       </dl>
                     </div>
 
-                    <div className="rounded-[16px] border border-brand-border/80 p-4">
+                    <div className="rounded-[16px] border border-brand-border/80 p-4 dark:border-slate-800 dark:bg-slate-800/40">
                       <div className="mb-3 flex items-center justify-between gap-2">
-                        <h3 className="font-heading text-[13.5px] font-extrabold text-brand-ink">
+                        <h3 className="font-heading text-[13.5px] font-extrabold text-brand-ink dark:text-slate-100">
                           Program &amp; Periode
                         </h3>
                         <button
                           type="button"
                           onClick={() => setCurrentStep(2)}
-                          className="text-[12px] font-bold text-brand-royal hover:underline"
+                          className="text-[12px] font-bold text-brand-royal hover:underline dark:text-blue-400"
                         >
                           Ubah
                         </button>
                       </div>
                       <dl className="space-y-1.5 text-[12.5px]">
                         <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted">Program</dt>
-                          <dd className="text-right font-bold text-brand-ink">
+                          <dt className="text-brand-muted dark:text-slate-400">Program</dt>
+                          <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                             {watchedValues.jenisProgram
                               ? getProgramShortLabel(watchedValues.jenisProgram)
                               : "-"}
                           </dd>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted">Mode</dt>
-                          <dd className="text-right font-bold text-brand-ink">
+                          <dt className="text-brand-muted dark:text-slate-400">Mode</dt>
+                          <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                             {watchedValues.modeKegiatan
                               ? getModeKegiatanLabel(watchedValues.modeKegiatan)
                               : "-"}
                           </dd>
                         </div>
                         <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted">Pembimbing</dt>
-                          <dd className="text-right font-bold text-brand-ink">
+                          <dt className="text-brand-muted dark:text-slate-400">Pembimbing</dt>
+                          <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
                             {selectedDosenName}
                           </dd>
                         </div>
@@ -1218,15 +1224,15 @@ export function MahasiswaPendataanView() {
                     </div>
                   </div>
 
-                  <div className="rounded-[16px] border border-brand-border/80 p-4">
+                  <div className="rounded-[16px] border border-brand-border/80 p-4 dark:border-slate-800 dark:bg-slate-800/40">
                     <div className="mb-3 flex items-center justify-between gap-2">
-                      <h3 className="font-heading text-[13.5px] font-extrabold text-brand-ink">
+                      <h3 className="font-heading text-[13.5px] font-extrabold text-brand-ink dark:text-slate-100">
                         Konversi Mata Kuliah
                       </h3>
                       <button
                         type="button"
                         onClick={() => setCurrentStep(3)}
-                        className="text-[12px] font-bold text-brand-royal hover:underline"
+                        className="text-[12px] font-bold text-brand-royal hover:underline dark:text-blue-400"
                       >
                         Ubah
                       </button>
@@ -1235,15 +1241,15 @@ export function MahasiswaPendataanView() {
                       {selectedCourses.map((mk) => (
                         <li
                           key={mk.id}
-                          className="flex items-center justify-between gap-3 rounded-[10px] bg-brand-soft px-3.5 py-2 text-[12.5px]"
+                          className="flex items-center justify-between gap-3 rounded-[10px] bg-brand-soft px-3.5 py-2 text-[12.5px] dark:bg-slate-800"
                         >
-                          <span className="truncate font-semibold text-brand-ink">
+                          <span className="truncate font-semibold text-brand-ink dark:text-slate-100">
                             <strong className="mr-2 font-extrabold">
                               {mk.kodeMk}
                             </strong>
                             {mk.namaMk} · {mk.dosenPengampu.namaBergelar}
                           </span>
-                          <span className="shrink-0 font-extrabold text-brand-royal">
+                          <span className="shrink-0 font-extrabold text-brand-royal dark:text-blue-400">
                             {mk.sks} SKS
                           </span>
                         </li>
@@ -1253,7 +1259,7 @@ export function MahasiswaPendataanView() {
 
                   <label
                     htmlFor="pernyataanBenar"
-                    className="flex min-h-[48px] items-center gap-3 rounded-[14px] bg-[#FFFBEB] px-4 py-3 text-[13px] font-semibold text-brand-ink"
+                    className="flex min-h-[48px] items-center gap-3 rounded-[14px] bg-[#FFFBEB] px-4 py-3 text-[13px] font-semibold text-brand-ink dark:border dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-slate-100"
                   >
                     <input
                       id="pernyataanBenar"
@@ -1267,11 +1273,11 @@ export function MahasiswaPendataanView() {
                     </span>
                   </label>
 
-                  <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5 sm:justify-end">
+                  <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5 sm:justify-end dark:border-slate-800">
                     <button
                       type="button"
                       onClick={goPrevStep}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-6 py-2.5 text-[13.5px] font-bold text-brand-ink hover:bg-brand-soft"
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-6 py-2.5 text-[13.5px] font-bold text-brand-ink hover:bg-brand-soft dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       Kembali
                     </button>
@@ -1293,7 +1299,9 @@ export function MahasiswaPendataanView() {
                 </div>
               ) : null}
             </form>
+          </div>
 
+          <div className="lg:col-span-1">
             <PendataanSummarySticky
               studentName={studentName}
               studentNim={studentNim}
@@ -1303,7 +1311,7 @@ export function MahasiswaPendataanView() {
               statusPendataan={existingPendataan?.statusPendataan}
             />
           </div>
-        </>
+        </div>
       )}
 
       <PendataanMkPickerModal
@@ -1320,7 +1328,7 @@ export function MahasiswaPendataanView() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-[80] max-w-sm rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)]"
+          className="fixed bottom-6 right-6 z-[80] max-w-sm rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)] dark:border dark:border-slate-700 dark:bg-slate-800"
         >
           {toastMessage}
         </div>

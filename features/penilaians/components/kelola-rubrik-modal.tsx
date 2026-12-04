@@ -176,25 +176,25 @@ export function KelolaRubrikModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
       role="dialog"
       aria-modal="true"
       aria-labelledby="kelola-rubrik-title"
       onClick={handleClose}
     >
       <div
-        className="max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-[24px] border border-brand-border bg-white p-6 shadow-modal"
+        className="max-h-[88vh] w-full max-w-3xl overflow-y-auto rounded-[24px] border border-brand-border bg-white p-6 shadow-modal dark:border-slate-800 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div>
             <h2
               id="kelola-rubrik-title"
-              className="font-heading text-lg font-bold text-brand-ink"
+              className="font-heading text-lg font-bold text-brand-ink dark:text-slate-100"
             >
               Kelola Kompetensi Capaian &amp; Bobot Rubrik
             </h2>
-            <p className="mt-0.5 text-xs text-brand-muted">
+            <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
               {rubrikQuery.data
                 ? `${rubrikQuery.data.matakuliah.kodeMk} · ${rubrikQuery.data.matakuliah.namaMk} (${rubrikQuery.data.matakuliah.sks} SKS)`
                 : "Atur komponen capaian pembelajaran dengan total bobot tepat 100%."}
@@ -204,7 +204,7 @@ export function KelolaRubrikModal({
             type="button"
             onClick={handleClose}
             aria-label="Tutup modal rubrik"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-100"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             ✕
           </button>
@@ -224,7 +224,7 @@ export function KelolaRubrikModal({
           ) : (
             <>
               {isLocked ? (
-                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800">
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
                   Rubrik terkunci karena sudah ada nilai mahasiswa yang
                   dipublikasikan secara resmi pada mata kuliah ini.
                 </div>
@@ -235,8 +235,8 @@ export function KelolaRubrikModal({
                   role="status"
                   className={`rounded-xl border px-4 py-2.5 text-xs font-medium ${
                     feedback.tone === "success"
-                      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                      : "border-rose-200 bg-rose-50 text-rose-700"
+                      ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                      : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
                   }`}
                 >
                   {feedback.text}
@@ -247,17 +247,17 @@ export function KelolaRubrikModal({
                 {rows.map((row, idx) => (
                   <div
                     key={row.key}
-                    className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
+                    className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4 dark:border-slate-700 dark:bg-slate-800/60"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#09198F]">
+                      <span className="text-xs font-bold text-[#09198F] dark:text-blue-400">
                         Komponen #{idx + 1}
                       </span>
                       {!isLocked && rows.length > 1 ? (
                         <button
                           type="button"
                           onClick={() => handleRemoveRow(row.key)}
-                          className="text-xs font-semibold text-rose-600 hover:underline"
+                          className="text-xs font-semibold text-rose-600 hover:underline dark:text-rose-400"
                         >
                           Hapus
                         </button>
@@ -266,7 +266,7 @@ export function KelolaRubrikModal({
 
                     <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_120px]">
                       <div>
-                        <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                           Kompetensi Capaian
                         </label>
                         <input
@@ -284,12 +284,12 @@ export function KelolaRubrikModal({
                             );
                           }}
                           placeholder="Contoh: Kualitas Arsitektur & Kode"
-                          className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-brand-ink outline-none focus:border-[#09198F] disabled:opacity-60"
+                          className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-xs text-brand-ink outline-none focus:border-[#09198F] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+                        <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                           Bobot (%)
                         </label>
                         <input
@@ -315,13 +315,13 @@ export function KelolaRubrikModal({
                               ),
                             );
                           }}
-                          className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-center text-xs font-bold text-[#09198F] outline-none focus:border-[#09198F] disabled:opacity-60"
+                          className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-white px-3 text-center text-xs font-bold text-[#09198F] outline-none focus:border-[#09198F] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400 dark:focus:border-blue-400"
                         />
                       </div>
                     </div>
 
                     <div className="mt-2.5">
-                      <label className="mb-1 block text-[11px] font-semibold text-slate-600">
+                      <label className="mb-1 block text-[11px] font-semibold text-slate-600 dark:text-slate-300">
                         Deskripsi Capaian
                       </label>
                       <textarea
@@ -339,20 +339,20 @@ export function KelolaRubrikModal({
                           );
                         }}
                         placeholder="Jelaskan indikator penilaian pada komponen ini..."
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-brand-ink outline-none focus:border-[#09198F] disabled:opacity-60"
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-brand-ink outline-none focus:border-[#09198F] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
                       />
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
                 <div className="flex items-center gap-3">
                   {!isLocked && rows.length < 10 ? (
                     <button
                       type="button"
                       onClick={handleAddRow}
-                      className="inline-flex min-h-[40px] items-center rounded-full border border-[#09198F] px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF]"
+                      className="inline-flex min-h-[40px] items-center rounded-full border border-[#09198F] px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-800"
                     >
                       + Tambah Komponen
                     </button>
@@ -360,8 +360,8 @@ export function KelolaRubrikModal({
                   <span
                     className={`rounded-full px-3 py-1.5 text-xs font-bold ${
                       isWeightValid
-                        ? "bg-emerald-50 text-emerald-700"
-                        : "bg-rose-50 text-rose-700"
+                        ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300"
+                        : "bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300"
                     }`}
                   >
                     Total Bobot: {totalBobot.toFixed(2)}%{" "}

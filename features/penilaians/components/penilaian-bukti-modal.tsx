@@ -144,27 +144,27 @@ export function PenilaianBuktiModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
       role="dialog"
       aria-modal="true"
       aria-labelledby="bukti-modal-title"
       onClick={handleClose}
     >
       <div
-        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-brand-border bg-white p-6 shadow-modal"
+        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-brand-border bg-white p-6 shadow-modal dark:border-slate-800 dark:bg-slate-900"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
           <div>
             <h2
               id="bukti-modal-title"
-              className="font-heading text-lg font-bold text-brand-ink"
+              className="font-heading text-lg font-bold text-brand-ink dark:text-slate-100"
             >
               {mode === "logbook"
                 ? `Logbook Kegiatan · ${mahasiswaNama}`
                 : `Laporan & Berkas Akhir · ${mahasiswaNama}`}
             </h2>
-            <p className="mt-0.5 text-xs text-brand-muted">
+            <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
               {mode === "logbook"
                 ? `${logbookSummary.totalEntri} entri (${logbookSummary.tervalidasi} tervalidasi, ${logbookSummary.menungguValidasi} menunggu, ${logbookSummary.perluRevisi} revisi)`
                 : berkasAkhir
@@ -176,7 +176,7 @@ export function PenilaianBuktiModal({
             type="button"
             onClick={handleClose}
             aria-label="Tutup dialog"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >
             ✕
           </button>
@@ -188,8 +188,8 @@ export function PenilaianBuktiModal({
               role="status"
               className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium ${
                 feedback.type === "success"
-                  ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                  : "border-rose-200 bg-rose-50 text-rose-700"
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
+                  : "border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-800 dark:bg-rose-950/60 dark:text-rose-300"
               }`}
             >
               {feedback.message}
@@ -198,7 +198,7 @@ export function PenilaianBuktiModal({
 
           {mode === "logbook" ? (
             logbookSummary.items.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+              <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
                 Belum ada entri logbook yang dicatat mahasiswa.
               </p>
             ) : (
@@ -207,10 +207,10 @@ export function PenilaianBuktiModal({
                 return (
                   <div
                     key={entry.id}
-                    className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4"
+                    className="rounded-2xl border border-slate-100 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/60"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-[#09198F]">
+                      <span className="text-xs font-bold text-[#09198F] dark:text-blue-400">
                         {entry.jenisCatatan === "REKAP_BULANAN"
                           ? `Bulan ke-${entry.mingguKe}`
                           : `Minggu ke-${entry.mingguKe}`}{" "}
@@ -220,16 +220,16 @@ export function PenilaianBuktiModal({
                         {statusInfo.label}
                       </StatusBadge>
                     </div>
-                    <p className="mt-2 text-sm leading-relaxed text-slate-700">
+                    <p className="mt-2 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
                       {entry.deskripsiKegiatan}
                     </p>
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-700">
                       {entry.fotoBuktiUrl ? (
                         <a
                           href={entry.fotoBuktiUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="inline-flex min-h-[36px] items-center text-xs font-semibold text-[#09198F] hover:underline"
+                          className="inline-flex min-h-[36px] items-center text-xs font-semibold text-[#09198F] hover:underline dark:text-blue-400"
                         >
                           Lihat bukti ({entry.namaFileBukti || "lampiran"})
                         </a>
@@ -269,7 +269,7 @@ export function PenilaianBuktiModal({
                                 setCatatanRevisi("");
                               }
                             }}
-                            className="inline-flex min-h-[36px] items-center rounded-full border border-rose-200 bg-white px-3.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex min-h-[36px] items-center rounded-full border border-rose-200 bg-white px-3.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-800 dark:bg-slate-800 dark:text-rose-300 dark:hover:bg-rose-950/50"
                           >
                             {activeRevisionId === entry.id
                               ? "Batal revisi"
@@ -280,10 +280,10 @@ export function PenilaianBuktiModal({
                     </div>
 
                     {activeRevisionId === entry.id ? (
-                      <div className="mt-3 space-y-2 rounded-xl border border-rose-100 bg-white p-3">
+                      <div className="mt-3 space-y-2 rounded-xl border border-rose-100 bg-white p-3 dark:border-rose-900/50 dark:bg-slate-900">
                         <label
                           htmlFor={`revisi-note-${entry.id}`}
-                          className="block text-xs font-semibold text-brand-ink"
+                          className="block text-xs font-semibold text-brand-ink dark:text-slate-100"
                         >
                           Catatan perbaikan untuk mahasiswa
                         </label>
@@ -293,7 +293,7 @@ export function PenilaianBuktiModal({
                           value={catatanRevisi}
                           onChange={(e) => setCatatanRevisi(e.target.value)}
                           placeholder="Jelaskan bagian logbook atau bukti yang perlu diperbaiki..."
-                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-brand-ink outline-none focus:border-[#09198F]"
+                          className="w-full rounded-xl border border-slate-200 px-3 py-2 text-xs text-brand-ink outline-none focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
                         />
                         <div className="flex justify-end gap-2">
                           <button
@@ -316,16 +316,16 @@ export function PenilaianBuktiModal({
               })
             )
           ) : berkasRows.length === 0 ? (
-            <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">
+            <p className="rounded-xl bg-slate-50 p-4 text-sm text-slate-500 dark:bg-slate-800/60 dark:text-slate-400">
               Mahasiswa belum mengunggah dokumen berkas akhir.
             </p>
           ) : (
             berkasRows.map((row) => (
               <div
                 key={row.label}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/60"
               >
-                <span className="text-sm font-medium text-slate-800">
+                <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
                   {row.label}
                 </span>
                 {row.url ? (
@@ -333,7 +333,7 @@ export function PenilaianBuktiModal({
                     href={row.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex min-h-[40px] items-center rounded-full border border-[#09198F] px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF]"
+                    className="inline-flex min-h-[40px] items-center rounded-full border border-[#09198F] px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-800"
                   >
                     Buka PDF
                   </a>

@@ -46,12 +46,12 @@ export function AppSidebar({
       <aside
         aria-label={`Navigasi ${roleLabel}`}
         className={cn(
-          "fixed bottom-3 left-3 top-3 z-50 flex w-[256px] shrink-0 flex-col justify-between rounded-[24px] bg-white px-[18px] py-6 shadow-card transition-transform duration-200 lg:sticky lg:top-4 lg:h-[calc(100dvh-2rem)] lg:translate-x-0",
-          isMobileOpen ? "translate-x-0" : "-translate-x-[120%]",
+          "fixed inset-y-0 left-0 z-50 h-full w-[256px] flex-shrink-0 flex-col overflow-y-auto rounded-r-[24px] border border-transparent bg-white p-4 shadow-card transition-[transform,colors] duration-300 dark:border-slate-800 dark:border-r dark:border-r-slate-800 dark:bg-slate-900 dark:shadow-none lg:static lg:my-4 lg:flex lg:h-[calc(100%-2rem)] lg:rounded-[24px] lg:translate-x-0",
+          isMobileOpen ? "flex translate-x-0" : "hidden -translate-x-[120%]",
         )}
       >
-        <div>
-          <div className="flex items-center justify-between gap-2 px-2 pb-6 pt-1">
+        <div className="flex flex-1 flex-col">
+          <div className="flex items-center justify-between gap-2 px-2 pb-5 pt-1">
             <Link
               href={homeHref}
               onClick={onCloseMobile}
@@ -66,10 +66,10 @@ export function AppSidebar({
                 className="h-[38px] w-[38px] shrink-0 object-contain"
               />
               <div className="flex flex-col">
-                <span className="font-heading text-[16px] font-extrabold leading-[1.15] tracking-[-0.02em] text-brand-navy">
+                <span className="font-heading text-[18px] font-bold leading-[18.9px] tracking-[-0.02em] text-[#0300B7] dark:text-[#409CFF]">
                   SI RPL UPI
                 </span>
-                <span className="mt-0.5 text-[10px] font-bold tracking-[0.08em] text-brand-muted">
+                <span className="mt-1 text-[10px] font-semibold tracking-[1.2px] text-[#71809B] dark:text-slate-400">
                   PORTAL MAGANG
                 </span>
               </div>
@@ -79,17 +79,17 @@ export function AppSidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Tutup menu navigasi"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-brand-muted transition-colors hover:bg-brand-soft hover:text-brand-ink lg:hidden"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-brand-muted transition-colors hover:bg-brand-soft hover:text-brand-ink dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white lg:hidden"
             >
               <CloseCrossIcon />
             </button>
           </div>
 
-          <p className="px-3 pb-2.5 text-[10.5px] font-bold tracking-[0.08em] text-brand-muted">
+          <p className="px-4 pb-2 text-[10px] font-bold leading-[14px] tracking-[1.26px] text-[#9AA5BB] dark:text-slate-500">
             MENU UTAMA
           </p>
 
-          <nav aria-label="Menu utama" className="flex flex-col gap-1.5">
+          <nav aria-label="Menu utama" className="flex flex-col gap-2">
             {navItems.map((item) => {
               const isExactOnly =
                 item.exactMatch === true || item.href === "/mahasiswa";
@@ -113,19 +113,22 @@ export function AppSidebar({
                   aria-current={isActive ? "page" : undefined}
                   onClick={onCloseMobile}
                   className={cn(
-                    "flex min-h-[44px] w-full items-center gap-3 rounded-full px-4 py-3 text-[13.5px] font-semibold transition-all",
+                    "flex min-h-[44px] w-full items-center gap-3 rounded-full px-[13px] py-2.5 text-[12px] font-semibold leading-[18px] transition-colors duration-300",
                     isActive
-                      ? "bg-gradient-to-r from-brand-deep to-brand-royal text-white shadow-nav-active"
-                      : "text-brand-muted hover:bg-brand-soft hover:text-brand-ink",
+                      ? "bg-[#0300B7] text-white shadow-[0_8px_9px_rgba(3,0,183,0.2)] dark:bg-slate-800 dark:text-white dark:shadow-none"
+                      : "text-[#6F7A91] hover:bg-brand-soft hover:text-[#091353] dark:text-slate-400 dark:hover:bg-slate-800/50 dark:hover:text-slate-200",
                   )}
                 >
                   <span className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center">
-                    <NavMenuIcon icon={item.icon} />
+                    <NavMenuIcon
+                      icon={item.icon}
+                      className="h-[18px] w-[18px]"
+                    />
                   </span>
                   <span className="min-w-0 flex-1 truncate">{item.label}</span>
                   {typeof resolvedBadgeCount === "number" &&
                   resolvedBadgeCount > 0 ? (
-                    <span className="inline-flex h-[22px] min-w-[22px] items-center justify-center rounded-full bg-brand-gold px-1.5 text-[11px] font-extrabold text-brand-ink">
+                    <span className="inline-flex h-[20px] min-w-[20px] items-center justify-center rounded-[10px] bg-[#FFCE55] px-1 text-[9.5px] font-semibold leading-[13.5px] text-[#0300B7] dark:bg-[#FFD60A]/20 dark:text-[#FFD60A] dark:ring-1 dark:ring-[#FFD60A]/30">
                       {resolvedBadgeCount}
                     </span>
                   ) : null}
@@ -135,15 +138,15 @@ export function AppSidebar({
           </nav>
         </div>
 
-        <div className="flex flex-col gap-3.5 pt-4">
+        <div className="mt-auto flex flex-col gap-3 pt-4">
           <SsoStatusCard />
 
           <button
             type="button"
             onClick={onRequestLogout}
-            className="flex min-h-[44px] w-full items-center gap-2.5 rounded-[14px] px-3.5 py-2.5 text-[13.5px] font-semibold text-brand-muted transition-colors hover:bg-[#FEE2E2] hover:text-[#B91C1C]"
+            className="group flex min-h-[44px] w-full items-center gap-3 rounded-[14px] px-4 py-2.5 text-[12.5px] font-semibold leading-[18px] text-[#6F7A91] transition-colors duration-300 hover:bg-[#FEE2E2] hover:text-[#B91C1C] dark:text-slate-400 dark:hover:bg-[#FF453A]/15 dark:hover:text-[#FF453A]"
           >
-            <LogoutDoorIcon />
+            <LogoutDoorIcon className="h-[18px] w-[18px] shrink-0 text-[#6F7A91] transition-colors duration-300 group-hover:text-[#B91C1C] dark:text-slate-400 dark:group-hover:text-[#FF453A]" />
             <span>Keluar</span>
           </button>
         </div>
