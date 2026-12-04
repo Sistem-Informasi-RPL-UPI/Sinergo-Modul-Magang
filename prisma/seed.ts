@@ -105,281 +105,137 @@ const SSO_ACCOUNTS = [
 ] as const;
 
 type SsoAccountKey = (typeof SSO_ACCOUNTS)[number]["key"];
+type DosenAccountKey = Exclude<SsoAccountKey, "admin" | "mahasiswa">;
 
 const MATAKULIAH_SPECS: ReadonlyArray<{
   kodeMk: string;
   namaMk: string;
   sks: number;
-  dosenKey: Exclude<SsoAccountKey, "admin" | "mahasiswa">;
-  rubriks: ReadonlyArray<{
-    namaKomponen: string;
-    deskripsiKomponen: string;
-    bobotPersen: string;
-    urutan: number;
-  }>;
+  dosenKey: DosenAccountKey;
 }> = [
   {
-    kodeMk: "RL401",
-    namaMk: "Praktik Industri Perangkat Lunak",
+    kodeMk: "RL500",
+    namaMk: "PEMBELAJARAN MESIN",
+    sks: 4,
+    dosenKey: "yulia",
+  },
+  {
+    kodeMk: "RL501",
+    namaMk: "TEXT DAN WEB MINING",
+    sks: 4,
+    dosenKey: "yulia",
+  },
+  {
+    kodeMk: "RL505",
+    namaMk: "PENGEMBANGAN APLIKASI MEDIA INTERAKTIF",
+    sks: 4,
+    dosenKey: "dewi",
+  },
+  {
+    kodeMk: "RL506",
+    namaMk: "PENGEMBANGAN GAME",
+    sks: 4,
+    dosenKey: "dewi",
+  },
+  {
+    kodeMk: "RL510",
+    namaMk: "KONSTRUKSI PERANGKAT LUNAK",
     sks: 4,
     dosenKey: "raditya",
-    rubriks: [
-      {
-        namaKomponen: "Kualitas Arsitektur dan Implementasi Kode",
-        deskripsiKomponen:
-          "Keterbacaan kode, penerapan prinsip rekayasa perangkat lunak, dan kepatuhan standar tim mitra.",
-        bobotPersen: "40.00",
-        urutan: 1,
-      },
-      {
-        namaKomponen: "Ketepatan Penyelesaian Target Sprint",
-        deskripsiKomponen:
-          "Konsistensi pencapaian deliverable sesuai jadwal dan catatan logbook mingguan.",
-        bobotPersen: "35.00",
-        urutan: 2,
-      },
-      {
-        namaKomponen: "Komunikasi Teknis dan Dokumentasi Sistem",
-        deskripsiKomponen:
-          "Kelengkapan dokumentasi API, laporan akhir, dan kolaborasi dengan pembimbing lapangan.",
-        bobotPersen: "25.00",
-        urutan: 3,
-      },
-    ],
   },
   {
-    kodeMk: "RL402",
-    namaMk: "Keamanan Siber dan Jaminan Kualitas",
-    sks: 3,
-    dosenKey: "budi",
-    rubriks: [
-      {
-        namaKomponen: "Pengujian Otomatis dan Deteksi Kerentanan",
-        deskripsiKomponen:
-          "Penerapan pengujian unit/integrasi serta identifikasi celah keamanan aplikasi.",
-        bobotPersen: "40.00",
-        urutan: 1,
-      },
-      {
-        namaKomponen: "Penerapan Standar Keamanan Aplikasi",
-        deskripsiKomponen:
-          "Kepatuhan terhadap validasi input, otorisasi, dan perlindungan data sensitif.",
-        bobotPersen: "35.00",
-        urutan: 2,
-      },
-      {
-        namaKomponen: "Pelaporan Audit Mutu dan Mitigasi Risiko",
-        deskripsiKomponen:
-          "Kedalaman analisis temuan bug serta rekomendasi perbaikan berkelanjutan.",
-        bobotPersen: "25.00",
-        urutan: 3,
-      },
-    ],
-  },
-  {
-    kodeMk: "RL403",
-    namaMk: "Arsitektur Cloud dan DevOps",
-    sks: 3,
-    dosenKey: "sitiRahma",
-    rubriks: [
-      {
-        namaKomponen: "Otomasi Pipeline CI/CD dan Kontainerisasi",
-        deskripsiKomponen:
-          "Keandalan proses build, pengujian otomatis, dan deployment ke lingkungan cloud.",
-        bobotPersen: "40.00",
-        urutan: 1,
-      },
-      {
-        namaKomponen: "Pemantauan Layanan dan Observabilitas",
-        deskripsiKomponen:
-          "Penerapan logging, metrik kesehatan sistem, dan penanganan insiden layanan.",
-        bobotPersen: "35.00",
-        urutan: 2,
-      },
-      {
-        namaKomponen: "Dokumentasi Infrastruktur dan Efisiensi Biaya",
-        deskripsiKomponen:
-          "Dokumentasi topologi deployment serta evaluasi efisiensi sumber daya cloud.",
-        bobotPersen: "25.00",
-        urutan: 3,
-      },
-    ],
-  },
-  {
-    kodeMk: "RL404",
-    namaMk: "Manajemen Proyek Perangkat Lunak",
-    sks: 3,
-    dosenKey: "kaprodi",
-    rubriks: [
-      {
-        namaKomponen: "Perencanaan Ruang Lingkup dan Jadwal Proyek",
-        deskripsiKomponen:
-          "Ketepatan pemecahan pekerjaan, estimasi waktu, dan penyelarasan target bisnis mitra.",
-        bobotPersen: "40.00",
-        urutan: 1,
-      },
-      {
-        namaKomponen: "Pengendalian Risiko dan Koordinasi Tim",
-        deskripsiKomponen:
-          "Kemampuan mengelola hambatan proyek dan koordinasi lintas peran dalam tim.",
-        bobotPersen: "35.00",
-        urutan: 2,
-      },
-      {
-        namaKomponen: "Evaluasi Retrospektif dan Pelaporan Pemangku Kepentingan",
-        deskripsiKomponen:
-          "Kualitas pelaporan progres mingguan dan evaluasi perbaikan proses tim.",
-        bobotPersen: "25.00",
-        urutan: 3,
-      },
-    ],
-  },
-  {
-    kodeMk: "RL405",
-    namaMk: "Rekayasa Pengujian Perangkat Lunak",
-    sks: 3,
-    dosenKey: "dian",
-    rubriks: [
-      {
-        namaKomponen: "Perancangan Kasus Uji dan Cakupan Pengujian",
-        deskripsiKomponen:
-          "Kelengkapan skenario pengujian fungsional, batas input, dan kasus negatif.",
-        bobotPersen: "40.00",
-        urutan: 1,
-      },
-      {
-        namaKomponen: "Eksekusi Pengujian dan Pelacakan Cacat",
-        deskripsiKomponen:
-          "Ketelitian pelaporan bug, reproduksi masalah, dan verifikasi perbaikan.",
-        bobotPersen: "35.00",
-        urutan: 2,
-      },
-      {
-        namaKomponen: "Dokumentasi Hasil Pengujian dan UAT",
-        deskripsiKomponen:
-          "Kualitas laporan pengujian akhir dan validasi kesiapan rilis sistem.",
-        bobotPersen: "25.00",
-        urutan: 3,
-      },
-    ],
-  },
-  {
-    kodeMk: "RL406",
-    namaMk: "Pengembangan Aplikasi Bergerak",
-    sks: 3,
-    dosenKey: "dewi",
-    rubriks: [
-      {
-        namaKomponen: "Implementasi Antarmuka dan Pengalaman Pengguna Mobile",
-        deskripsiKomponen:
-          "Kualitas tata letak responsif, navigasi, dan performa tampilan aplikasi bergerak.",
-        bobotPersen: "40.00",
-        urutan: 1,
-      },
-      {
-        namaKomponen: "Integrasi API dan Manajemen State",
-        deskripsiKomponen:
-          "Keandalan komunikasi jaringan, penyimpanan lokal, serta penanganan error.",
-        bobotPersen: "35.00",
-        urutan: 2,
-      },
-      {
-        namaKomponen: "Pengujian Perangkat dan Publikasi Build",
-        deskripsiKomponen:
-          "Kompatibilitas lintas ukuran layar dan dokumentasi rilis aplikasi.",
-        bobotPersen: "25.00",
-        urutan: 3,
-      },
-    ],
-  },
-  {
-    kodeMk: "RL407",
-    namaMk: "Interaksi Manusia dan Komputer Lanjut",
-    sks: 3,
+    kodeMk: "RL511",
+    namaMk: "DESAIN INTERAKSI PENGGUNA",
+    sks: 4,
     dosenKey: "indira",
-    rubriks: [
-      {
-        namaKomponen: "Riset Pengguna dan Arsitektur Informasi",
-        deskripsiKomponen:
-          "Ketepatan pemetaan kebutuhan pengguna, alur tugas, dan struktur antarmuka.",
-        bobotPersen: "40.00",
-        urutan: 1,
-      },
-      {
-        namaKomponen: "Kualitas Prototipe dan Aksesibilitas Antarmuka",
-        deskripsiKomponen:
-          "Konsistensi sistem desain, kontras visual, dan kemudahan penggunaan.",
-        bobotPersen: "35.00",
-        urutan: 2,
-      },
-      {
-        namaKomponen: "Evaluasi Usability dan Iterasi Desain",
-        deskripsiKomponen:
-          "Dokumentasi pengujian kebergunaan serta tindak lanjut masukan pengguna.",
-        bobotPersen: "25.00",
-        urutan: 3,
-      },
-    ],
   },
   {
-    kodeMk: "RL408",
-    namaMk: "Analitika Data dan Rekayasa Pengetahuan",
-    sks: 3,
-    dosenKey: "yulia",
-    rubriks: [
-      {
-        namaKomponen: "Pengolahan dan Pembersihan Dataset",
-        deskripsiKomponen:
-          "Kualitas transformasi data, penanganan anomali, dan validitas sumber data.",
-        bobotPersen: "40.00",
-        urutan: 1,
-      },
-      {
-        namaKomponen: "Pemodelan Analitik dan Evaluasi Akurasi",
-        deskripsiKomponen:
-          "Ketepatan metode analisis atau model prediktif beserta metrik evaluasinya.",
-        bobotPersen: "35.00",
-        urutan: 2,
-      },
-      {
-        namaKomponen: "Visualisasi Insight dan Rekomendasi Bisnis",
-        deskripsiKomponen:
-          "Kejelasan penyajian dashboard/laporan analitik bagi pemangku kepentingan.",
-        bobotPersen: "25.00",
-        urutan: 3,
-      },
-    ],
+    kodeMk: "KA591",
+    namaMk: "SKRIPSI",
+    sks: 6,
+    dosenKey: "kaprodi",
   },
   {
-    kodeMk: "RL409",
-    namaMk: "Tata Kelola dan Audit Sistem Informasi",
-    sks: 3,
+    kodeMk: "KA592",
+    namaMk: "ARTIKEL ILMIAH",
+    sks: 6,
+    dosenKey: "kaprodi",
+  },
+  {
+    kodeMk: "KA593",
+    namaMk: "PROTOTYPE MENENGAH PRODUK INDUSTRI",
+    sks: 6,
+    dosenKey: "raditya",
+  },
+  {
+    kodeMk: "KA594",
+    namaMk: "PROYEK SENI MONUMENTAL TINGKAT DASAR",
+    sks: 6,
+    dosenKey: "indira",
+  },
+  {
+    kodeMk: "KA595",
+    namaMk: "PROYEK SENI DESAIN",
+    sks: 6,
     dosenKey: "asyifa",
-    rubriks: [
-      {
-        namaKomponen: "Evaluasi Kepatuhan Proses dan Tata Kelola TI",
-        deskripsiKomponen:
-          "Ketepatan pemetaan proses operasional terhadap standar tata kelola TI.",
-        bobotPersen: "40.00",
-        urutan: 1,
-      },
-      {
-        namaKomponen: "Identifikasi Risiko dan Pengendalian Internal",
-        deskripsiKomponen:
-          "Analisis risiko operasional, keamanan akses, dan rekomendasi mitigasi.",
-        bobotPersen: "35.00",
-        urutan: 2,
-      },
-      {
-        namaKomponen: "Laporan Audit dan Rencana Tindak Lanjut",
-        deskripsiKomponen:
-          "Kelengkapan bukti audit serta kualitas rekomendasi perbaikan terstruktur.",
-        bobotPersen: "25.00",
-        urutan: 3,
-      },
-    ],
+  },
+  {
+    kodeMk: "KA596",
+    namaMk: "PROYEK TEKNOLOGI TEPAT GUNA",
+    sks: 6,
+    dosenKey: "budi",
+  },
+  {
+    kodeMk: "KA597",
+    namaMk: "PROYEK TEKNOLOGI KEPENDIDIKAN",
+    sks: 6,
+    dosenKey: "dian",
+  },
+  {
+    kodeMk: "KA598",
+    namaMk: "PROYEK PRODUK BISNIS",
+    sks: 6,
+    dosenKey: "asyifa",
+  },
+  {
+    kodeMk: "KA599",
+    namaMk: "PROYEK PRODUK KREATIF SARJANA",
+    sks: 6,
+    dosenKey: "sitiRahma",
+  },
+  {
+    kodeMk: "KA600",
+    namaMk: "PORTOFOLIO PENCAPAIAN PRESTASI",
+    sks: 6,
+    dosenKey: "budi",
   },
 ];
+
+function buildDefaultRubriks(namaMk: string) {
+  return [
+    {
+      namaKomponen: `Penguasaan Kompetensi Inti ${namaMk}`,
+      deskripsiKomponen:
+        "Kesesuaian luaran kegiatan magang/MBKM terhadap capaian pembelajaran utama mata kuliah.",
+      bobotPersen: "40.00",
+      urutan: 1,
+    },
+    {
+      namaKomponen: "Kualitas Implementasi dan Penyelesaian Target",
+      deskripsiKomponen:
+        "Konsistensi progres, kualitas artefak/produk, serta ketepatan penyelesaian target kegiatan.",
+      bobotPersen: "35.00",
+      urutan: 2,
+    },
+    {
+      namaKomponen: "Dokumentasi, Pelaporan, dan Komunikasi Teknis",
+      deskripsiKomponen:
+        "Kelengkapan dokumentasi laporan akhir, bukti pendukung, dan evaluasi capaian.",
+      bobotPersen: "25.00",
+      urutan: 3,
+    },
+  ] as const;
+}
 
 async function upsertSeedUser(input: {
   ssoSub: string;
@@ -458,7 +314,7 @@ async function upsertSeedDosen(input: {
 async function main(): Promise<void> {
   const now = new Date();
 
-  // 1. Bersihkan seluruh data transaksi & lowongan dummy agar database siap untuk testing input dari awal.
+  // 1. Bersihkan HANYA data transaksi testing mahasiswa (tanpa menghapus lowongan & logo instansi).
   await prisma.nilaiRubrikMahasiswa.deleteMany();
   await prisma.konversiMataKuliah.deleteMany();
   await prisma.berkasAkhir.deleteMany();
@@ -466,11 +322,16 @@ async function main(): Promise<void> {
   await prisma.dokumenSk.deleteMany();
   await prisma.pendataanMagang.deleteMany();
   await prisma.lamaranLowongan.deleteMany();
-  await prisma.lowonganMagang.deleteMany();
-  await prisma.storedFile.deleteMany();
+  await prisma.storedFile.deleteMany({
+    where: {
+      category: { not: "logo-instansi" },
+    },
+  });
+  await prisma.lowonganMagang.updateMany({
+    data: { jumlahPelamar: 0 },
+  });
 
   // 2. Sinkronkan hanya akun-akun resmi sesuai SSO.
-  const userByKey = new Map<SsoAccountKey, { id: string }>();
   const dosenByKey = new Map<string, { id: string }>();
 
   for (const acc of SSO_ACCOUNTS) {
@@ -483,7 +344,6 @@ async function main(): Promise<void> {
       ssoRawRole: acc.ssoRawRole,
       now,
     });
-    userByKey.set(acc.key, { id: user.id });
 
     if (acc.role === RoleUser.MAHASISWA) {
       const existingMhs = await prisma.mahasiswa.findFirst({
@@ -564,7 +424,14 @@ async function main(): Promise<void> {
     },
   });
 
-  // 4. Seed mata kuliah konversi (1 dosen = 1 mata kuliah) + komponen rubrik (total 100%).
+  // 4. Hapus mata kuliah lama yang tidak ada di daftar 16 MK resmi, lalu upsert 16 MK baru + rubrik default (100%).
+  const validKodeMks = MATAKULIAH_SPECS.map((m) => m.kodeMk);
+  await prisma.mataKuliah.deleteMany({
+    where: {
+      kodeMk: { notIn: validKodeMks },
+    },
+  });
+
   for (const spec of MATAKULIAH_SPECS) {
     const dosen = dosenByKey.get(spec.dosenKey);
     if (!dosen) {
@@ -593,7 +460,7 @@ async function main(): Promise<void> {
     });
 
     await prisma.komponenRubrikMk.createMany({
-      data: spec.rubriks.map((r) => ({
+      data: buildDefaultRubriks(spec.namaMk).map((r) => ({
         matakuliahId: mk.id,
         namaKomponen: r.namaKomponen,
         deskripsiKomponen: r.deskripsiKomponen,
@@ -603,7 +470,7 @@ async function main(): Promise<void> {
     });
   }
 
-  // 5. Hapus akun dummy lama (*.seed@upi.edu) beserta profil relasinya yang tidak ada di SSO.
+  // 5. Hapus akun dummy lama yang tidak ada di SSO (bila ada).
   const validEmails = SSO_ACCOUNTS.map((a) => a.email);
   const staleUsers = await prisma.user.findMany({
     where: { email: { notIn: validEmails } },
@@ -641,7 +508,7 @@ async function main(): Promise<void> {
     prisma.storedFile.count(),
   ]);
 
-  console.log("Seeding database kosongan (khusus akun SSO + master) selesai:", {
+  console.log("Seeding 16 MK resmi + reset transaksi mahasiswa (lowongan dipertahankan) selesai:", {
     users: counts[0],
     mahasiswa: counts[1],
     dosen: counts[2],
