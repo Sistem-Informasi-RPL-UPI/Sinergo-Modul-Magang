@@ -25,7 +25,7 @@ export function PendataanSummarySticky({
   return (
     <aside
       aria-label="Ringkasan Pendataan"
-      className="custom-scrollbar flex flex-col rounded-[20px] border border-[#E1E5F2]/85 bg-white p-[22px] shadow-[0px_10px_18px_rgba(32,45,104,0.07)] lg:sticky lg:top-[90px] lg:h-full lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
+      className="custom-scrollbar flex flex-col rounded-[20px] border border-[#E1E5F2]/85 bg-white p-[22px] shadow-[0px_10px_18px_rgba(32,45,104,0.07)] lg:sticky lg:top-[106px] lg:h-full lg:max-h-[calc(100vh-122px)] lg:overflow-y-auto dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
     >
       <div
         aria-hidden="true"
