@@ -222,13 +222,14 @@ export function MahasiswaBerandaView() {
           />
         ) : items.length === 0 ? (
           <EmptyStateCard
+            icon="search"
             title="Lowongan tidak ditemukan"
             description="Coba gunakan kata kunci lain atau atur ulang filter sumber lowongan."
             action={
               <button
                 type="button"
                 onClick={() => resetFilters()}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-92"
+                className="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2.5 text-sm font-semibold transition-colors"
               >
                 Reset Filter Pencarian
               </button>

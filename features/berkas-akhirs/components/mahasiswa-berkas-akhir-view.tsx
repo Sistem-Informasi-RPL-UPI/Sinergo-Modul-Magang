@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
@@ -163,14 +164,14 @@ export function MahasiswaBerkasAkhirView() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink dark:text-slate-100">
+            <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
               Pengumpulan Berkas Akhir
             </h1>
             {isVerifiedPendataan && isAlreadySubmitted ? (
               <StatusBadge tone="success">Lengkap & Dikirim</StatusBadge>
             ) : null}
           </div>
-          <p className="mt-0.5 text-[13.5px] text-brand-muted dark:text-slate-400">
+          <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
             Unggah seluruh dokumen akhir dalam satu proses yang terpusat.
           </p>
         </div>
@@ -193,28 +194,24 @@ export function MahasiswaBerkasAkhirView() {
         </div>
       </div>
 
-      <section className="flex items-start gap-3.5 rounded-2xl border border-[#CBEBFB] bg-[#EAF8FE] px-5 py-4 dark:border-sky-900/60 dark:bg-sky-950/40">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#09198F] shadow-xs dark:bg-slate-900 dark:text-blue-400">
-          <svg
-            viewBox="0 0 24 24"
-            className="h-5 w-5"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={1.9}
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 16V4m0 0l-3.5 3.5M12 4l3.5 3.5M6.5 19.5h11A3.5 3.5 0 0018 12.55a5 5 0 00-9.7-1.4A4 4 0 006.5 19.5z"
-            />
-          </svg>
+      <section className="flex items-center gap-3 rounded-[16px] border border-transparent bg-[#E6F6FF] px-[18px] py-[14px] dark:border-sky-900/60 dark:bg-sky-950/40">
+        <div
+          aria-hidden="true"
+          className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[12px] bg-white dark:bg-slate-900"
+        >
+          <Image
+            src="/assets/icons/berkas-akhir/cloud-upload.svg"
+            alt=""
+            width={21}
+            height={21}
+            className="h-[21px] w-[21px] shrink-0 dark:brightness-0 dark:invert"
+          />
         </div>
         <div>
-          <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+          <h2 className="text-sm font-bold text-[#14213D] dark:text-slate-100">
             One-Stop Submission
           </h2>
-          <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+          <p className="mt-0.5 text-xs text-[#71809B] dark:text-slate-400">
             Unggah semua dokumen di sini. Format PDF maksimal 4 MB per berkas.
           </p>
         </div>
@@ -233,12 +230,13 @@ export function MahasiswaBerkasAkhirView() {
         />
       ) : !isVerifiedPendataan || !berkasAkhir ? (
         <EmptyStateCard
+          icon="lock"
           title="Pengumpulan Berkas Akhir Belum Terbuka"
           description="Pengumpulan berkas akhir hanya dapat dilakukan setelah pengajuan Pendataan Magang Anda pada semester aktif berstatus Terverifikasi."
           action={
             <Link
               href="/mahasiswa/pendataan"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95"
+              className="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2.5 text-sm font-semibold transition-colors"
             >
               Buka Pendataan Magang
             </Link>

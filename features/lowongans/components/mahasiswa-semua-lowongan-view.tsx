@@ -133,10 +133,10 @@ export function MahasiswaSemuaLowonganView() {
             <span className="mb-1 block text-[11px] font-extrabold tracking-[0.08em] text-brand-royal uppercase dark:text-blue-400">
               Katalog Lengkap
             </span>
-            <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink dark:text-slate-100">
+            <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
               Semua Lowongan Magang
             </h1>
-            <p className="mt-0.5 text-[13.5px] text-brand-muted dark:text-slate-400">
+            <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
               Telusuri seluruh peluang magang aktif dari mitra kampus dan
               tawaran dosen.
             </p>
@@ -243,13 +243,14 @@ export function MahasiswaSemuaLowonganView() {
           />
         ) : items.length === 0 ? (
           <EmptyStateCard
+            icon="search"
             title="Lowongan tidak ditemukan"
             description="Tidak ada lowongan aktif yang sesuai dengan pencarian atau filter sumber yang dipilih."
             action={
               <button
                 type="button"
                 onClick={handleResetAllFilters}
-                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-92"
+                className="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2.5 text-sm font-semibold transition-colors"
               >
                 Tampilkan Semua Lowongan
               </button>

@@ -17,6 +17,7 @@ const statusBadgeVariants = cva(
         neutral:
           "bg-[#F1F5F9] text-[#0F172A] dark:bg-slate-800 dark:text-slate-200",
         gold: "bg-brand-gold text-brand-ink",
+        draft: "bg-[#FFCE55] text-[#71809B] dark:bg-[#FFCE55] dark:text-[#475569]",
         brand: "bg-brand-royal text-white dark:bg-blue-600",
       },
     },

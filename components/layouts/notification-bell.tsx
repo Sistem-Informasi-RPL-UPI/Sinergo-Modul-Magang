@@ -70,10 +70,13 @@ export function NotificationBell() {
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Notifikasi"
         aria-expanded={open}
-        className="relative flex h-11 w-11 items-center justify-center rounded-full border border-brand-border bg-white text-[#14213D] shadow-sm transition hover:border-[#09198F] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
+        className="relative flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-[#14213D] shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700/60 dark:bg-slate-800/50 dark:text-slate-300 dark:hover:bg-slate-800 sm:h-11 sm:w-11"
       >
         <span className="relative inline-flex items-center justify-center">
-          <Bell className="h-[19px] w-[19px]" aria-hidden="true" />
+          <Bell
+            className="h-[17px] w-[17px] sm:h-[19px] sm:w-[19px]"
+            aria-hidden="true"
+          />
           {count > 0 ? (
             <span
               className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full border-2 border-white bg-rose-500 dark:border-slate-900"

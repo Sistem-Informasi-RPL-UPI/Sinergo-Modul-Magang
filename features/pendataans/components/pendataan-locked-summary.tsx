@@ -90,7 +90,7 @@ export function PendataanLockedSummary({
         <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
+              <h2 className="font-heading text-[18px] font-medium text-brand-ink dark:text-slate-100">
                 Dokumen Surat Keputusan (SK) Resmi
               </h2>
               <p className="mt-0.5 text-[13px] text-brand-muted dark:text-slate-400">

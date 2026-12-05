@@ -43,7 +43,7 @@ export function HasilKonversiPanel({ enabled }: { enabled: boolean }) {
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
+          <h2 className="font-heading text-[18px] font-medium text-brand-ink dark:text-slate-100">
             Hasil Nilai Konversi Mata Kuliah
           </h2>
           <p className="mt-0.5 text-[12.5px] text-brand-muted dark:text-slate-400">

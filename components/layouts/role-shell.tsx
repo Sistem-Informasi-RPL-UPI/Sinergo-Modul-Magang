@@ -31,6 +31,7 @@ export function RoleShell({
     setLogoutDialogOpen,
   } = useUiStore();
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isHeaderScrolled, setIsHeaderScrolled] = useState(false);
 
   const { data: profile } = useCurrentUserProfileQuery(
     sessionStatus === "authenticated",
@@ -92,8 +93,14 @@ export function RoleShell({
           onRequestLogout={() => setLogoutDialogOpen(true)}
         />
 
-        <div className="custom-scrollbar flex h-full min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden">
-          <div className="mx-auto flex w-full max-w-screen-2xl flex-1 flex-col gap-5 p-6 md:p-8">
+        <div
+          onScroll={(event) => {
+            const scrolled = event.currentTarget.scrollTop > 10;
+            setIsHeaderScrolled((prev) => (prev === scrolled ? prev : scrolled));
+          }}
+          className="custom-scrollbar flex h-full min-w-0 flex-1 flex-col overflow-y-auto overflow-x-hidden"
+        >
+          <div className="mx-auto flex w-full max-w-screen-2xl flex-1 flex-col">
             <TopProfileHeader
               role={role}
               roleLabel={roleLabel}
@@ -101,9 +108,13 @@ export function RoleShell({
               rawIdentity={resolvedRawIdentity}
               isMobileSidebarOpen={isMobileSidebarOpen}
               onToggleMobileSidebar={toggleMobileSidebar}
+              isScrolled={isHeaderScrolled}
             />
 
-            <main id="main-content" className="min-w-0 flex-1">
+            <main
+              id="main-content"
+              className="min-w-0 flex-1 px-2 pb-6 pt-4 sm:px-4 md:px-6 md:pb-8 md:pt-5"
+            >
               {children}
             </main>
           </div>

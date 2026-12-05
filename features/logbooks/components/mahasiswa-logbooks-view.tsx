@@ -279,10 +279,10 @@ export function MahasiswaLogbooksView() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink dark:text-slate-100">
+          <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
             Logbook Kegiatan
           </h1>
-          <p className="mt-0.5 text-[13.5px] text-brand-muted dark:text-slate-400">
+          <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
             Catat progres kegiatan dan pantau validasi dosen pembimbing.
           </p>
         </div>
@@ -312,12 +312,13 @@ export function MahasiswaLogbooksView() {
         />
       ) : !isVerifiedPendataan ? (
         <EmptyStateCard
+          icon="lock"
           title="Logbook Kegiatan Belum Terbuka"
           description="Pengisian logbook kegiatan hanya dapat dilakukan setelah pengajuan Pendataan Magang Anda pada semester aktif berstatus Terverifikasi."
           action={
             <Link
               href="/mahasiswa/pendataan"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active"
+              className="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2.5 text-sm font-semibold transition-colors"
             >
               Buka Pendataan Magang
             </Link>
@@ -353,7 +354,7 @@ export function MahasiswaLogbooksView() {
                   </svg>
                 </div>
                 <div>
-                  <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
+                  <h2 className="font-heading text-[18px] font-medium text-brand-ink dark:text-slate-100">
                     {editingItem ? "Ubah Kegiatan" : "Catat Kegiatan"}
                   </h2>
                   <p className="text-[12px] text-brand-muted dark:text-slate-400">
@@ -509,7 +510,7 @@ export function MahasiswaLogbooksView() {
                     : "Ceritakan kegiatan, progres, atau kendala yang dihadapi..."
                 }
                 {...register("deskripsiKegiatan")}
-                className="w-full rounded-[14px] border border-brand-border bg-white px-3.5 py-2.5 text-[13px] text-brand-ink outline-none placeholder:text-brand-muted focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
+                className="w-full resize-none rounded-[14px] border border-brand-border bg-white px-3.5 py-2.5 text-[13px] text-brand-ink outline-none placeholder:text-brand-muted focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
               />
               {errors.deskripsiKegiatan ? (
                 <p className="mt-1 text-[11.5px] font-medium text-[#B91C1C] dark:text-rose-400">
@@ -589,7 +590,7 @@ export function MahasiswaLogbooksView() {
           >
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
+                <h2 className="font-heading text-[18px] font-medium text-brand-ink dark:text-slate-100">
                   Riwayat Kegiatan
                 </h2>
                 <p className="mt-0.5 text-[12.5px] text-brand-muted dark:text-slate-400">

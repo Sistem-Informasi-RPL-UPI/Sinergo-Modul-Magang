@@ -291,10 +291,10 @@ export function DosenPenilaianDetailView({
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink dark:text-slate-100">
+            <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
               Penilaian {mahasiswa.nama}
             </h1>
-            <p className="mt-0.5 text-[13.5px] text-brand-muted dark:text-slate-400">
+            <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
               Nilai hanya diberikan untuk mata kuliah {matakuliah.namaMk} yang
               diampu oleh {matakuliah.dosenPengampu.namaBergelar}.
             </p>
@@ -326,7 +326,7 @@ export function DosenPenilaianDetailView({
                   {getInitials(mahasiswa.nama)}
                 </div>
                 <div>
-                  <h2 className="font-heading text-lg font-bold text-brand-ink dark:text-slate-100">
+                  <h2 className="font-heading text-lg font-medium text-brand-ink dark:text-slate-100">
                     {mahasiswa.nama}
                   </h2>
                   <p className="text-xs text-brand-muted dark:text-slate-400">
@@ -394,7 +394,7 @@ export function DosenPenilaianDetailView({
                   </svg>
                 </div>
                 <div>
-                  <h2 className="font-heading text-base font-bold text-brand-ink dark:text-slate-100">
+                  <h2 className="font-heading text-base font-medium text-brand-ink dark:text-slate-100">
                     Rubrik Penilaian {matakuliah.namaMk}
                   </h2>
                   <p className="text-xs text-brand-muted dark:text-slate-400">
@@ -489,7 +489,7 @@ export function DosenPenilaianDetailView({
                 disabled={isReadOnly}
                 placeholder="Tuliskan catatan evaluasi capaian pembelajaran mahasiswa..."
                 {...register("catatanDosenPengampu")}
-                className="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
               />
               {errors.catatanDosenPengampu ? (
                 <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
@@ -521,7 +521,7 @@ export function DosenPenilaianDetailView({
             <p className="mt-3 text-[11px] font-bold tracking-[0.08em] text-[#09198F] uppercase dark:text-blue-400">
               Hasil Konversi
             </p>
-            <h2 className="mt-1 font-heading text-lg font-bold text-brand-ink dark:text-slate-100">
+            <h2 className="mt-1 font-heading text-lg font-medium text-brand-ink dark:text-slate-100">
               {matakuliah.namaMk}
             </h2>
             <p className="text-xs text-brand-muted dark:text-slate-400">

@@ -46,7 +46,7 @@ export function KaprodiAnalitikSection() {
     <section aria-label="Aktivitas MBKM per Angkatan" className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="font-heading text-lg font-extrabold text-[#09198F] dark:text-blue-400">
+          <h2 className="font-heading text-lg font-medium text-[#09198F] dark:text-blue-400">
             Aktivitas MBKM per Angkatan
           </h2>
           <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
@@ -93,6 +93,7 @@ export function KaprodiAnalitikSection() {
         />
       ) : !data ? (
         <EmptyStateCard
+          icon="calendar"
           title="Data analitik belum tersedia"
           description="Belum ada aktivitas MBKM yang tercatat pada periode semester yang dipilih."
         />

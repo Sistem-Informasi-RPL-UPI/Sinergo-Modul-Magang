@@ -339,7 +339,7 @@ export function KelolaRubrikModal({
                           );
                         }}
                         placeholder="Jelaskan indikator penilaian pada komponen ini..."
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-brand-ink outline-none focus:border-[#09198F] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
+                        className="w-full resize-none rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-brand-ink outline-none focus:border-[#09198F] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
                       />
                     </div>
                   </div>

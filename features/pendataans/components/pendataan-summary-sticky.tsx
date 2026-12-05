@@ -1,4 +1,5 @@
 import type { StatusPendataan } from "@prisma/client";
+import Image from "next/image";
 import { StatusBadge } from "@/components/uis/status-badge";
 import { getStatusPendataanMeta } from "@/features/pendataans/components/program-mbkm-options";
 
@@ -24,81 +25,71 @@ export function PendataanSummarySticky({
   return (
     <aside
       aria-label="Ringkasan Pendataan"
-      className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      className="custom-scrollbar flex flex-col rounded-[20px] border border-[#E1E5F2]/85 bg-white p-[22px] shadow-[0px_10px_18px_rgba(32,45,104,0.07)] lg:sticky lg:top-[90px] lg:h-full lg:max-h-[calc(100vh-110px)] lg:overflow-y-auto dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
     >
       <div
         aria-hidden="true"
-        className="mb-5 flex h-12 w-12 items-center justify-center rounded-[14px] bg-brand-soft text-brand-royal dark:bg-blue-950/60 dark:text-blue-400"
+        className="mb-4 flex h-[66px] w-[66px] items-center justify-center rounded-[21px] bg-[linear-gradient(145deg,#DFF4FF_6%,#EEEBFF_94%)] dark:bg-[linear-gradient(145deg,rgba(14,116,144,0.28),rgba(79,70,229,0.28))]"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="h-6 w-6"
-        >
-          <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
-          <path d="M6 12v5c3 3 9 3 12 0v-5" />
-        </svg>
+        <Image
+          src="/assets/icons/pendataan/graduation-cap.svg"
+          alt=""
+          width={34}
+          height={34}
+          className="h-[34px] w-[34px] shrink-0 dark:brightness-0 dark:invert"
+        />
       </div>
 
-      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
+      <h2 className="font-heading text-[16px] font-medium text-[#14213D] dark:text-slate-100">
         Ringkasan Pendataan
       </h2>
       {semesterName ? (
-        <p className="mt-0.5 text-[12px] font-medium text-brand-muted dark:text-slate-400">
+        <p className="mt-0.5 text-[11.5px] font-normal text-[#71809B] dark:text-slate-400">
           Semester {semesterName}
         </p>
       ) : null}
 
-      <div className="mt-5 space-y-4">
+      <div className="mt-4 space-y-3.5">
         <div>
-          <span className="block text-[11.5px] font-medium text-brand-muted dark:text-slate-400">
+          <span className="block text-[11px] font-normal text-[#71809B] dark:text-slate-400">
             Mahasiswa
           </span>
-          <p className="mt-0.5 text-[14px] font-bold text-brand-ink dark:text-slate-100">
+          <p className="mt-0.5 text-[13.5px] font-bold text-[#14213D] dark:text-slate-100">
             {studentName}
           </p>
-          <p className="text-[12px] font-medium text-brand-muted dark:text-slate-400">
+          <p className="text-[11.5px] font-normal text-[#71809B] dark:text-slate-400">
             {studentNim}
           </p>
         </div>
 
         <div>
-          <span className="block text-[11.5px] font-medium text-brand-muted dark:text-slate-400">
+          <span className="block text-[11px] font-normal text-[#71809B] dark:text-slate-400">
             Konversi MK
           </span>
-          <p className="mt-0.5 text-[14px] font-bold text-brand-ink dark:text-slate-100">
+          <p className="mt-0.5 text-[13.5px] font-bold text-[#14213D] dark:text-slate-100">
             {totalCourses} mata kuliah
           </p>
-          <p className="text-[12px] font-medium text-brand-muted dark:text-slate-400">
+          <p className="text-[11.5px] font-normal text-[#71809B] dark:text-slate-400">
             Total {totalSks} SKS
           </p>
         </div>
 
         <div>
-          <span className="mb-1.5 block text-[11.5px] font-medium text-brand-muted dark:text-slate-400">
+          <span className="mb-1.5 block text-[11px] font-normal text-[#71809B] dark:text-slate-400">
             Status
           </span>
           <StatusBadge tone={statusMeta.tone}>{statusMeta.label}</StatusBadge>
         </div>
       </div>
 
-      <div className="mt-5 flex items-start gap-2 border-t border-slate-100 pt-4 text-[12px] leading-relaxed text-brand-muted dark:border-slate-800 dark:text-slate-400">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2.4}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="mt-0.5 h-4 w-4 shrink-0 text-[#047857] dark:text-emerald-400"
-          aria-hidden="true"
-        >
-          <polyline points="20 6 9 17 4 12" />
-        </svg>
+      <div className="mt-auto flex items-start gap-2 pt-5 text-[11.5px] leading-[1.45] text-[#71809B] dark:text-slate-400">
+        <Image
+          src="/assets/icons/pendataan/check-green.svg"
+          alt=""
+          width={15}
+          height={15}
+          className="mt-0.5 h-[15px] w-[15px] shrink-0"
+        />
         <span>
           Data akan diverifikasi Admin Prodi sebelum penerbitan SK resmi.
         </span>

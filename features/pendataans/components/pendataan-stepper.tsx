@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import type { PendataanWizardStep } from "@/stores/use-pendataan-wizard-store";
 import { cn } from "@/utils/cn";
 
@@ -40,18 +41,42 @@ export function PendataanStepper({
                 onClick={() => onSelectStep(item.step)}
                 aria-current={isActive ? "step" : undefined}
                 className={cn(
-                  "flex min-h-[36px] shrink-0 items-center gap-2.5 rounded-xl px-1.5 py-1 text-left transition-colors",
+                  "relative flex min-h-[36px] shrink-0 items-center gap-2.5 rounded-xl px-2 py-1 text-left transition-colors duration-200",
                   isUnlocked
-                    ? "hover:bg-brand-soft dark:hover:bg-slate-800"
+                    ? "hover:bg-brand-soft/70 dark:hover:bg-slate-800/70"
                     : "opacity-60",
                 )}
               >
-                <span
+                {isActive ? (
+                  <motion.span
+                    layoutId="pendataan-active-pill"
+                    transition={{
+                      type: "spring",
+                      stiffness: 380,
+                      damping: 30,
+                    }}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-xl bg-[#0300B7]/[0.06] dark:bg-blue-500/15"
+                  />
+                ) : null}
+
+                <motion.span
+                  initial={false}
+                  animate={{
+                    scale: isActive ? 1.06 : 1,
+                  }}
+                  transition={{
+                    type: "spring",
+                    stiffness: 420,
+                    damping: 26,
+                  }}
                   className={cn(
-                    "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold transition-colors",
-                    isActive || isCompleted
-                      ? "bg-[#0300B7] text-white dark:bg-blue-600"
-                      : "bg-[#F2F5FF] text-[#71809B] dark:bg-slate-800 dark:text-slate-400",
+                    "relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[12px] font-bold transition-colors duration-300",
+                    isActive
+                      ? "bg-[#0300B7] text-white ring-4 ring-[#0300B7]/15 dark:bg-blue-600 dark:ring-blue-500/25"
+                      : isCompleted
+                        ? "bg-[#0300B7] text-white dark:bg-blue-600"
+                        : "bg-[#F2F5FF] text-[#71809B] dark:bg-slate-800 dark:text-slate-400",
                   )}
                 >
                   {isCompleted ? (
@@ -65,16 +90,21 @@ export function PendataanStepper({
                       className="h-3.5 w-3.5"
                       aria-hidden="true"
                     >
-                      <polyline points="20 6 9 17 4 12" />
+                      <motion.polyline
+                        points="20 6 9 17 4 12"
+                        initial={{ pathLength: 0, opacity: 0 }}
+                        animate={{ pathLength: 1, opacity: 1 }}
+                        transition={{ duration: 0.28, ease: "easeOut" }}
+                      />
                     </svg>
                   ) : (
                     item.step
                   )}
-                </span>
+                </motion.span>
 
                 <span
                   className={cn(
-                    "whitespace-nowrap text-[12px] font-bold",
+                    "relative z-10 whitespace-nowrap text-[12px] font-bold transition-colors duration-300",
                     isActive || isCompleted
                       ? "text-[#0300B7] dark:text-blue-400"
                       : "text-[#71809B] dark:text-slate-400",
@@ -86,13 +116,16 @@ export function PendataanStepper({
 
               <div
                 aria-hidden="true"
-                className={cn(
-                  "hidden h-px flex-1 md:block",
-                  currentStep > item.step
-                    ? "bg-[#0300B7] dark:bg-blue-500"
-                    : "bg-[#E7EBF6] dark:bg-slate-800",
-                )}
-              />
+                className="relative hidden h-[2px] flex-1 overflow-hidden rounded-full bg-[#E7EBF6] md:block dark:bg-slate-800"
+              >
+                <motion.div
+                  initial={false}
+                  animate={{ scaleX: isCompleted ? 1 : 0 }}
+                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformOrigin: "left" }}
+                  className="absolute inset-0 rounded-full bg-[#0300B7] dark:bg-blue-500"
+                />
+              </div>
             </li>
           );
         })}

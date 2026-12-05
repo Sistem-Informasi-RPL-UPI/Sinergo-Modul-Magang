@@ -108,3 +108,13 @@ html.dark ::-webkit-scrollbar-thumb:hover {
 html.dark * {
   scrollbar-color: #334155 transparent;
 }
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}

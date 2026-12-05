@@ -124,7 +124,7 @@ export function getJenisSkLabel(jenisSk: JenisDokumenSk): string {
 
 export function getStatusPendataanMeta(status: StatusPendataan | undefined): {
   label: string;
-  tone: "warning" | "danger" | "success" | "info";
+  tone: "warning" | "danger" | "success" | "info" | "draft";
 } {
   switch (status) {
     case "MENUNGGU":
@@ -134,6 +134,6 @@ export function getStatusPendataanMeta(status: StatusPendataan | undefined): {
     case "TERVERIFIKASI":
       return { label: "Terverifikasi", tone: "success" };
     default:
-      return { label: "Draf belum dikirim", tone: "warning" };
+      return { label: "Draf belum dikirim", tone: "draft" };
   }
 }

@@ -51,10 +51,10 @@ export function DosenBimbinganView() {
           <p className="text-xs font-semibold tracking-wide text-[#09198F] uppercase dark:text-blue-400">
             Bimbingan &amp; Bukti Pendukung Konversi
           </p>
-          <h1 className="font-heading text-2xl font-bold text-brand-ink sm:text-[26px] dark:text-slate-100">
+          <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
             Mahasiswa Bimbingan Magang
           </h1>
-          <p className="mt-1 text-sm text-brand-muted dark:text-slate-400">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Tinjau bukti pendukung konversi (logbook, laporan &amp; berkas
             akhir, rubrik konversi, serta dokumen SK) untuk mahasiswa yang Anda
             bimbing.
@@ -148,7 +148,7 @@ export function DosenBimbinganView() {
                 <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800">
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h2 className="font-heading text-lg font-bold text-brand-ink dark:text-slate-100">
+                      <h2 className="font-heading text-lg font-medium text-brand-ink dark:text-slate-100">
                         {item.mahasiswa.nama}
                       </h2>
                       <StatusBadge

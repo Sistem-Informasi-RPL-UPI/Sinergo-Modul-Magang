@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -46,7 +45,7 @@ export function AppSidebar({
       <aside
         aria-label={`Navigasi ${roleLabel}`}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 h-full w-[256px] flex-shrink-0 flex-col overflow-y-auto rounded-r-[24px] border border-transparent bg-white p-4 shadow-card transition-[transform,colors] duration-300 dark:border-slate-800 dark:border-r dark:border-r-slate-800 dark:bg-slate-900 dark:shadow-none lg:static lg:my-4 lg:flex lg:h-[calc(100%-2rem)] lg:rounded-[24px] lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 h-full w-[256px] flex-shrink-0 flex-col overflow-y-auto rounded-r-[24px] border border-transparent bg-white p-4 shadow-card transition-transform duration-300 dark:border-slate-800 dark:border-r dark:border-r-slate-800 dark:bg-slate-900 dark:shadow-none lg:static lg:my-4 lg:flex lg:h-[calc(100%-2rem)] lg:rounded-[24px] lg:translate-x-0",
           isMobileOpen ? "flex translate-x-0" : "hidden -translate-x-[120%]",
         )}
       >
@@ -57,14 +56,32 @@ export function AppSidebar({
               onClick={onCloseMobile}
               className="flex min-h-[44px] items-center gap-3 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-royal"
             >
-              <Image
-                src="/assets/images/logo.png"
-                alt="Logo SI RPL UPI"
-                width={38}
-                height={38}
-                priority
-                className="h-[38px] w-[38px] shrink-0 object-contain"
-              />
+              <span
+                aria-hidden="true"
+                className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[11px] border border-transparent bg-white dark:border-white/15 dark:bg-[#5B6472]"
+              >
+                <svg
+                  viewBox="0 0 38 38"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-[32px] w-[32px]"
+                >
+                  <path
+                    d="M9.5 9.5L17.5 17L9.5 24.5"
+                    stroke="#F59E0B"
+                    strokeWidth="4.4"
+                    strokeLinecap="square"
+                    strokeLinejoin="miter"
+                  />
+                  <path
+                    d="M18.5 9L26.5 16.8L18.5 24.5L26 31.5"
+                    stroke="#172B5E"
+                    strokeWidth="4.4"
+                    strokeLinecap="square"
+                    strokeLinejoin="miter"
+                  />
+                </svg>
+              </span>
               <div className="flex flex-col">
                 <span className="font-heading text-[18px] font-bold leading-[18.9px] tracking-[-0.02em] text-[#0300B7] dark:text-[#409CFF]">
                   SI RPL UPI

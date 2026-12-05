@@ -1,5 +1,18 @@
+"use client";
+
+import { motion } from "framer-motion";
+import { CalendarX, FolderOpen, Lock, SearchX } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/utils/cn";
+
+export type EmptyStateIcon = "lock" | "folder" | "calendar" | "search";
+
+const EMPTY_STATE_ICONS = {
+  lock: Lock,
+  folder: FolderOpen,
+  calendar: CalendarX,
+  search: SearchX,
+} as const;
 
 export function LoadingStateCard({
   title = "Memuat data...",
@@ -36,28 +49,52 @@ export function LoadingStateCard({
 export function EmptyStateCard({
   title,
   description,
+  icon = "folder",
   action,
   className,
 }: {
   title: string;
   description: string;
+  icon?: EmptyStateIcon | ReactNode;
   action?: ReactNode;
   className?: string;
 }) {
+  const IconComponent =
+    typeof icon === "string" && icon in EMPTY_STATE_ICONS
+      ? EMPTY_STATE_ICONS[icon as keyof typeof EMPTY_STATE_ICONS]
+      : null;
+
   return (
     <div
       className={cn(
-        "rounded-[20px] border border-brand-border/70 bg-white px-6 py-12 text-center shadow-card transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900",
+        "flex flex-col items-center justify-center rounded-[20px] border border-slate-200 bg-white px-6 py-12 text-center shadow-sm transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900",
         className,
       )}
     >
-      <h3 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
+      {IconComponent ? (
+        <motion.div
+          aria-hidden="true"
+          animate={{ y: [0, -8, 0] }}
+          transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
+          className="w-20 h-20 bg-blue-50 dark:bg-slate-800/80 rounded-full flex items-center justify-center mb-6"
+        >
+          <IconComponent className="w-10 h-10 text-blue-600 dark:text-blue-400" />
+        </motion.div>
+      ) : (
+        icon
+      )}
+      <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
         {title}
       </h3>
-      <p className="mx-auto mt-1.5 max-w-md text-[13.5px] leading-relaxed text-brand-muted dark:text-slate-400">
+      <p
+        className={cn(
+          "text-sm text-slate-500 dark:text-slate-400 text-center max-w-md mx-auto leading-relaxed",
+          action ? "mb-6" : "mb-0",
+        )}
+      >
         {description}
       </p>
-      {action ? <div className="mt-5 flex justify-center">{action}</div> : null}
+      {action ? <div className="flex justify-center">{action}</div> : null}
     </div>
   );
 }

@@ -37,6 +37,15 @@ const config: Config = {
         heading: ["var(--font-lexend)", "sans-serif"],
         sans: ["var(--font-plus-jakarta)", "sans-serif"],
       },
+      keyframes: {
+        float: {
+          "0%, 100%": { transform: "translateY(0)" },
+          "50%": { transform: "translateY(-8px)" },
+        },
+      },
+      animation: {
+        float: "float 3s ease-in-out infinite",
+      },
     },
   },
   darkMode: "class",

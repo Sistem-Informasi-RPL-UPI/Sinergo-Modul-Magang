@@ -519,7 +519,7 @@ export function LowonganFormModal({
                     rows={3}
                     placeholder="Jelaskan lingkup pekerjaan..."
                     {...register("deskripsi")}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.deskripsi ? (
                     <p className="text-xs text-rose-600 dark:text-rose-400">
@@ -540,7 +540,7 @@ export function LowonganFormModal({
                     rows={3}
                     placeholder="Tuliskan kemampuan yang dibutuhkan..."
                     {...register("persyaratan")}
-                    className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                    className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.persyaratan ? (
                     <p className="text-xs text-rose-600 dark:text-rose-400">

@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useSession } from "next-auth/react";
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import {
@@ -391,10 +392,10 @@ export function MahasiswaPendataanView() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="font-heading text-[28px] font-extrabold tracking-[-0.02em] text-brand-ink dark:text-slate-100">
+          <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
             Pendataan Magang
           </h1>
-          <p className="mt-0.5 text-[13.5px] text-brand-muted dark:text-slate-400">
+          <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
             Lengkapi informasi program dan pemetaan mata kuliahmu.
           </p>
         </div>
@@ -419,11 +420,11 @@ export function MahasiswaPendataanView() {
           message="Admin atau Kaprodi belum mengaktifkan periode semester berjalan pada sistem."
         />
       ) : isLocked && existingPendataan ? (
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
-          <div className="space-y-6 lg:col-span-2">
+        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[minmax(0,1fr)_270px] xl:grid-cols-[minmax(0,1fr)_280px]">
+          <div className="min-w-0 space-y-6">
             <PendataanLockedSummary pendataan={existingPendataan} />
           </div>
-          <div className="lg:col-span-1">
+          <div className="min-w-0 lg:h-full">
             <PendataanSummarySticky
               studentName={studentName}
               studentNim={studentNim}
@@ -435,7 +436,7 @@ export function MahasiswaPendataanView() {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
+        <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[minmax(0,1fr)_270px] xl:grid-cols-[minmax(0,1fr)_280px]">
           {existingPendataan?.statusPendataan === "PERLU_REVISI" &&
           existingPendataan.catatanRevisi ? (
             <div
@@ -465,13 +466,13 @@ export function MahasiswaPendataanView() {
             />
           </div>
 
-          <div className="space-y-6 lg:col-span-2">
+          <div className="min-w-0 space-y-6">
             <form
               onSubmit={(event) => {
                 void handleSubmit(onValidSubmit)(event);
               }}
               noValidate
-              className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+              className="rounded-[20px] border border-[#E1E5F2]/85 bg-white p-[22px] shadow-[0px_10px_18px_rgba(32,45,104,0.07)] sm:p-6 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
             >
               {formActionError ? (
                 <div
@@ -488,24 +489,18 @@ export function MahasiswaPendataanView() {
                   <div className="flex items-center gap-3.5">
                     <div
                       aria-hidden="true"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal dark:bg-blue-950/60 dark:text-blue-400"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#EDEDFF] dark:bg-blue-950/60"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="h-5 w-5"
-                      >
-                        <rect x="4" y="2" width="16" height="20" rx="2" />
-                        <path d="M9 22v-4h6v4" />
-                        <path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M16 10h.01M8 10h.01" />
-                      </svg>
+                      <Image
+                        src="/assets/icons/pendataan/informasi-tempat.svg"
+                        alt=""
+                        width={20}
+                        height={20}
+                        className="h-5 w-5 shrink-0 dark:brightness-0 dark:invert"
+                      />
                     </div>
                     <div>
-                      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
+                      <h2 className="font-heading text-[18px] font-medium text-brand-ink dark:text-slate-100">
                         Informasi Tempat Magang
                       </h2>
                       <p className="text-[12.5px] text-brand-muted dark:text-slate-400">
@@ -518,7 +513,7 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="namaInstansi"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
+                        className="mb-1.5 block text-[12.5px] font-bold text-[#4E5A73] dark:text-slate-300"
                       >
                         Nama instansi
                       </label>
@@ -527,7 +522,7 @@ export function MahasiswaPendataanView() {
                         type="text"
                         placeholder="Contoh: PT Telkom Indonesia"
                         {...register("namaInstansi")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
+                        className="w-full rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-4 py-3 text-[13.5px] font-semibold text-[#14213D] outline-none transition-colors placeholder:font-normal placeholder:text-slate-400 focus:border-[#0300B7] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                       />
                       {errors.namaInstansi ? (
                         <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
@@ -539,7 +534,7 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="posisi"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
+                        className="mb-1.5 block text-[12.5px] font-bold text-[#4E5A73] dark:text-slate-300"
                       >
                         Posisi
                       </label>
@@ -548,7 +543,7 @@ export function MahasiswaPendataanView() {
                         type="text"
                         placeholder="Contoh: UI/UX Designer Intern"
                         {...register("posisi")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
+                        className="w-full rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-4 py-3 text-[13.5px] font-semibold text-[#14213D] outline-none transition-colors placeholder:font-normal placeholder:text-slate-400 focus:border-[#0300B7] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                       />
                       {errors.posisi ? (
                         <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
@@ -560,7 +555,7 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="alamatInstansi"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
+                        className="mb-1.5 block text-[12.5px] font-bold text-[#4E5A73] dark:text-slate-300"
                       >
                         Alamat instansi
                       </label>
@@ -569,7 +564,7 @@ export function MahasiswaPendataanView() {
                         rows={3}
                         placeholder="Jl. Japati No. 1, Bandung, Jawa Barat"
                         {...register("alamatInstansi")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
+                        className="w-full resize-none rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-4 py-3 text-[13.5px] font-semibold text-[#14213D] outline-none transition-colors placeholder:font-normal placeholder:text-slate-400 focus:border-[#0300B7] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                       />
                       {errors.alamatInstansi ? (
                         <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
@@ -581,7 +576,7 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="kontakInstansi"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
+                        className="mb-1.5 block text-[12.5px] font-bold text-[#4E5A73] dark:text-slate-300"
                       >
                         Kontak instansi
                       </label>
@@ -590,7 +585,7 @@ export function MahasiswaPendataanView() {
                         type="text"
                         placeholder="talent@perusahaan.co.id atau nomor HRD"
                         {...register("kontakInstansi")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
+                        className="w-full rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-4 py-3 text-[13.5px] font-semibold text-[#14213D] outline-none transition-colors placeholder:font-normal placeholder:text-slate-400 focus:border-[#0300B7] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                       />
                       {errors.kontakInstansi ? (
                         <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
@@ -602,7 +597,7 @@ export function MahasiswaPendataanView() {
                     <div className="md:col-span-2">
                       <label
                         htmlFor="pembimbingLapangan"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
+                        className="mb-1.5 block text-[12.5px] font-bold text-[#4E5A73] dark:text-slate-300"
                       >
                         Pembimbing lapangan / mentor instansi (opsional)
                       </label>
@@ -611,7 +606,7 @@ export function MahasiswaPendataanView() {
                         type="text"
                         placeholder="Contoh: Bapak Arif Budiman, S.T."
                         {...register("pembimbingLapangan")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none transition-colors focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
+                        className="w-full rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-4 py-3 text-[13.5px] font-semibold text-[#14213D] outline-none transition-colors placeholder:font-normal placeholder:text-slate-400 focus:border-[#0300B7] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                       />
                       {errors.pembimbingLapangan ? (
                         <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
@@ -621,14 +616,20 @@ export function MahasiswaPendataanView() {
                     </div>
                   </div>
 
-                  <div className="mt-6 flex justify-end border-t border-slate-100 pt-5 dark:border-slate-800">
+                  <div className="mt-5 flex justify-end border-t border-[#E7EBF6] pt-4 dark:border-slate-800">
                     <button
                       type="button"
                       onClick={() => void handleNextFromStep1()}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0300B7] px-5 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(3,0,183,0.22)] transition-colors hover:bg-[#02009A] dark:bg-blue-600 dark:shadow-none dark:hover:bg-blue-500"
                     >
                       <span>Simpan &amp; lanjutkan</span>
-                      <span aria-hidden="true">&rsaquo;</span>
+                      <Image
+  src="/assets/icons/pendataan/chevron-right.svg"
+  alt=""
+  width={16}
+  height={16}
+  className="h-4 w-4 shrink-0"
+/>
                     </button>
                   </div>
                 </div>
@@ -640,25 +641,18 @@ export function MahasiswaPendataanView() {
                   <div className="flex items-center gap-3.5">
                     <div
                       aria-hidden="true"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal dark:bg-blue-950/60 dark:text-blue-400"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#EDEDFF] dark:bg-blue-950/60"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="h-5 w-5"
-                      >
-                        <rect x="3" y="4" width="18" height="18" rx="2" />
-                        <line x1="16" y1="2" x2="16" y2="6" />
-                        <line x1="8" y1="2" x2="8" y2="6" />
-                        <line x1="3" y1="10" x2="21" y2="10" />
-                      </svg>
+                      <Image
+                        src="/assets/icons/pendataan/program-periode.svg"
+                        alt=""
+                        width={20}
+                        height={20}
+                        className="h-5 w-5 shrink-0 dark:brightness-0 dark:invert"
+                      />
                     </div>
                     <div>
-                      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
+                      <h2 className="font-heading text-[18px] font-medium text-brand-ink dark:text-slate-100">
                         Program &amp; Periode Magang
                       </h2>
                       <p className="text-[12.5px] text-brand-muted dark:text-slate-400">
@@ -816,14 +810,14 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="dosenPembimbingId"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
+                        className="mb-1.5 block text-[12.5px] font-bold text-[#4E5A73] dark:text-slate-300"
                       >
                         Dosen pembimbing
                       </label>
                       <select
                         id="dosenPembimbingId"
                         {...register("dosenPembimbingId")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
+                        className="w-full rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-4 py-3 text-[13.5px] font-semibold text-[#14213D] outline-none transition-colors focus:border-[#0300B7] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                       >
                         <option value="">Pilih dosen pembimbing UPI</option>
                         {allDosens.map((dosen) => (
@@ -842,14 +836,14 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="modeKegiatan"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
+                        className="mb-1.5 block text-[12.5px] font-bold text-[#4E5A73] dark:text-slate-300"
                       >
                         Mode kegiatan
                       </label>
                       <select
                         id="modeKegiatan"
                         {...register("modeKegiatan")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
+                        className="w-full rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-4 py-3 text-[13.5px] font-semibold text-[#14213D] outline-none transition-colors focus:border-[#0300B7] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                       >
                         {MODE_KEGIATAN_OPTIONS.map((mode) => (
                           <option key={mode.value} value={mode.value}>
@@ -862,7 +856,7 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="tanggalMulai"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
+                        className="mb-1.5 block text-[12.5px] font-bold text-[#4E5A73] dark:text-slate-300"
                       >
                         Tanggal mulai
                       </label>
@@ -870,7 +864,7 @@ export function MahasiswaPendataanView() {
                         id="tanggalMulai"
                         type="date"
                         {...register("tanggalMulai")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
+                        className="w-full rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-4 py-3 text-[13.5px] font-semibold text-[#14213D] outline-none transition-colors focus:border-[#0300B7] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                       />
                       {errors.tanggalMulai ? (
                         <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
@@ -882,7 +876,7 @@ export function MahasiswaPendataanView() {
                     <div>
                       <label
                         htmlFor="tanggalSelesai"
-                        className="mb-1.5 block text-[12.5px] font-bold text-brand-ink dark:text-slate-200"
+                        className="mb-1.5 block text-[12.5px] font-bold text-[#4E5A73] dark:text-slate-300"
                       >
                         Tanggal selesai
                       </label>
@@ -890,7 +884,7 @@ export function MahasiswaPendataanView() {
                         id="tanggalSelesai"
                         type="date"
                         {...register("tanggalSelesai")}
-                        className="w-full rounded-[14px] border border-brand-border bg-white px-4 py-3 text-[13.5px] font-semibold text-brand-ink outline-none focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
+                        className="w-full rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-4 py-3 text-[13.5px] font-semibold text-[#14213D] outline-none transition-colors focus:border-[#0300B7] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                       />
                       {errors.tanggalSelesai ? (
                         <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
@@ -900,11 +894,11 @@ export function MahasiswaPendataanView() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5 sm:justify-end dark:border-slate-800">
+                  <div className="mt-5 flex flex-wrap justify-between gap-3 border-t border-[#E7EBF6] pt-4 sm:justify-end dark:border-slate-800">
                     <button
                       type="button"
                       onClick={goPrevStep}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-6 py-2.5 text-[13.5px] font-bold text-brand-ink hover:bg-brand-soft dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#E7EBF6] bg-white px-5 py-2.5 text-[13px] font-bold text-[#14213D] transition-colors hover:bg-[#FBFCFF] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       Kembali
                     </button>
@@ -912,14 +906,20 @@ export function MahasiswaPendataanView() {
                       type="button"
                       disabled={saveDraftMutation.isPending}
                       onClick={() => void handleNextFromStep2()}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95 disabled:opacity-60"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0300B7] px-5 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(3,0,183,0.22)] transition-colors hover:bg-[#02009A] disabled:opacity-60 dark:bg-blue-600 dark:shadow-none dark:hover:bg-blue-500"
                     >
                       <span>
                         {saveDraftMutation.isPending
                           ? "Menyimpan..."
                           : "Simpan & lanjutkan"}
                       </span>
-                      <span aria-hidden="true">&rsaquo;</span>
+                      <Image
+  src="/assets/icons/pendataan/chevron-right.svg"
+  alt=""
+  width={16}
+  height={16}
+  className="h-4 w-4 shrink-0"
+/>
                     </button>
                   </div>
                 </div>
@@ -932,23 +932,18 @@ export function MahasiswaPendataanView() {
                     <div className="flex items-center gap-3.5">
                       <div
                         aria-hidden="true"
-                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal dark:bg-blue-950/60 dark:text-blue-400"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#EDEDFF] dark:bg-blue-950/60"
                       >
-                        <svg
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth={2}
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          className="h-5 w-5"
-                        >
-                          <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                          <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                        </svg>
+                        <Image
+                          src="/assets/icons/pendataan/pemetaan-mk.svg"
+                          alt=""
+                          width={20}
+                          height={20}
+                          className="h-5 w-5 shrink-0 dark:brightness-0 dark:invert"
+                        />
                       </div>
                       <div>
-                        <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
+                        <h2 className="font-heading text-[18px] font-medium text-brand-ink dark:text-slate-100">
                           Pemetaan Konversi Mata Kuliah
                         </h2>
                         <p className="text-[12.5px] text-brand-muted dark:text-slate-400">
@@ -992,7 +987,7 @@ export function MahasiswaPendataanView() {
                             key={mk.id}
                             className="grid grid-cols-[minmax(0,1fr)_80px_48px] items-center gap-2 px-4 py-3.5"
                           >
-                            <div className="min-w-0">
+                            <div className="min-w-0 lg:h-full">
                               <p className="font-heading text-[13.5px] font-extrabold text-brand-ink dark:text-slate-100">
                                 {mk.kodeMk}
                               </p>
@@ -1054,11 +1049,11 @@ export function MahasiswaPendataanView() {
                     </div>
                   </div>
 
-                  <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5 sm:justify-end dark:border-slate-800">
+                  <div className="mt-5 flex flex-wrap justify-between gap-3 border-t border-[#E7EBF6] pt-4 sm:justify-end dark:border-slate-800">
                     <button
                       type="button"
                       onClick={goPrevStep}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-6 py-2.5 text-[13.5px] font-bold text-brand-ink hover:bg-brand-soft dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#E7EBF6] bg-white px-5 py-2.5 text-[13px] font-bold text-[#14213D] transition-colors hover:bg-[#FBFCFF] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       Kembali
                     </button>
@@ -1066,14 +1061,20 @@ export function MahasiswaPendataanView() {
                       type="button"
                       disabled={saveDraftMutation.isPending}
                       onClick={() => void handleNextFromStep3()}
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95 disabled:opacity-60"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0300B7] px-5 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(3,0,183,0.22)] transition-colors hover:bg-[#02009A] disabled:opacity-60 dark:bg-blue-600 dark:shadow-none dark:hover:bg-blue-500"
                     >
                       <span>
                         {saveDraftMutation.isPending
                           ? "Menyimpan..."
                           : "Simpan & lanjutkan"}
                       </span>
-                      <span aria-hidden="true">&rsaquo;</span>
+                      <Image
+  src="/assets/icons/pendataan/chevron-right.svg"
+  alt=""
+  width={16}
+  height={16}
+  className="h-4 w-4 shrink-0"
+/>
                     </button>
                   </div>
                 </div>
@@ -1085,24 +1086,18 @@ export function MahasiswaPendataanView() {
                   <div className="flex items-center gap-3.5">
                     <div
                       aria-hidden="true"
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand-royal dark:bg-blue-950/60 dark:text-blue-400"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#EDEDFF] dark:bg-blue-950/60"
                     >
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="h-5 w-5"
-                      >
-                        <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
-                        <rect x="9" y="3" width="6" height="4" rx="1" />
-                        <path d="m9 14 2 2 4-4" />
-                      </svg>
+                      <Image
+                        src="/assets/icons/pendataan/konfirmasi-pendataan.svg"
+                        alt=""
+                        width={20}
+                        height={20}
+                        className="h-5 w-5 shrink-0 dark:brightness-0 dark:invert"
+                      />
                     </div>
                     <div>
-                      <h2 className="font-heading text-[18px] font-extrabold text-brand-ink dark:text-slate-100">
+                      <h2 className="font-heading text-[18px] font-medium text-brand-ink dark:text-slate-100">
                         Konfirmasi Pendataan
                       </h2>
                       <p className="text-[12.5px] text-brand-muted dark:text-slate-400">
@@ -1112,7 +1107,7 @@ export function MahasiswaPendataanView() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 rounded-[16px] bg-[#ECFDF5] px-4 py-3.5 dark:border dark:border-emerald-800/60 dark:bg-emerald-950/40">
+                  <div className="flex items-center gap-3 rounded-[16px] border border-transparent bg-[#ECFDF5] px-4 py-3.5 dark:border-emerald-800/60 dark:bg-emerald-950/40">
                     <span
                       aria-hidden="true"
                       className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#047857] text-white"
@@ -1259,7 +1254,7 @@ export function MahasiswaPendataanView() {
 
                   <label
                     htmlFor="pernyataanBenar"
-                    className="flex min-h-[48px] items-center gap-3 rounded-[14px] bg-[#FFFBEB] px-4 py-3 text-[13px] font-semibold text-brand-ink dark:border dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-slate-100"
+                    className="flex min-h-[48px] items-center gap-3 rounded-[14px] border border-transparent bg-[#FFFBEB] px-4 py-3 text-[13px] font-semibold text-brand-ink dark:border-amber-800/50 dark:bg-amber-950/40 dark:text-slate-100"
                   >
                     <input
                       id="pernyataanBenar"
@@ -1273,11 +1268,11 @@ export function MahasiswaPendataanView() {
                     </span>
                   </label>
 
-                  <div className="flex flex-wrap justify-between gap-3 border-t border-slate-100 pt-5 sm:justify-end dark:border-slate-800">
+                  <div className="mt-5 flex flex-wrap justify-between gap-3 border-t border-[#E7EBF6] pt-4 sm:justify-end dark:border-slate-800">
                     <button
                       type="button"
                       onClick={goPrevStep}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-6 py-2.5 text-[13.5px] font-bold text-brand-ink hover:bg-brand-soft dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                      className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#E7EBF6] bg-white px-5 py-2.5 text-[13px] font-bold text-[#14213D] transition-colors hover:bg-[#FBFCFF] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                       Kembali
                     </button>
@@ -1286,7 +1281,7 @@ export function MahasiswaPendataanView() {
                       disabled={
                         !watchedPernyataan || submitPendataanMutation.isPending
                       }
-                      className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95 disabled:opacity-50"
+                      className="inline-flex min-h-[42px] items-center gap-2 rounded-full bg-[#0300B7] px-5 py-2.5 text-[13px] font-bold text-white shadow-[0_8px_18px_rgba(3,0,183,0.22)] transition-colors hover:bg-[#02009A] disabled:opacity-50 dark:bg-blue-600 dark:shadow-none dark:hover:bg-blue-500"
                     >
                       <span>
                         {submitPendataanMutation.isPending
@@ -1301,7 +1296,7 @@ export function MahasiswaPendataanView() {
             </form>
           </div>
 
-          <div className="lg:col-span-1">
+          <div className="min-w-0 lg:h-full">
             <PendataanSummarySticky
               studentName={studentName}
               studentNim={studentNim}

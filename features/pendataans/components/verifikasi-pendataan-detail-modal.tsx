@@ -303,7 +303,7 @@ export function VerifikasiPendataanDetailModal({
                       value={catatanRevisi}
                       onChange={(event) => setCatatanRevisi(event.target.value)}
                       placeholder="Tuliskan alasan revisi jika ada dokumen/data yang perlu diperbaiki..."
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 outline-none focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500 dark:focus:bg-slate-800"
+                      className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 outline-none focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                     />
                   </div>
                   <div className="flex flex-wrap items-center justify-end gap-2.5">
