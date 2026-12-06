@@ -90,10 +90,10 @@ export function PendataanStepper({
                       className="h-3.5 w-3.5"
                       aria-hidden="true"
                     >
-                      <motion.polyline
-                        points="20 6 9 17 4 12"
-                        initial={{ pathLength: 0, opacity: 0 }}
-                        animate={{ pathLength: 1, opacity: 1 }}
+                      <motion.path
+                        d="M20 6L9 17l-5-5"
+                        initial={{ scale: 0.7, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
                         transition={{ duration: 0.28, ease: "easeOut" }}
                       />
                     </svg>

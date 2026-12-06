@@ -1,112 +1,127 @@
-# Panduan Automated Testing (Vitest)
+# Laporan & Panduan Automated Testing — Sinergo Modul Magang
 
-Dokumen ini menjelaskan cara menjalankan *automated unit testing* untuk domain modul **Sinergo Modul Magang** beserta daftar lengkap **46 test case** yang tersedia.
+Dokumen ini merupakan laporan lengkap implementasi **Automated Testing** untuk proyek **Sinergo Modul Magang (Prodi RPL UPI)** yang mencakup pemetaan **Test Level & Objective**, otomasi **Unit & Integration Test (Vitest)**, **API Test (Postman Collection)**, **System/UI E2E Test (Cypress)**, **CI/CD Pipeline (GitHub Actions)**, tutorial alat, hasil eksekusi, serta analisis kegagalan.
 
-## Arsitektur & Konfigurasi Pengujian
-
-- **Test Runner**: Vitest (`vitest.config.ts`), menggunakan environment `node` dan alias path `@/*` yang mengarah ke root proyek.
-- **Setup Otomatis**: `tests/setup.ts` melakukan mocking global terhadap `@/libs/prisma` menggunakan `prismaMock` serta memanggil `resetPrismaMock()` dan `vi.clearAllMocks()` di setiap `beforeEach` agar tidak ada state yang bocor antar test case.
-- **Prisma Mock**: `tests/mocks/prisma-mock.ts` menyediakan fungsi mock (`findUnique`, `findFirst`, `findMany`, `create`, `update`, `upsert`, `delete`, `count`, serta `$transaction`, `$connect`, `$disconnect`) untuk seluruh model Prisma sehingga test berjalan cepat tanpa koneksi ke MySQL Aiven.
-
-## Cara Menjalankan Test
-
-Jalankan seluruh test suite dari root proyek:
-
-```bash
-npm run test
-```
-
-Untuk menjalankan test pada satu fitur atau satu file tertentu:
-
-```bash
-npx vitest run features/lowongans/__tests__/lowongan.test.ts
-npx vitest run features/logbooks/__tests__/logbook.test.ts
-npx vitest run features/berkas-akhirs/__tests__/berkas-akhir.test.ts
-npx vitest run features/penilaians/__tests__/penilaian.test.ts
-```
-
-Untuk memverifikasi keamanan tipe dan linting bersamaan dengan test:
-
-```bash
-npm run test && npm run typecheck && npm run lint
-```
+- **Link Repository:** https://github.com/Sistem-Informasi-RPL-UPI/Sinergo-Modul-Magang
+- **Total Automated Test Cases:** **82 test case** (70 Vitest Unit & Integration + 6 Postman API + 6 Cypress System/E2E)
 
 ---
 
-## Daftar 46 Test Case Otomatis
+## 1. Peta Strategi Otomasi (Level, Objective, & Alat)
 
-### 1. `features/auths/__tests__/map-sso-role.test.ts` (2 test)
+| Test Level | Sasaran Uji | Objective | Alat Otomasi | Lokasi File |
+| :--- | :--- | :--- | :--- | :--- |
+| **Unit** | Validasi skema Zod, pemetaan role SSO, rumus bobot & konversi huruf mutu UPI (EP & BVA), generator `.docx` Usulan SK | Functional, Boundary Value Analysis (BVA), Regression | **Vitest** | `features/**/__tests__/*.test.ts`, `utils/__tests__/*.test.ts` |
+| **Integration** | Interaksi service bisnis (`logbook.server.ts`, `rubrik.server.ts`) dengan Stub/Mock Prisma, proteksi RBAC, anti-duplikasi | Interface, Security/RBAC, Recovery, Regression | **Vitest + Prisma Mock Stub** | `features/logbooks/__tests__/logbook-service.test.ts`, `features/penilaians/__tests__/rubrik-service.test.ts` |
+| **API** | Kontrak JSON endpoint REST `/api/health`, guard autentikasi 401 pada endpoint terproteksi | Interface, Security | **Postman / Postman CLI** | `postman/sinergo-modul-magang.postman_collection.json` |
+| **System / E2E** | Tampilan halaman login `/sso/login`, proteksi rute lintas role (`/mahasiswa`, `/dosen/bimbingan`, `/admin/verifikasis`, `/kaprodi/verifikasis`), halaman `/akses-ditolak` | Functional, Security, Regression | **Cypress** | `cypress.config.mjs`, `cypress/e2e/sinergo-magang.cy.js` |
+| **CI/CD Gate** | Eksekusi otomatis berurutan: Vitest → Typecheck & Lint → Next.js Production Build | Regression, Quality Gate | **GitHub Actions** | `.github/workflows/ci-testing.yml` |
 
-| No | Suite (`describe`) | Nama Test Case (`it`) |
-|---|---|---|
-| 1 | `mapSsoRoleToAppRole` | memetakan role SSO dengan variasi huruf besar/kecil dan spasi ke enum aplikasi |
-| 2 | `mapSsoRoleToAppRole` | mengembalikan null untuk role SSO yang tidak dikenali |
+---
 
-### 2. `features/pendataans/__tests__/pendataan.test.ts` (4 test)
+## 2. Daftar Test Case (Ditandai Level & Objective)
 
-| No | Suite (`describe`) | Nama Test Case (`it`) |
-|---|---|---|
-| 3 | `pendataanMagangSchema` | menerima payload pendataan magang yang valid |
-| 4 | `pendataanMagangSchema` | menolak payload jika tanggal selesai lebih awal dari tanggal mulai |
-| 5 | `pendataanMagangSchema` | menolak payload jika pernyataan kebenaran belum dicentang |
-| 6 | `Prisma Mock untuk PendataanMagang` | memungkinkan query pendataan dijalankan tanpa koneksi database asli |
+### A. Unit & Integration Tests — Vitest (70 Test Cases)
 
-### 3. `features/lowongans/__tests__/lowongan.test.ts` (9 test)
+| No | File Test | Jumlah | Level | Objective | Ringkasan Skenario |
+| :---: | :--- | :---: | :--- | :--- | :--- |
+| 1 | `features/auths/__tests__/map-sso-role.test.ts` | 2 | Unit | Security / Functional | Pemetaan role SSO (case-insensitive & trim spasi) ke enum aplikasi; menolak role tak dikenal (`null`). |
+| 2 | `utils/__tests__/grade-converter.test.ts` | 18 | Unit | Functional / BVA / Regression | Rumus skor tertimbang (termasuk uji presisi floating-point `(60, 92, 36)` bobot `30/30/40 = 60`), batas BVA skala huruf UPI (`0, 45.99, 46, 56, 61, 66, 71, 76, 81, 86, 100`), penolakan `-1`, `101`, dan total bobot ≠ `100%`. |
+| 3 | `utils/__tests__/sk-docx-builder.test.ts` | 1 | Unit | Functional / Interface | Verifikasi generator `buildSkUsulanDocxBuffer` menghasilkan arsip OOXML `.docx` valid (signature ZIP `PK` `0x50 0x4B`). |
+| 4 | `features/penilaians/__tests__/rubrik-service.test.ts` | 3 | Integration | Security / RBAC / Regression | Pengujian `replaceMatakuliahRubrik` dengan Prisma Stub: tolak dosen non-pengampu (`403`), tolak ubah rubrik saat nilai sudah dipublikasikan (`409`), tolak total bobot ≠ 100% (`400`). |
+| 5 | `features/logbooks/__tests__/logbook-service.test.ts` | 2 | Integration | Functional / Regression | Pengujian `createMahasiswaLogbook` dengan Prisma Stub: tolak duplikasi `mingguKe` / `bulanKe` pada jenis catatan sama (`409`), tolak tanggal di luar periode magang (`400`). |
+| 6 | `features/pendataans/__tests__/pendataan.test.ts` | 4 | Unit & Integration | Functional / BVA | Validasi `pendataanMagangSchema` (valid, tanggal selesai < mulai, pernyataan belum dicentang) + mock query `PendataanMagang`. |
+| 7 | `features/lowongans/__tests__/lowongan.test.ts` | 9 | Unit & Integration | Functional / Recovery | Validasi `lowonganMagangSchema` (field wajib, tanggal, null/undefined, tipe data, panjang kolom) + simulasi error koneksi & duplikasi `P2002`. |
+| 8 | `features/logbooks/__tests__/logbook.test.ts` | 12 | Unit & Integration | Functional / Recovery | Validasi `logbookSchema` & `validasiLogbookSchema` + simulasi error koneksi & `P2025`. |
+| 9 | `features/berkas-akhirs/__tests__/berkas-akhir.test.ts` | 10 | Unit & Integration | Functional / Recovery | Validasi `berkasAkhirSchema` (5 wajib vs opsional, draf, batas URL 255 karakter) + simulasi error relasi `P2003`. |
+| 10 | `features/penilaians/__tests__/penilaian.test.ts` | 9 | Unit & Integration | Functional / Recovery | Validasi `penilaianKonversiSchema` (rentang skor 0–100, SKS 1–24, publikasi) + simulasi transaksi gagal & `P2002`. |
 
-| No | Suite (`describe`) | Nama Test Case (`it`) |
-|---|---|---|
-| 7 | `lowonganMagangSchema` | menerima payload lowongan magang yang valid |
-| 8 | `lowonganMagangSchema` | menolak payload jika input wajib kosong |
-| 9 | `lowonganMagangSchema` | menolak payload jika format batas tanggal tidak valid |
-| 10 | `lowonganMagangSchema` | menolak input null, undefined, dan payload kosong pada field wajib |
-| 11 | `lowonganMagangSchema` | menolak tipe data yang salah dan enum yang tidak valid |
-| 12 | `lowonganMagangSchema` | menolak string yang melebihi batas panjang kolom database |
-| 13 | `Prisma Mock untuk LowonganMagang` | memverifikasi prisma.lowonganMagang.create dan findMany dipanggil dengan parameter yang tepat |
-| 14 | `Prisma Mock untuk LowonganMagang` | menangani error koneksi database saat mengambil daftar lowongan |
-| 15 | `Prisma Mock untuk LowonganMagang` | menangani error duplikasi data (P2002) saat melamar lowongan |
+### B. API Automated Tests — Postman Collection (6 Test Cases)
 
-### 4. `features/logbooks/__tests__/logbook.test.ts` (12 test)
+File: `postman/sinergo-modul-magang.postman_collection.json`
 
-| No | Suite (`describe`) | Nama Test Case (`it`) |
-|---|---|---|
-| 16 | `logbookSchema` | menerima payload logbook kegiatan yang valid |
-| 17 | `logbookSchema` | menolak payload jika deskripsi kegiatan atau bukti foto kosong |
-| 18 | `logbookSchema` | menolak payload jika format tanggal tidak valid atau mingguKe kurang dari 1 |
-| 19 | `logbookSchema` | menolak input null atau undefined pada payload maupun field wajib |
-| 20 | `logbookSchema` | menolak tipe data salah, bilangan desimal, dan mingguKe melebihi batas |
-| 21 | `logbookSchema` | menolak URL atau nama file bukti yang terlalu panjang |
-| 22 | `validasiLogbookSchema` | menolak status PERLU_REVISI jika catatan pembimbing kosong |
-| 23 | `validasiLogbookSchema` | menerima status TERVALIDASI tanpa catatan pembimbing |
-| 24 | `validasiLogbookSchema` | menolak status validasi null atau tipe catatanPembimbing yang salah |
-| 25 | `Prisma Mock untuk Logbook` | memverifikasi prisma.logbook.create dan update dipanggil dengan parameter yang tepat |
-| 26 | `Prisma Mock untuk Logbook` | menangani error koneksi database saat menyimpan logbook baru |
-| 27 | `Prisma Mock untuk Logbook` | menangani error data tidak ditemukan (P2025) saat validasi logbook |
+| ID | Endpoint | Level | Objective | Expected Result |
+| :--- | :--- | :--- | :--- | :--- |
+| `API-01` | `GET {{baseUrl}}/api/health` | API / Integration | Interface / Availability | Status `200 OK`, `Content-Type: application/json`, `success: true`. |
+| `API-02` | `GET {{baseUrl}}/api/profiles/me` (tanpa sesi) | API / Integration | Security | Status `401 Unauthorized`, `success: false`. |
+| `API-03` | `GET {{baseUrl}}/api/pendataans` (tanpa sesi) | API / Integration | Security | Status `401 Unauthorized`, `data: null`. |
+| `API-04` | `GET {{baseUrl}}/api/logbooks` (tanpa sesi) | API / Integration | Security | Status `401 Unauthorized`, `success: false`. |
+| `API-05` | `GET {{baseUrl}}/api/penilaians` (tanpa sesi) | API / Integration | Security | Status `401 Unauthorized`, `success: false`. |
+| `API-06` | `GET {{baseUrl}}/api/sks/usulan-docx` (tanpa sesi) | API / Integration | Security | Status `401 Unauthorized`, dokumen SK tidak bocor tanpa autentikasi. |
 
-### 5. `features/berkas-akhirs/__tests__/berkas-akhir.test.ts` (10 test)
+### C. System / UI E2E Tests — Cypress (6 Test Cases)
 
-| No | Suite (`describe`) | Nama Test Case (`it`) |
-|---|---|---|
-| 28 | `berkasAkhirSchema` | menerima payload LENGKAP_DIKIRIM jika 5 dokumen wajib terisi tanpa sertifikat opsional |
-| 29 | `berkasAkhirSchema` | menerima payload DRAF meskipun dokumen wajib belum lengkap |
-| 30 | `berkasAkhirSchema` | menolak payload LENGKAP_DIKIRIM jika salah satu dokumen wajib kosong |
-| 31 | `berkasAkhirSchema` | menolak payload jika nilaiInstansi di luar rentang 0-100 atau pendataanId tidak valid |
-| 32 | `berkasAkhirSchema` | menolak input null atau undefined pada payload maupun pendataanId |
-| 33 | `berkasAkhirSchema` | menolak tipe data salah dan nilaiInstansi negatif |
-| 34 | `berkasAkhirSchema` | menolak URL berkas yang melebihi batas 255 karakter |
-| 35 | `Prisma Mock untuk BerkasAkhir` | memverifikasi prisma.berkasAkhir.upsert dan findUnique dipanggil dengan parameter yang tepat |
-| 36 | `Prisma Mock untuk BerkasAkhir` | menangani error koneksi database saat membaca berkas akhir |
-| 37 | `Prisma Mock untuk BerkasAkhir` | menangani error constraint relasi (P2003) saat menyimpan berkas akhir |
+File: `cypress/e2e/sinergo-magang.cy.js`
 
-### 6. `features/penilaians/__tests__/penilaian.test.ts` (9 test)
+| ID | Skenario | Level | Objective | Expected Result |
+| :--- | :--- | :--- | :--- | :--- |
+| `E2E-01` | Kunjungi `/sso/login` | System / E2E | Functional | Menampilkan portal login dan tombol autentikasi SSO SACIBIRU. |
+| `E2E-02` | Akses `/mahasiswa` tanpa login | System / E2E | Security | Redirect otomatis ke `/sso/login`. |
+| `E2E-03` | Akses `/dosen/bimbingan` tanpa login | System / E2E | Security | Redirect otomatis ke `/sso/login`. |
+| `E2E-04` | Akses `/admin/verifikasis` tanpa login | System / E2E | Security | Redirect otomatis ke `/sso/login`. |
+| `E2E-05` | Akses `/kaprodi/verifikasis` tanpa login | System / E2E | Security | Redirect otomatis ke `/sso/login`. |
+| `E2E-06` | Kunjungi `/akses-ditolak` | System / E2E | Functional | Menampilkan pesan penolakan akses & tombol kembali/ganti akun. |
 
-| No | Suite (`describe`) | Nama Test Case (`it`) |
-|---|---|---|
-| 38 | `penilaianKonversiSchema` | menerima payload penilaian konversi yang valid dan lengkap untuk publikasi |
-| 39 | `penilaianKonversiSchema` | menolak payload jika skor rubrik di luar rentang 0-100 atau SKS tidak valid |
-| 40 | `penilaianKonversiSchema` | menolak publikasi jika nilai akhir, nilai huruf, atau rubrik belum diisi |
-| 41 | `penilaianKonversiSchema` | menolak input null atau undefined pada payload maupun field wajib |
-| 42 | `penilaianKonversiSchema` | menolak tipe data salah, bilangan desimal pada SKS, dan enum tidak valid |
-| 43 | `penilaianKonversiSchema` | menolak nilaiHuruf yang melebihi 3 karakter dan sksKonversi di atas 24 |
-| 44 | `Prisma Mock untuk KonversiMataKuliah` | memverifikasi prisma.konversiMataKuliah.upsert dan nilaiRubrikMahasiswa.create dipanggil dengan parameter yang tepat |
-| 45 | `Prisma Mock untuk KonversiMataKuliah` | menangani error koneksi database saat transaksi penilaian konversi gagal |
-| 46 | `Prisma Mock untuk KonversiMataKuliah` | menangani error duplikasi skor komponen rubrik (P2002) |
+---
+
+## 3. Tutorial Penggunaan Alat Testing
+
+### A. Menjalankan Unit & Integration Test (Vitest)
+```bash
+npm install
+npm test
+```
+Untuk menjalankan satu file test spesifik:
+```bash
+npx vitest run utils/__tests__/grade-converter.test.ts
+npx vitest run features/logbooks/__tests__/logbook-service.test.ts
+```
+
+### B. Menjalankan API Test (Postman / Postman CLI)
+1. **Melalui Aplikasi Desktop Postman:**
+   - Klik **Import** → pilih file `postman/sinergo-modul-magang.postman_collection.json`.
+   - Sesuaikan variabel `baseUrl` (`http://localhost:3000` untuk lokal atau `https://sinergo-modul-magang.vercel.app` untuk production).
+   - Klik kanan koleksi → **Run collection** → amati hasil 6 skenario (`API-01` s.d. `API-06`).
+2. **Melalui Terminal (Postman CLI):**
+   ```bash
+   npm install -g postman-cli
+   postman collection run postman/sinergo-modul-magang.postman_collection.json
+   ```
+
+### C. Menjalankan System / UI E2E Test (Cypress)
+1. Jalankan server aplikasi di Terminal 1:
+   ```bash
+   npm run dev
+   ```
+2. Jalankan Cypress di Terminal 2 (pastikan `cypress` terpasang via `npx cypress open` atau `npx cypress run`):
+   ```bash
+   npx cypress open
+   # atau mode headless otomatis:
+   npx cypress run --browser chrome
+   ```
+
+### D. Menjalankan Pipeline CI (GitHub Actions)
+- Workflow otomatis berada di `.github/workflows/ci-testing.yml`.
+- Berjalan otomatis pada setiap `push` / `pull_request` ke branch `dev` dan `main`, atau manual melalui tab **Actions → CI Automated Testing Pipeline → Run workflow**.
+- Menerapkan **Quality Gate** bertahap: `1. Unit & Integration Test (Vitest)` → `2. Typecheck & Lint` → `3. Production Build Gate`. Jika tahap 1 gagal, tahap 2 dan 3 otomatis dilewati.
+
+---
+
+## 4. Analisis Kegagalan (Failure Analysis) yang Ditemukan & Diperbaiki
+
+Selama proses audit dan eksekusi automated testing, ditemukan beberapa kegagalan nyata beserta perbaikannya:
+
+| No | Kasus Kegagalan | Akar Masalah (Root Cause) | Perbaikan yang Dilakukan | Status |
+| :---: | :--- | :--- | :--- | :---: |
+| 1 | `tsc --noEmit` gagal pada `features/pendataans/components/pendataan-stepper.tsx` baris 95–96 | Properti animasi `pathLength` dipakai pada `<motion.polyline>`, padahal Framer Motion hanya mengetik `pathLength` pada `<motion.path>`. | Mengubah `<motion.polyline points="20 6 9 17 4 12" />` menjadi `<motion.path d="M20 6L9 17l-5-5" />`. | **Fixed** |
+| 2 | `tests/mocks/prisma-mock.ts` error tipe `unknown` & kurang model baru | Model `storedFile` dan method `deleteMany` / `updateMany` / `createMany` belum didaftarkan di mock Prisma. | Menambahkan `storedFile` dan method batch ke `PrismaDelegateMock` serta typing eksplisit di `resetPrismaMock()`. | **Fixed** |
+| 3 | `logbook-service.test.ts` gagal (`Expected status 409, Received 400`) | Stub test awal me-mock `prismaMock.pendataanMagang.findFirst`, padahal kode produksi `createMahasiswaLogbook` memanggil `prisma.pendataanMagang.findUnique`. | Menyesuaikan stub ke `prismaMock.pendataanMagang.findUnique` sehingga alur validasi duplikasi `409` teruji akurat. | **Fixed** |
+| 4 | Kesenjangan cakupan (*shadow schema gap*) | 6 file test awal hanya menguji skema duplikat dan mock Prisma langsung tanpa memanggil aturan bisnis produksi. | Menambahkan 4 suite baru (`grade-converter.test.ts`, `sk-docx-builder.test.ts`, `rubrik-service.test.ts`, `logbook-service.test.ts`) yang langsung menguji fungsi & service produksi. | **Fixed** |
+
+---
+
+## 5. Hasil Verifikasi Akhir
+- **Vitest (`npm test`):** `10 passed (10)` test files · **`70 passed (70)`** tests.
+- **TypeScript (`npm run typecheck`):** Lulus (`0` error).
+- **ESLint (`npm run lint`):** Lulus (`0` error).
+- **Production Build (`npm run build`):** Lulus (`0` error).
