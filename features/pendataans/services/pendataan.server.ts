@@ -19,6 +19,7 @@ import type {
 } from "@/features/pendataans/types/pendataan.type";
 import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
+import { deleteStoredFileByUrl } from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
 import { resolveKategoriAnalitikMbkm } from "@/utils/grade-converter";
 
@@ -347,12 +348,19 @@ export async function saveOrSubmitMahasiswaPendataan(
   const mkSksMap = new Map(matakuliahs.map((mk) => [mk.id, mk.sks]));
   const kategoriAnalitik = resolveKategoriAnalitikMbkm(input.jenisProgram);
 
-  const savedId = await prisma.$transaction(async (tx) => {
+  const { savedId, staleLoaUrl } = await prisma.$transaction(async (tx) => {
     const existing = await tx.pendataanMagang.findUnique({
       where: {
         mahasiswaId_semesterId: {
           mahasiswaId,
           semesterId: semester.id,
+        },
+      },
+      include: {
+        berkasAkhir: {
+          select: {
+            loaUrl: true,
+          },
         },
       },
     });
@@ -508,8 +516,24 @@ export async function saveOrSubmitMahasiswaPendataan(
       }
     }
 
-    return pendataan.id;
+    const previousLoaUrl = existing?.fileLoaAwalUrl ?? null;
+    const isOldLoaReplaced =
+      Boolean(previousLoaUrl) && previousLoaUrl !== input.fileLoaAwalUrl;
+    const oldLoaStillUsedInBerkas =
+      isOldLoaReplaced &&
+      existing?.berkasAkhir?.loaUrl === previousLoaUrl &&
+      !(mode === "SUBMIT" && isPdfFileUrl(input.fileLoaAwalUrl));
+
+    return {
+      savedId: pendataan.id,
+      staleLoaUrl:
+        isOldLoaReplaced && !oldLoaStillUsedInBerkas ? previousLoaUrl : null,
+    };
   });
+
+  if (staleLoaUrl) {
+    await deleteStoredFileByUrl(staleLoaUrl);
+  }
 
   const fullRow = await prisma.pendataanMagang.findUniqueOrThrow({
     where: { id: savedId },

@@ -21,7 +21,7 @@ import type {
 } from "@/features/pendataans/types/sk.type";
 import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
-import { readStoredLocalFile } from "@/libs/storage";
+import { deleteStoredFileByUrl, readStoredLocalFile } from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
 import { buildOfficialSkPdfBuffer } from "@/utils/sk-pdf-builder";
 
@@ -557,7 +557,7 @@ export async function upsertDokumenSkFromKampus(
     );
   }
 
-  const savedId = await prisma.$transaction(async (tx) => {
+  const { savedId, previousFileSkUrl } = await prisma.$transaction(async (tx) => {
     const pendataan = await tx.pendataanMagang.findUnique({
       where: { id: input.pendataanId },
       select: {
@@ -576,6 +576,18 @@ export async function upsertDokumenSkFromKampus(
         "Dokumen SK hanya dapat dicatat untuk mahasiswa dengan pendataan berstatus Terverifikasi.",
       );
     }
+
+    const existingSk = await tx.dokumenSk.findUnique({
+      where: {
+        pendataanId_jenisSk: {
+          pendataanId: input.pendataanId,
+          jenisSk: input.jenisSk,
+        },
+      },
+      select: {
+        fileSkUrl: true,
+      },
+    });
 
     const now = new Date();
     const upserted = await tx.dokumenSk.upsert({
@@ -605,8 +617,15 @@ export async function upsertDokumenSkFromKampus(
       },
     });
 
-    return upserted.id;
+    return {
+      savedId: upserted.id,
+      previousFileSkUrl: existingSk?.fileSkUrl ?? null,
+    };
   });
+
+  if (previousFileSkUrl && previousFileSkUrl !== input.fileSkUrl) {
+    await deleteStoredFileByUrl(previousFileSkUrl);
+  }
 
   const savedRow = await prisma.dokumenSk.findUniqueOrThrow({
     where: { id: savedId },

@@ -17,6 +17,7 @@ import type {
 } from "@/features/logbooks/types/logbook.type";
 import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
+import { deleteStoredFileByUrl } from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
 
 const logbookDetailInclude = {
@@ -656,6 +657,14 @@ export async function updateMahasiswaLogbook(
     include: logbookDetailInclude,
   });
 
+  if (
+    input.fotoBuktiUrl !== undefined &&
+    existing.fotoBuktiUrl &&
+    input.fotoBuktiUrl !== existing.fotoBuktiUrl
+  ) {
+    await deleteStoredFileByUrl(existing.fotoBuktiUrl);
+  }
+
   return mapLogbookItemDto(updated);
 }
 
@@ -700,6 +709,8 @@ export async function deleteMahasiswaLogbook(
   await prisma.logbook.delete({
     where: { id: logbookId },
   });
+
+  await deleteStoredFileByUrl(existing.fotoBuktiUrl);
 }
 
 export async function validateLogbookByPembimbing(

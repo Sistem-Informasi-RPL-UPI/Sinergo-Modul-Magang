@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
+import { del, put } from "@vercel/blob";
 import type { RoleUserType, UploadCategoryType } from "@/types";
 import { prisma } from "@/libs/prisma";
 import { ApiHttpError } from "@/utils/api-error";
@@ -67,6 +68,25 @@ const EXT_TO_MIME: Record<string, SupportedMimeType> = {
 };
 
 const SAFE_STORED_FILENAME_REGEX = /^[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
+const LEGACY_UPLOAD_URL_REGEX =
+  /^\/api\/uploads\/([a-z-]+)\/([0-9a-f-]{36}\.(pdf|jpg|png|webp))$/i;
+
+function getVercelBlobToken(): string | null {
+  const token = process.env.BLOB_READ_WRITE_TOKEN?.trim();
+  return token && token.length > 0 ? token : null;
+}
+
+function isManagedVercelBlobUrl(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    return (
+      parsed.protocol === "https:" &&
+      parsed.hostname.toLowerCase().endsWith(".blob.vercel-storage.com")
+    );
+  } catch {
+    return false;
+  }
+}
 
 // Deteksi tipe berkas asli dari magic bytes biner untuk mencegah penyamaran ekstensi file berbahaya.
 function detectMimeFromSignature(buffer: Buffer): SupportedMimeType | null {
@@ -174,6 +194,25 @@ export async function saveUploadedFile(params: {
   const ext = MIME_TO_EXT[detectedMime];
   const storedFileName = `${randomUUID()}.${ext}`;
   const originalName = sanitizeOriginalFilename(file.name);
+  const blobToken = getVercelBlobToken();
+
+  if (blobToken) {
+    const uploaded = await put(`${category}/${storedFileName}`, buffer, {
+      access: "public",
+      contentType: detectedMime,
+      addRandomSuffix: false,
+      token: blobToken,
+    });
+
+    return {
+      fileUrl: uploaded.url,
+      fileName: storedFileName,
+      originalName,
+      mimeType: detectedMime,
+      sizeBytes: buffer.byteLength,
+      category,
+    };
+  }
 
   await prisma.storedFile.create({
     data: {
@@ -194,6 +233,59 @@ export async function saveUploadedFile(params: {
     sizeBytes: buffer.byteLength,
     category,
   };
+}
+
+// Hapus berkas lama secara best-effort (Vercel Blob maupun sisa stored_files MySQL) agar storage dan DB tetap bersih.
+export async function deleteStoredFileByUrl(
+  rawUrl: string | null | undefined,
+): Promise<void> {
+  const normalized = rawUrl?.trim();
+  if (!normalized) {
+    return;
+  }
+
+  try {
+    if (isManagedVercelBlobUrl(normalized)) {
+      const blobToken = getVercelBlobToken();
+      if (blobToken) {
+        await del(normalized, { token: blobToken });
+      }
+      return;
+    }
+
+    const legacyMatch = LEGACY_UPLOAD_URL_REGEX.exec(normalized);
+    if (legacyMatch?.[1] && legacyMatch[2]) {
+      const categoryParsed = uploadCategorySchema.safeParse(legacyMatch[1]);
+      if (categoryParsed.success) {
+        await prisma.storedFile.deleteMany({
+          where: {
+            category: categoryParsed.data,
+            fileName: legacyMatch[2],
+          },
+        });
+      }
+    }
+  } catch (error: unknown) {
+    console.warn("[storage] Gagal menghapus berkas lama:", normalized, error);
+  }
+}
+
+export async function deleteStoredFilesByUrls(
+  urls: Array<string | null | undefined>,
+): Promise<void> {
+  const uniqueUrls = Array.from(
+    new Set(
+      urls
+        .map((url) => url?.trim())
+        .filter((url): url is string => Boolean(url && url.length > 0)),
+    ),
+  );
+
+  if (uniqueUrls.length === 0) {
+    return;
+  }
+
+  await Promise.allSettled(uniqueUrls.map((url) => deleteStoredFileByUrl(url)));
 }
 
 export async function readStoredLocalFile(params: {

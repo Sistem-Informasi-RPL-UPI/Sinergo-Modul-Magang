@@ -17,6 +17,7 @@ import type {
 } from "@/features/berkas-akhirs/types/berkas-akhir.type";
 import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
+import { deleteStoredFilesByUrls } from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
 
 interface RawBerkasSnapshot {
@@ -582,6 +583,33 @@ function mergeBerkasDraftFields(
   };
 }
 
+function collectReplacedBerkasUrls(
+  previous: RawBerkasSnapshot,
+  next: RawBerkasSnapshot,
+  protectedLoaUrl: string | null,
+): string[] {
+  const pairs: Array<[string | null, string | null]> = [
+    [previous.loaUrl, next.loaUrl],
+    [previous.rubrikKonversiUrl, next.rubrikKonversiUrl],
+    [previous.laporanAkhirUrl, next.laporanAkhirUrl],
+    [previous.drafPksUrl, next.drafPksUrl],
+    [previous.transkripInstansiUrl, next.transkripInstansiUrl],
+    [previous.sertifikatUrl, next.sertifikatUrl],
+  ];
+
+  return pairs
+    .filter(([oldUrl, newUrl]) => {
+      if (!oldUrl || oldUrl === newUrl) {
+        return false;
+      }
+      if (protectedLoaUrl && oldUrl === protectedLoaUrl) {
+        return false;
+      }
+      return true;
+    })
+    .map(([oldUrl]) => oldUrl as string);
+}
+
 export async function saveMahasiswaBerkasAkhirDraft(
   context: ApiAuthContext,
   input: ParsedUpdateBerkasAkhirDraft,
@@ -672,6 +700,15 @@ export async function saveMahasiswaBerkasAkhirDraft(
     },
   });
 
+  const replacedUrls = collectReplacedBerkasUrls(
+    baseSnapshot,
+    merged,
+    pendataan.fileLoaAwalUrl,
+  );
+  if (replacedUrls.length > 0) {
+    await deleteStoredFilesByUrls(replacedUrls);
+  }
+
   return {
     pendataan: {
       id: pendataan.id,
@@ -710,7 +747,7 @@ export async function submitMahasiswaBerkasAkhir(
     context.mahasiswa.id,
   );
 
-  const saved = await prisma.$transaction(async (tx) => {
+  const { saved, replacedUrls } = await prisma.$transaction(async (tx) => {
     const existing = await tx.berkasAkhir.findUnique({
       where: { pendataanId: pendataan.id },
     });
@@ -811,8 +848,19 @@ export async function submitMahasiswaBerkasAkhir(
       });
     }
 
-    return finalized;
+    return {
+      saved: finalized,
+      replacedUrls: collectReplacedBerkasUrls(
+        baseSnapshot,
+        merged,
+        pendataan.fileLoaAwalUrl,
+      ),
+    };
   });
+
+  if (replacedUrls.length > 0) {
+    await deleteStoredFilesByUrls(replacedUrls);
+  }
 
   return {
     pendataan: {

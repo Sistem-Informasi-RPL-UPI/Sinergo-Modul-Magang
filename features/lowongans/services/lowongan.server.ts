@@ -22,6 +22,7 @@ import type {
 } from "@/features/lowongans/types/lowongan.type";
 import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
+import { deleteStoredFileByUrl } from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
 import { resolveKategoriAnalitikMbkm } from "@/utils/grade-converter";
 
@@ -399,13 +400,21 @@ export async function updateLowonganRecord(
     },
   });
 
+  if (
+    input.logoUrl !== undefined &&
+    existing.logoUrl &&
+    input.logoUrl !== existing.logoUrl
+  ) {
+    await deleteStoredFileByUrl(existing.logoUrl);
+  }
+
   return getLowonganDetail(context, lowonganId);
 }
 
 export async function deleteLowonganRecord(lowonganId: string): Promise<void> {
   const existing = await prisma.lowonganMagang.findUnique({
     where: { id: lowonganId },
-    select: { id: true },
+    select: { id: true, logoUrl: true },
   });
 
   if (!existing) {
@@ -415,6 +424,8 @@ export async function deleteLowonganRecord(lowonganId: string): Promise<void> {
   await prisma.lowonganMagang.delete({
     where: { id: lowonganId },
   });
+
+  await deleteStoredFileByUrl(existing.logoUrl);
 }
 
 export async function recordMinatLowongan(
