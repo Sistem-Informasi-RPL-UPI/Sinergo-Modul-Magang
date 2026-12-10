@@ -264,7 +264,7 @@ export function NotificationBell() {
           : "Belum ada notifikasi baru saat ini.";
 
   return (
-    <div ref={containerRef} className="relative">
+    <div ref={containerRef} className="sm:relative">
       <button
         type="button"
         onClick={() => setOpen((prev) => !prev)}
@@ -300,29 +300,29 @@ export function NotificationBell() {
         <div
           role="dialog"
           aria-label="Panel notifikasi"
-          className="popover-enter absolute right-0 z-50 mt-3 w-[340px] max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-[22px] border border-slate-200/80 bg-white shadow-[0_20px_50px_rgba(15,23,42,0.14)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/75 sm:w-[400px]"
+          className="popover-enter absolute inset-x-0 top-full z-50 mt-2 flex max-h-[calc(100dvh-5.5rem)] w-auto flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-white shadow-[0_20px_50px_rgba(15,23,42,0.14)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/75 sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:max-h-none sm:w-[400px] sm:max-w-[calc(100vw-2rem)]"
         >
-          <div className="border-b border-slate-100 bg-slate-50/60 px-4 pb-3 pt-4 dark:border-slate-800 dark:bg-slate-900/80">
+          <div className="shrink-0 border-b border-slate-100 bg-slate-50/60 px-3.5 pb-3 pt-3.5 dark:border-slate-800 dark:bg-slate-900/80 sm:px-4 sm:pt-4">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2">
                 <h3 className="font-heading text-[14px] font-bold text-[#14213D] dark:text-slate-100">
                   Notifikasi
                 </h3>
                 {badgeCount > 0 ? (
-                  <span className="inline-flex items-center rounded-full bg-rose-50 px-2 py-0.5 text-[10.5px] font-bold text-rose-600 dark:bg-rose-950/70 dark:text-rose-300">
+                  <span className="inline-flex shrink-0 items-center rounded-full bg-rose-50 px-2 py-0.5 text-[10.5px] font-bold text-rose-600 dark:bg-rose-950/70 dark:text-rose-300">
                     {badgeCount} baru
                   </span>
                 ) : null}
               </div>
 
-              <div className="flex items-center gap-1">
+              <div className="flex shrink-0 items-center gap-1">
                 {badgeCount > 0 ? (
                   <button
                     type="button"
                     onClick={handleMarkAllRead}
-                    className="inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-[#0300B7] transition-colors hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/50"
+                    className="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-semibold text-[#0300B7] transition-colors hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-950/50 sm:px-2.5"
                   >
-                    <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                    <CheckCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Tandai dibaca</span>
                   </button>
                 ) : null}
@@ -375,7 +375,7 @@ export function NotificationBell() {
             </div>
           </div>
 
-          <div className="notif-list-scroll max-h-[360px] overflow-y-auto">
+          <div className="notif-list-scroll min-h-0 flex-1 overflow-y-auto sm:max-h-[360px]">
             {isLoading ? (
               <div className="space-y-3 p-4">
                 {[0, 1, 2].map((idx) => (
@@ -466,7 +466,7 @@ export function NotificationBell() {
                             <span className="text-[10.5px] font-medium text-slate-400 dark:text-slate-400">
                               {formatNotificationTime(item.timestamp)}
                             </span>
-                            <span className="inline-flex items-center gap-0.5 text-[10.5px] font-semibold text-[#0300B7] opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:opacity-100 dark:text-blue-400">
+                            <span className="inline-flex items-center gap-0.5 text-[10.5px] font-semibold text-[#0300B7] opacity-80 transition-all duration-200 sm:opacity-0 sm:group-hover:translate-x-0.5 sm:group-hover:opacity-100 dark:text-blue-400">
                               <span>Buka</span>
                               <ChevronRight
                                 className="h-3 w-3"
@@ -484,7 +484,7 @@ export function NotificationBell() {
           </div>
 
           {items.length > 0 ? (
-            <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-4 py-2.5 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-400">
+            <div className="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-900/90 dark:text-slate-400 sm:px-4">
               <span>
                 Menampilkan{" "}
                 <strong className="font-semibold text-slate-700 dark:text-slate-200">

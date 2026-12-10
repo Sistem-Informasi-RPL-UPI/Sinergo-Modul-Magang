@@ -217,7 +217,7 @@ export function MahasiswaLogbooksView() {
     [items, previewLogbookId],
   );
   const { ref: stickyFormRef, maxHeightPx: stickyFormMaxHeight } =
-    useAdaptiveStickyMaxHeight<HTMLDivElement>();
+    useAdaptiveStickyMaxHeight<HTMLFormElement>();
 
   const deletingItem = useMemo(
     () => items.find((item) => item.id === deletingLogbookId) ?? null,
@@ -778,14 +778,33 @@ export function MahasiswaLogbooksView() {
         <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
           {/* Left Card: Catat Kegiatan */}
           <div className="min-w-0 lg:h-full">
-            <div
+            <form
               ref={stickyFormRef}
               style={
                 stickyFormMaxHeight
                   ? { maxHeight: `${stickyFormMaxHeight}px` }
                   : undefined
               }
-              className="relative lg:sticky lg:top-[106px] lg:h-full lg:min-h-fit"
+              onSubmit={(event) => {
+                void handleSubmit(onValidSubmit)(event);
+              }}
+              onPointerDownCapture={() => {
+                if (isFormHighlighted) {
+                  setIsFormHighlighted(false);
+                }
+              }}
+              onFocusCapture={() => {
+                if (isFormHighlighted) {
+                  setIsFormHighlighted(false);
+                }
+              }}
+              noValidate
+              className={cn(
+                "relative flex flex-col rounded-[20px] border bg-white p-6 transition-all duration-300 lg:sticky lg:top-[106px] lg:h-full lg:min-h-fit dark:bg-slate-900",
+                isFormHighlighted
+                  ? "border-brand-royal ring-4 ring-brand-royal/15 shadow-[0_12px_32px_rgba(0,0,163,0.14)] dark:border-blue-400 dark:ring-blue-400/20"
+                  : "border-[#E1E5F2]/85 shadow-[0_10px_18px_rgba(32,45,104,0.07)] dark:border-slate-800",
+              )}
             >
               {isFormHighlighted ? (
                 <div
@@ -799,28 +818,6 @@ export function MahasiswaLogbooksView() {
                   />
                 </div>
               ) : null}
-              <form
-                onSubmit={(event) => {
-                  void handleSubmit(onValidSubmit)(event);
-                }}
-                onPointerDownCapture={() => {
-                  if (isFormHighlighted) {
-                    setIsFormHighlighted(false);
-                  }
-                }}
-                onFocusCapture={() => {
-                  if (isFormHighlighted) {
-                    setIsFormHighlighted(false);
-                  }
-                }}
-                noValidate
-                className={cn(
-                  "flex flex-col rounded-[20px] border bg-white p-6 transition-all duration-300 lg:h-full dark:bg-slate-900",
-                  isFormHighlighted
-                    ? "border-brand-royal ring-4 ring-brand-royal/15 shadow-[0_12px_32px_rgba(0,0,163,0.14)] dark:border-blue-400 dark:ring-blue-400/20"
-                    : "border-[#E1E5F2]/85 shadow-[0_10px_18px_rgba(32,45,104,0.07)] dark:border-slate-800",
-                )}
-              >
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div
@@ -1232,8 +1229,7 @@ export function MahasiswaLogbooksView() {
                     : "Simpan kegiatan"}
               </button>
             </div>
-              </form>
-            </div>
+            </form>
           </div>
 
           {/* Right Card: Riwayat Kegiatan */}

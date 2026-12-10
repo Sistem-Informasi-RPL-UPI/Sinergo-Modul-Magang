@@ -34,23 +34,28 @@ export function AppSidebar({
 
   return (
     <>
-      {isMobileOpen ? (
-        <div
-          className="fixed inset-0 z-40 bg-slate-900/45 lg:hidden"
-          onClick={onCloseMobile}
-          aria-hidden="true"
-        />
-      ) : null}
+      <div
+        className={cn(
+          "fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[3px] transition-opacity duration-300 lg:hidden",
+          isMobileOpen
+            ? "pointer-events-auto opacity-100"
+            : "pointer-events-none opacity-0",
+        )}
+        onClick={onCloseMobile}
+        aria-hidden="true"
+      />
 
       <aside
         aria-label={`Navigasi ${roleLabel}`}
         className={cn(
-          "fixed inset-y-0 left-0 z-50 h-full w-[256px] flex-shrink-0 flex-col overflow-y-auto rounded-r-[24px] border border-transparent bg-white p-4 shadow-card transition-transform duration-300 dark:border-slate-800 dark:border-r dark:border-r-slate-800 dark:bg-slate-900 dark:shadow-none lg:static lg:my-4 lg:flex lg:h-[calc(100%-2rem)] lg:rounded-[24px] lg:translate-x-0",
-          isMobileOpen ? "flex translate-x-0" : "hidden -translate-x-[120%]",
+          "fixed inset-y-0 left-0 z-[60] flex h-full w-[264px] flex-shrink-0 flex-col overflow-y-auto rounded-r-[24px] border border-transparent bg-white p-4 shadow-[12px_0_32px_rgba(15,23,42,0.16)] transition-transform duration-300 ease-out dark:border-slate-800 dark:border-r dark:border-r-slate-800 dark:bg-slate-900 dark:shadow-none lg:static lg:z-auto lg:my-4 lg:h-[calc(100%-2rem)] lg:w-[256px] lg:rounded-[24px] lg:shadow-card lg:translate-x-0 lg:pointer-events-auto",
+          isMobileOpen
+            ? "pointer-events-auto translate-x-0"
+            : "pointer-events-none -translate-x-full",
         )}
       >
         <div className="flex flex-1 flex-col">
-          <div className="flex items-center justify-between gap-2 px-2 pb-5 pt-1">
+          <div className="flex items-center justify-between gap-2 px-1.5 pb-5 pt-1">
             <Link
               href={homeHref}
               onClick={onCloseMobile}
@@ -96,9 +101,9 @@ export function AppSidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Tutup menu navigasi"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-brand-muted transition-colors hover:bg-brand-soft hover:text-brand-ink dark:text-slate-300 dark:hover:bg-white/[0.06] dark:hover:text-white lg:hidden"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-slate-50/80 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700/70 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden"
             >
-              <CloseCrossIcon />
+              <CloseCrossIcon className="h-4 w-4" />
             </button>
           </div>
 

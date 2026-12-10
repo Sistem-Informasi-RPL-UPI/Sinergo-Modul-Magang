@@ -113,7 +113,7 @@ export function RoleShell({
 
             <main
               id="main-content"
-              className="min-w-0 flex-1 px-2 pb-6 pt-4 sm:px-4 md:px-6 md:pb-8 md:pt-5"
+              className="min-w-0 flex-1 px-5 pb-6 pt-4 md:px-6 md:pb-8 md:pt-5"
             >
               {children}
             </main>
