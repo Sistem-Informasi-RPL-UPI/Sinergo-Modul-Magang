@@ -155,7 +155,7 @@ export function MahasiswaBerandaView() {
           <div
             role="tablist"
             aria-label="Kategori sumber lowongan"
-            className="flex flex-wrap items-center gap-2.5"
+            className="notif-tabs-scroll flex w-full flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:w-auto sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:pb-0"
           >
             {FILTER_TABS.map((tab) => {
               const isActive = activeSource === tab.key;
@@ -169,7 +169,7 @@ export function MahasiswaBerandaView() {
                   aria-selected={isActive}
                   onClick={() => setActiveSource(tab.key)}
                   className={cn(
-                    "inline-flex min-h-[44px] items-center gap-2 rounded-full border px-[18px] py-2 text-[13px] font-semibold transition-colors duration-300",
+                    "inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 py-1.5 text-[12px] font-semibold transition-colors duration-300 sm:min-h-[44px] sm:gap-2 sm:px-[18px] sm:py-2 sm:text-[13px]",
                     isActive
                       ? "border-transparent bg-gradient-to-r from-brand-deep to-brand-royal text-white shadow-[0_4px_12px_rgba(11,19,184,0.22)] dark:from-blue-600 dark:to-blue-600 dark:text-slate-100"
                       : "border-brand-border bg-white text-brand-muted hover:border-brand-royal hover:text-brand-royal dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-500 dark:hover:text-blue-400",

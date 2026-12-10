@@ -15,6 +15,7 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { NotificationItemDto } from "@/app/api/notifications/route";
+import { ModalPortal } from "@/components/uis/modal-portal";
 import { apiClient } from "@/libs/axios";
 import type { ApiResponse } from "@/types";
 import { cn } from "@/utils/cn";
@@ -297,10 +298,20 @@ export function NotificationBell() {
       </button>
 
       {open ? (
+        <ModalPortal>
+          <div
+            aria-hidden="true"
+            onClick={() => setOpen(false)}
+            className="fixed inset-0 z-30 bg-slate-950/35 backdrop-blur-[2px] transition-opacity duration-200 sm:hidden"
+          />
+        </ModalPortal>
+      ) : null}
+
+      {open ? (
         <div
           role="dialog"
           aria-label="Panel notifikasi"
-          className="popover-enter absolute inset-x-0 top-full z-50 mt-2 flex max-h-[calc(100dvh-5.5rem)] w-auto flex-col overflow-hidden rounded-[22px] border border-slate-200/80 bg-white shadow-[0_20px_50px_rgba(15,23,42,0.14)] dark:border-slate-800 dark:bg-slate-900 dark:shadow-slate-950/75 sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:max-h-none sm:w-[400px] sm:max-w-[calc(100vw-2rem)]"
+          className="popover-enter absolute inset-x-0 top-full z-50 mt-2 flex max-h-[calc(100dvh-5.5rem)] w-auto flex-col overflow-hidden rounded-[22px] border border-slate-200/90 bg-white shadow-[0_24px_56px_rgba(15,23,42,0.22)] dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-slate-950/80 sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:max-h-none sm:w-[400px] sm:max-w-[calc(100vw-2rem)] sm:border-slate-200/80 sm:shadow-[0_20px_50px_rgba(15,23,42,0.14)]"
         >
           <div className="shrink-0 border-b border-slate-100 bg-slate-50/60 px-3.5 pb-3 pt-3.5 dark:border-slate-800 dark:bg-slate-900/80 sm:px-4 sm:pt-4">
             <div className="flex items-center justify-between gap-2">

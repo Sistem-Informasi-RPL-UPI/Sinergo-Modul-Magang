@@ -7,6 +7,7 @@ import {
   ErrorStateCard,
   LoadingStateCard,
 } from "@/components/uis/page-state";
+import { ResponsiveTableScroll } from "@/components/uis/responsive-table-scroll";
 import { StatusBadge } from "@/components/uis/status-badge";
 import { SkAutomationModal } from "@/features/pendataans/components/sk-automation-modal";
 import { VerifikasiPendataanDetailModal } from "@/features/pendataans/components/verifikasi-pendataan-detail-modal";
@@ -111,7 +112,7 @@ export function VerifikasiPendataanView({
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-heading text-[22px] font-medium tracking-tight text-slate-900 sm:text-[26px] md:text-[28px] dark:text-white">
             Verifikasi &amp; Penilaian
           </h1>
           <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
@@ -304,7 +305,7 @@ export function VerifikasiPendataanView({
               </div>
             ) : (
               <>
-                <div className="mt-5 overflow-x-auto">
+                <ResponsiveTableScroll className="mt-5">
                   <table className="w-full min-w-[900px] border-collapse text-left">
                     <thead>
                       <tr className="bg-brand-soft text-[11px] font-semibold text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
@@ -374,7 +375,7 @@ export function VerifikasiPendataanView({
                       })}
                     </tbody>
                   </table>
-                </div>
+                </ResponsiveTableScroll>
 
                 {pagination && pagination.totalPages > 1 ? (
                   <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">

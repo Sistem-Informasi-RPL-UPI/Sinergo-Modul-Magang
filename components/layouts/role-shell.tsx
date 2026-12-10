@@ -2,6 +2,7 @@
 
 import { signOut, useSession } from "next-auth/react";
 import { useEffect, useState, type ReactNode } from "react";
+import { AppFooter } from "@/components/layouts/app-footer";
 import { AppSidebar } from "@/components/layouts/app-sidebar";
 import { TopProfileHeader } from "@/components/layouts/top-profile-header";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
@@ -117,6 +118,8 @@ export function RoleShell({
             >
               {children}
             </main>
+
+            <AppFooter />
           </div>
         </div>
       </div>

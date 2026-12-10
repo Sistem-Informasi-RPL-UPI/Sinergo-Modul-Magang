@@ -25,7 +25,7 @@ export function HeroSearchBanner({
   return (
     <section
       aria-label="Pencarian Lowongan Magang"
-      className="relative flex items-center overflow-hidden rounded-[24px] bg-[linear-gradient(152.41deg,#0300A8_7.735%,#1816CA_55.072%,#4A4ADB_92.265%)] p-7 text-white shadow-[0_18px_36px_0_rgba(3,0,183,0.13)] md:min-h-[292px] md:px-[42px] md:py-7 md:pr-[310px] lg:pr-[340px]"
+      className="relative flex flex-col overflow-hidden rounded-[24px] bg-[linear-gradient(152.41deg,#0300A8_7.735%,#1816CA_55.072%,#4A4ADB_92.265%)] px-6 pb-0 pt-6 text-white shadow-[0_18px_36px_0_rgba(3,0,183,0.13)] md:min-h-[292px] md:flex-row md:items-center md:px-[42px] md:py-7 md:pr-[310px] lg:pr-[340px]"
     >
       <div
         aria-hidden="true"
@@ -122,69 +122,71 @@ export function HeroSearchBanner({
 
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 right-4 z-10 hidden h-[260px] w-[300px] origin-bottom-right md:block md:scale-90 lg:right-[38px] lg:scale-100"
+        className="pointer-events-none relative z-10 mx-auto mt-3 h-[176px] w-[204px] shrink-0 md:absolute md:bottom-0 md:right-4 md:mx-0 md:mt-0 md:h-[260px] md:w-[300px] lg:right-[38px]"
       >
-        <div className="absolute left-[60px] top-[70px] h-[240px] w-[240px] rounded-full border border-white/[0.18]" />
-        <div className="absolute left-[95px] top-[105px] h-[170px] w-[170px] rounded-full border border-white/[0.18]" />
+        <div className="absolute bottom-0 left-1/2 h-[260px] w-[300px] -translate-x-1/2 origin-bottom scale-[0.68] md:left-auto md:right-0 md:translate-x-0 md:origin-bottom-right md:scale-90 lg:scale-100">
+          <div className="absolute left-[60px] top-[70px] h-[240px] w-[240px] rounded-full border border-white/[0.18]" />
+          <div className="absolute left-[95px] top-[105px] h-[170px] w-[170px] rounded-full border border-white/[0.18]" />
 
-        <div className="absolute left-[31px] top-[54px] flex h-[138px] w-[157px] items-center justify-center">
-          <div className="flex h-[130px] w-[150px] -rotate-3 flex-col rounded-[18px] bg-white p-4 drop-shadow-[0_16px_16px_rgba(0,0,50,0.22)]">
-            <div className="flex items-center gap-1">
-              <span className="h-[5px] w-[5px] rounded-full bg-[#88CCF1]" />
-              <span className="h-[5px] w-[5px] rounded-full bg-[#88CCF1]" />
-              <span className="h-[5px] w-[5px] rounded-full bg-[#88CCF1]" />
-            </div>
-            <div className="flex items-center gap-2 pt-4">
-              <span className="h-[21px] w-[21px] shrink-0 rounded-[7px] bg-[#DCEEFF]" />
-              <div className="h-[7px] w-[72px] rounded-full bg-[#E7EAF4]" />
-            </div>
-            <div className="flex items-center gap-2 pt-[10px]">
-              <span className="h-[21px] w-[21px] shrink-0 rounded-[7px] bg-[#DCEEFF]" />
-              <div className="h-[7px] w-[72px] rounded-full bg-[#E7EAF4]" />
-            </div>
-            <div className="pl-[30px] pt-[13px]">
-              <div className="h-[15px] w-[65px] rounded-full bg-[#0300B7]" />
+          <div className="absolute left-[31px] top-[54px] flex h-[138px] w-[157px] items-center justify-center">
+            <div className="flex h-[130px] w-[150px] -rotate-3 flex-col rounded-[18px] bg-white p-4 drop-shadow-[0_16px_16px_rgba(0,0,50,0.22)]">
+              <div className="flex items-center gap-1">
+                <span className="h-[5px] w-[5px] rounded-full bg-[#88CCF1]" />
+                <span className="h-[5px] w-[5px] rounded-full bg-[#88CCF1]" />
+                <span className="h-[5px] w-[5px] rounded-full bg-[#88CCF1]" />
+              </div>
+              <div className="flex items-center gap-2 pt-4">
+                <span className="h-[21px] w-[21px] shrink-0 rounded-[7px] bg-[#DCEEFF]" />
+                <div className="h-[7px] w-[72px] rounded-full bg-[#E7EAF4]" />
+              </div>
+              <div className="flex items-center gap-2 pt-[10px]">
+                <span className="h-[21px] w-[21px] shrink-0 rounded-[7px] bg-[#DCEEFF]" />
+                <div className="h-[7px] w-[72px] rounded-full bg-[#E7EAF4]" />
+              </div>
+              <div className="pl-[30px] pt-[13px]">
+                <div className="h-[15px] w-[65px] rounded-full bg-[#0300B7]" />
+              </div>
             </div>
           </div>
-        </div>
 
-        <div className="absolute left-[247px] top-[28px] flex h-[46px] w-[46px] rotate-[9deg] items-center justify-center rounded-[16px] bg-[#88CCF1] text-[#091353] drop-shadow-[0_12px_10px_rgba(0,0,50,0.2)]">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-[21px] w-[21px]"
-          >
-            <rect x="2" y="7" width="20" height="14" rx="2" />
-            <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-          </svg>
-        </div>
+          <div className="absolute left-[247px] top-[28px] flex h-[46px] w-[46px] rotate-[9deg] items-center justify-center rounded-[16px] bg-[#88CCF1] text-[#091353] drop-shadow-[0_12px_10px_rgba(0,0,50,0.2)]">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-[21px] w-[21px]"
+            >
+              <rect x="2" y="7" width="20" height="14" rx="2" />
+              <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+            </svg>
+          </div>
 
-        <div className="absolute left-0 top-[143px] flex h-[46px] w-[46px] -rotate-[8deg] items-center justify-center rounded-[16px] bg-[#FFCE55] text-[#5E4600] drop-shadow-[0_12px_10px_rgba(0,0,50,0.2)]">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="h-5 w-5"
-          >
-            <polyline points="20 6 9 17 4 12" />
-          </svg>
-        </div>
+          <div className="absolute left-0 top-[143px] flex h-[46px] w-[46px] -rotate-[8deg] items-center justify-center rounded-[16px] bg-[#FFCE55] text-[#5E4600] drop-shadow-[0_12px_10px_rgba(0,0,50,0.2)]">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2.5}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-5 w-5"
+            >
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </div>
 
-        <Image
-          src="/assets/images/maskot.png"
-          alt="Maskot SI RPL UPI Portal Magang"
-          width={215}
-          height={260}
-          priority
-          className="absolute bottom-0 right-[-5px] z-10 h-[260px] w-[215px] object-contain object-bottom"
-        />
+          <Image
+            src="/assets/images/maskot.png"
+            alt="Maskot SI RPL UPI Portal Magang"
+            width={215}
+            height={260}
+            priority
+            className="absolute bottom-0 right-[-5px] z-10 h-[260px] w-[215px] object-contain object-bottom"
+          />
+        </div>
       </div>
     </section>
   );

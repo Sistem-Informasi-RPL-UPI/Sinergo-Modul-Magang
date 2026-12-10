@@ -232,17 +232,17 @@ export function LowonganFormModal({
   return (
     <ModalPortal>
       <div
-        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
+        className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[3px] sm:items-center sm:p-4 dark:bg-slate-950/75"
       role="dialog"
       aria-modal="true"
       aria-labelledby="lowongan-modal-title"
       onClick={onClose}
     >
       <div
-        className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-[24px] bg-white shadow-modal dark:border dark:border-slate-800 dark:bg-slate-900"
+        className="flex max-h-[92dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[26px] rounded-b-none bg-white shadow-modal sm:max-h-[90dvh] sm:rounded-[24px] dark:border dark:border-slate-800 dark:bg-slate-900"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 bg-gradient-to-r from-[#09198F] to-[#1D30C0] px-6 py-5 text-white">
+        <div className="flex shrink-0 items-start justify-between gap-4 bg-gradient-to-r from-[#09198F] to-[#1D30C0] px-5 py-4 text-white sm:px-6 sm:py-5">
           <div>
             <h2
               id="lowongan-modal-title"
@@ -264,7 +264,7 @@ export function LowonganFormModal({
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
           {isEditing && isLoadingDetail ? (
             <LoadingStateCard title="Memuat detail lowongan" rows={4} />
           ) : (

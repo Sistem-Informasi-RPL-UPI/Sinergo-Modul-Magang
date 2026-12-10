@@ -724,7 +724,7 @@ export function MahasiswaLogbooksView() {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-heading text-[22px] font-medium tracking-tight text-slate-900 sm:text-[26px] md:text-[28px] dark:text-white">
             Logbook Kegiatan
           </h1>
           <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
@@ -736,7 +736,7 @@ export function MahasiswaLogbooksView() {
           <button
             type="button"
             onClick={() => startNewLogbook({ highlight: true })}
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-5 py-2.5 text-[13px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95"
+            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-5 py-2.5 text-[13px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95 sm:w-auto"
           >
             <img
               src="/assets/icons/lowongan/plus.svg"
@@ -800,7 +800,7 @@ export function MahasiswaLogbooksView() {
               }}
               noValidate
               className={cn(
-                "relative flex flex-col rounded-[20px] border bg-white p-6 transition-all duration-300 lg:sticky lg:top-[106px] lg:h-full lg:min-h-fit dark:bg-slate-900",
+                "relative flex flex-col rounded-[20px] border bg-white p-4 transition-all duration-300 sm:p-6 lg:sticky lg:top-[106px] lg:h-full lg:min-h-fit dark:bg-slate-900",
                 isFormHighlighted
                   ? "border-brand-royal ring-4 ring-brand-royal/15 shadow-[0_12px_32px_rgba(0,0,163,0.14)] dark:border-blue-400 dark:ring-blue-400/20"
                   : "border-[#E1E5F2]/85 shadow-[0_10px_18px_rgba(32,45,104,0.07)] dark:border-slate-800",
@@ -1235,7 +1235,7 @@ export function MahasiswaLogbooksView() {
           {/* Right Card: Riwayat Kegiatan */}
           <section
             aria-label="Riwayat Kegiatan Logbook"
-            className="flex flex-col rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card lg:h-full dark:border-slate-800 dark:bg-slate-900"
+            className="flex flex-col rounded-[24px] border border-brand-border/75 bg-white p-4 shadow-card sm:p-6 lg:h-full dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
@@ -1283,7 +1283,7 @@ export function MahasiswaLogbooksView() {
               <div
                 role="tablist"
                 aria-label="Filter status riwayat kegiatan"
-                className="mb-4 flex flex-wrap items-center gap-2"
+                className="notif-tabs-scroll mb-4 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
               >
                 <button
                   type="button"
@@ -1291,7 +1291,7 @@ export function MahasiswaLogbooksView() {
                   aria-selected={statusFilter === "ALL"}
                   onClick={() => setStatusFilter("ALL")}
                   className={cn(
-                    "inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-bold transition-all",
+                    "inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-[12px] font-bold transition-all",
                     statusFilter === "ALL"
                       ? "border-brand-royal bg-brand-royal text-white shadow-[0_4px_12px_rgba(11,19,184,0.2)] dark:border-blue-500 dark:bg-blue-600"
                       : "border-slate-200/90 bg-white text-brand-muted hover:border-brand-royal/40 hover:text-brand-ink dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:border-slate-600 dark:hover:text-white",
@@ -1316,7 +1316,7 @@ export function MahasiswaLogbooksView() {
                   aria-selected={statusFilter === "MENUNGGU_VALIDASI"}
                   onClick={() => setStatusFilter("MENUNGGU_VALIDASI")}
                   className={cn(
-                    "inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-bold transition-all",
+                    "inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-[12px] font-bold transition-all",
                     statusFilter === "MENUNGGU_VALIDASI"
                       ? "border-amber-400 bg-amber-100 text-amber-900 shadow-sm dark:border-amber-600 dark:bg-amber-950/80 dark:text-amber-200"
                       : "border-slate-200/90 bg-white text-brand-muted hover:border-amber-300 hover:bg-amber-50/60 hover:text-amber-900 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:border-amber-700 dark:hover:text-amber-300",
@@ -1345,7 +1345,7 @@ export function MahasiswaLogbooksView() {
                   aria-selected={statusFilter === "TERVALIDASI"}
                   onClick={() => setStatusFilter("TERVALIDASI")}
                   className={cn(
-                    "inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-bold transition-all",
+                    "inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-[12px] font-bold transition-all",
                     statusFilter === "TERVALIDASI"
                       ? "border-emerald-400 bg-emerald-100 text-emerald-900 shadow-sm dark:border-emerald-600 dark:bg-emerald-950/80 dark:text-emerald-200"
                       : "border-slate-200/90 bg-white text-brand-muted hover:border-emerald-300 hover:bg-emerald-50/60 hover:text-emerald-900 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:border-emerald-700 dark:hover:text-emerald-300",
@@ -1374,7 +1374,7 @@ export function MahasiswaLogbooksView() {
                   aria-selected={statusFilter === "PERLU_REVISI"}
                   onClick={() => setStatusFilter("PERLU_REVISI")}
                   className={cn(
-                    "inline-flex min-h-[34px] items-center gap-1.5 rounded-full border px-3 py-1 text-[12px] font-bold transition-all",
+                    "inline-flex min-h-[34px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 text-[12px] font-bold transition-all",
                     statusFilter === "PERLU_REVISI"
                       ? "border-rose-400 bg-rose-100 text-rose-900 shadow-sm dark:border-rose-600 dark:bg-rose-950/80 dark:text-rose-200"
                       : "border-slate-200/90 bg-white text-brand-muted hover:border-rose-300 hover:bg-rose-50/60 hover:text-rose-900 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:border-rose-700 dark:hover:text-rose-300",

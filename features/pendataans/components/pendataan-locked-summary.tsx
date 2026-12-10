@@ -114,16 +114,16 @@ export function PendataanLockedSummary({
         </div>
 
         {isVerified ? (
-          <div className="flex shrink-0 flex-wrap gap-2">
+          <div className="grid w-full shrink-0 grid-cols-2 gap-2.5 sm:flex sm:w-auto sm:flex-wrap sm:gap-2">
             <Link
               href="/mahasiswa/logbooks"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#047857] px-5 py-2 text-[13px] font-bold text-white transition-opacity hover:opacity-95"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#047857] px-4 py-2 text-[13px] font-bold text-white transition-opacity hover:opacity-95 sm:px-5"
             >
               Isi Logbook
             </Link>
             <Link
               href="/mahasiswa/berkas-akhir"
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#047857] bg-white px-5 py-2 text-[13px] font-bold text-[#047857] transition-colors hover:bg-[#D1FAE5] dark:border-emerald-600 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-emerald-950/60"
+              className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-[#047857] bg-white px-4 py-2 text-[13px] font-bold text-[#047857] transition-colors hover:bg-[#D1FAE5] sm:px-5 dark:border-emerald-600 dark:bg-slate-900 dark:text-emerald-300 dark:hover:bg-emerald-950/60"
             >
               Berkas Akhir
             </Link>
@@ -132,7 +132,7 @@ export function PendataanLockedSummary({
       </div>
 
       {isVerified ? (
-        <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-[24px] border border-brand-border/75 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-heading text-[18px] font-medium text-brand-ink dark:text-slate-100">
@@ -201,9 +201,9 @@ export function PendataanLockedSummary({
         </section>
       ) : null}
 
-      <section className="space-y-4 rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
+      <section className="space-y-4 rounded-[24px] border border-brand-border/75 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-[16px] border border-[#E7EBF6] bg-white p-5 transition-colors hover:border-[#0300B7]/25 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/35">
+          <div className="rounded-[16px] border border-[#E7EBF6] bg-white p-4 transition-colors hover:border-[#0300B7]/25 sm:p-5 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/35">
             <div className="mb-4 flex items-center gap-2.5">
               <Image
                 src="/assets/icons/pendataan/informasi-tempat.svg"
@@ -217,27 +217,27 @@ export function PendataanLockedSummary({
                 Data Instansi
               </h3>
             </div>
-            <dl className="space-y-2.5 text-[13px]">
-              <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
-                <dt className="text-[#71809B] dark:text-slate-400">Instansi</dt>
+            <dl className="space-y-3 text-[13px] sm:space-y-2.5">
+              <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[92px_1fr] sm:items-baseline sm:gap-3">
+                <dt className="text-[11.5px] text-[#71809B] sm:text-[13px] dark:text-slate-400">Instansi</dt>
                 <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {pendataan.namaInstansi}
                 </dd>
               </div>
-              <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
-                <dt className="text-[#71809B] dark:text-slate-400">Posisi</dt>
+              <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[92px_1fr] sm:items-baseline sm:gap-3">
+                <dt className="text-[11.5px] text-[#71809B] sm:text-[13px] dark:text-slate-400">Posisi</dt>
                 <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {pendataan.posisi}
                 </dd>
               </div>
-              <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
-                <dt className="text-[#71809B] dark:text-slate-400">Kontak</dt>
+              <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[92px_1fr] sm:items-baseline sm:gap-3">
+                <dt className="text-[11.5px] text-[#71809B] sm:text-[13px] dark:text-slate-400">Kontak</dt>
                 <dd className="font-semibold text-[#14213D] break-all dark:text-slate-100">
                   {pendataan.kontakInstansi}
                 </dd>
               </div>
-              <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
-                <dt className="text-[#71809B] dark:text-slate-400">Lokasi</dt>
+              <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[92px_1fr] sm:items-baseline sm:gap-3">
+                <dt className="text-[11.5px] text-[#71809B] sm:text-[13px] dark:text-slate-400">Lokasi</dt>
                 <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {pendataan.alamatInstansi}
                 </dd>
@@ -245,7 +245,7 @@ export function PendataanLockedSummary({
             </dl>
           </div>
 
-          <div className="rounded-[16px] border border-[#E7EBF6] bg-white p-5 transition-colors hover:border-[#0300B7]/25 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/35">
+          <div className="rounded-[16px] border border-[#E7EBF6] bg-white p-4 transition-colors hover:border-[#0300B7]/25 sm:p-5 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/35">
             <div className="mb-4 flex items-center gap-2.5">
               <Image
                 src="/assets/icons/pendataan/program-periode.svg"
@@ -259,43 +259,43 @@ export function PendataanLockedSummary({
                 Program &amp; Periode
               </h3>
             </div>
-            <dl className="space-y-2.5 text-[13px]">
-              <div className="grid grid-cols-[118px_1fr] items-baseline gap-3">
-                <dt className="text-[#71809B] dark:text-slate-400">Program</dt>
+            <dl className="space-y-3 text-[13px] sm:space-y-2.5">
+              <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[118px_1fr] sm:items-baseline sm:gap-3">
+                <dt className="text-[11.5px] text-[#71809B] sm:text-[13px] dark:text-slate-400">Program</dt>
                 <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {getProgramShortLabel(pendataan.jenisProgram)}
                 </dd>
               </div>
-              <div className="grid grid-cols-[118px_1fr] items-baseline gap-3">
-                <dt className="text-[#71809B] dark:text-slate-400">Mode</dt>
+              <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[118px_1fr] sm:items-baseline sm:gap-3">
+                <dt className="text-[11.5px] text-[#71809B] sm:text-[13px] dark:text-slate-400">Mode</dt>
                 <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {getModeKegiatanLabel(pendataan.modeKegiatan)}
                 </dd>
               </div>
-              <div className="grid grid-cols-[118px_1fr] items-baseline gap-3">
-                <dt className="text-[#71809B] dark:text-slate-400">Periode</dt>
+              <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[118px_1fr] sm:items-baseline sm:gap-3">
+                <dt className="text-[11.5px] text-[#71809B] sm:text-[13px] dark:text-slate-400">Periode</dt>
                 <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {formatRange(pendataan.tanggalMulai, pendataan.tanggalSelesai)}
                 </dd>
               </div>
-              <div className="grid grid-cols-[118px_1fr] items-baseline gap-3">
-                <dt className="text-[#71809B] dark:text-slate-400">
+              <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[118px_1fr] sm:items-baseline sm:gap-3">
+                <dt className="text-[11.5px] text-[#71809B] sm:text-[13px] dark:text-slate-400">
                   Pembimbing UPI
                 </dt>
                 <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {pendataan.dosenPembimbing.namaBergelar}
                 </dd>
               </div>
-              <div className="grid grid-cols-[118px_1fr] items-baseline gap-3">
-                <dt className="text-[#71809B] dark:text-slate-400">
+              <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[118px_1fr] sm:items-baseline sm:gap-3">
+                <dt className="text-[11.5px] text-[#71809B] sm:text-[13px] dark:text-slate-400">
                   Pembimbing Lap.
                 </dt>
                 <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {pendataan.pembimbingLapangan || "-"}
                 </dd>
               </div>
-              <div className="grid grid-cols-[118px_1fr] items-baseline gap-3">
-                <dt className="text-[#71809B] dark:text-slate-400">
+              <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[118px_1fr] sm:items-baseline sm:gap-3">
+                <dt className="text-[11.5px] text-[#71809B] sm:text-[13px] dark:text-slate-400">
                   Berkas LOA
                 </dt>
                 <dd className="min-w-0">
@@ -318,7 +318,7 @@ export function PendataanLockedSummary({
           </div>
         </div>
 
-        <div className="rounded-[16px] border border-[#E7EBF6] bg-white p-5 transition-colors hover:border-[#0300B7]/25 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/35">
+        <div className="rounded-[16px] border border-[#E7EBF6] bg-white p-4 transition-colors hover:border-[#0300B7]/25 sm:p-5 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/35">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <Image
@@ -342,15 +342,41 @@ export function PendataanLockedSummary({
             {pendataan.konversiMks.map((km) => (
               <li
                 key={km.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-[#F2F5FF] px-4 py-3 text-[13px] transition-colors hover:bg-[#E8EEFF] dark:bg-slate-800 dark:hover:bg-slate-800/80"
+                className="flex flex-col gap-2 rounded-[12px] bg-[#F2F5FF] px-3.5 py-3 text-[13px] transition-colors hover:bg-[#E8EEFF] sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:px-4 dark:bg-slate-800 dark:hover:bg-slate-800/80"
               >
-                <span className="min-w-0 flex-1 truncate text-[#71809B] dark:text-slate-300">
-                  <strong className="mr-2.5 font-bold text-[#14213D] dark:text-slate-100">
-                    {km.kodeMk}
-                  </strong>
-                  {km.namaMk} - {km.dosenPengampu.namaBergelar}
-                </span>
-                <div className="flex shrink-0 items-center gap-2.5">
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2 sm:block">
+                    <span className="font-bold text-[#14213D] dark:text-slate-100">
+                      {km.kodeMk}
+                    </span>
+                    <div className="flex shrink-0 items-center gap-2 sm:hidden">
+                      {isVerified ? (
+                        <StatusBadge
+                          tone={
+                            km.tingkatKesesuaian === "SANGAT_SESUAI"
+                              ? "success"
+                              : "info"
+                          }
+                        >
+                          {km.tingkatKesesuaian === "SANGAT_SESUAI"
+                            ? "Sangat sesuai"
+                            : "Sesuai"}
+                        </StatusBadge>
+                      ) : null}
+                      <span className="font-bold text-[#0300B7] dark:text-blue-400">
+                        {km.sksKonversi} SKS
+                      </span>
+                    </div>
+                  </div>
+                  <p className="mt-0.5 font-semibold leading-snug text-[#14213D] dark:text-slate-100">
+                    {km.namaMk}
+                  </p>
+                  <p className="mt-0.5 text-[11.5px] text-[#71809B] dark:text-slate-400">
+                    {km.dosenPengampu.namaBergelar}
+                  </p>
+                </div>
+
+                <div className="hidden shrink-0 items-center gap-2.5 sm:flex">
                   {isVerified ? (
                     <StatusBadge
                       tone={

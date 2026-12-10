@@ -164,7 +164,7 @@ export function MahasiswaBerkasAkhirView() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
+            <h1 className="font-heading text-[22px] font-medium tracking-tight text-slate-900 sm:text-[26px] md:text-[28px] dark:text-white">
               Pengumpulan Berkas Akhir
             </h1>
             {isVerifiedPendataan && isAlreadySubmitted ? (
@@ -176,18 +176,18 @@ export function MahasiswaBerkasAkhirView() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3.5 sm:justify-end">
-          <span className="text-3xl font-extrabold tracking-tight text-[#09198F] tabular-nums dark:text-blue-400">
+        <div className="flex w-full items-center gap-3.5 sm:w-auto sm:justify-end">
+          <span className="text-[28px] font-extrabold leading-none tracking-tight text-[#09198F] tabular-nums dark:text-blue-400 sm:text-3xl">
             {progresPersen}%
           </span>
-          <div className="min-w-[132px]">
+          <div className="min-w-[132px] flex-1 sm:flex-initial">
             <div className="h-2 w-full overflow-hidden rounded-full bg-[#E6EAF8] dark:bg-slate-800">
               <div
                 className="h-full rounded-full bg-[#09198F] transition-all duration-300 dark:bg-blue-500"
                 style={{ width: `${progresPersen}%` }}
               />
             </div>
-            <p className="mt-1 text-xs font-medium text-slate-500 dark:text-slate-400">
+            <p className="mt-1.5 text-xs font-medium leading-none text-slate-500 dark:text-slate-400">
               {jumlahTerunggah} dari {totalSlots} lengkap
             </p>
           </div>

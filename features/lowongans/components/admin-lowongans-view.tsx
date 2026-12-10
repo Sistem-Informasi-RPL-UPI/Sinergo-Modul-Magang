@@ -31,7 +31,7 @@ export function AdminLowongansView() {
     <div className="space-y-6">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
+          <h1 className="font-heading text-[22px] font-medium tracking-tight text-slate-900 sm:text-[26px] md:text-[28px] dark:text-white">
             Kelola Lowongan
           </h1>
           <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">

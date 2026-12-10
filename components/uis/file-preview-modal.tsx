@@ -83,7 +83,7 @@ export function FilePreviewModal({ file, onClose }: FilePreviewModalProps) {
   return (
     <ModalPortal>
       <div
-        className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-900/65 p-2 backdrop-blur-[4px] sm:p-4 md:p-6 dark:bg-slate-950/80"
+        className="fixed inset-0 z-[80] flex items-end justify-center bg-slate-950/60 p-0 backdrop-blur-[3px] sm:items-center sm:p-4 md:p-6 dark:bg-slate-950/80"
         onClick={(event) => {
           if (event.target === event.currentTarget) {
             onClose();
@@ -94,9 +94,9 @@ export function FilePreviewModal({ file, onClose }: FilePreviewModalProps) {
           role="dialog"
           aria-modal="true"
           aria-labelledby="file-preview-modal-title"
-          className="flex h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-[20px] border border-brand-border/80 bg-white shadow-2xl sm:h-[88dvh] sm:rounded-[24px] dark:border-slate-800 dark:bg-slate-900"
+          className="flex h-[92dvh] w-full max-w-5xl flex-col overflow-hidden rounded-t-[26px] rounded-b-none border border-brand-border/80 bg-white shadow-2xl sm:h-[88dvh] sm:rounded-[24px] dark:border-slate-800 dark:bg-slate-900"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-6 sm:py-4 dark:border-slate-800">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-4 py-3 sm:px-6 sm:py-4 dark:border-slate-800">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#0300B7] sm:flex dark:bg-blue-950/60 dark:text-blue-400">
                 <FileText className="h-4 w-4" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function FilePreviewModal({ file, onClose }: FilePreviewModalProps) {
             </div>
           </div>
 
-          <div className="relative flex-1 overflow-auto bg-slate-100/80 p-2 sm:p-4 dark:bg-slate-950/60">
+          <div className="relative min-h-0 flex-1 overflow-auto overscroll-contain bg-slate-100/80 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4 dark:bg-slate-950/60">
             {isImage ? (
               <div className="flex h-full w-full items-center justify-center">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -157,20 +157,14 @@ export function FilePreviewModal({ file, onClose }: FilePreviewModalProps) {
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 sm:px-6 dark:border-slate-800">
-            <p className="truncate text-[11.5px] text-brand-muted dark:text-slate-400">
-              {isImage
-                ? "Pratinjau gambar di dalam aplikasi"
-                : "Jika dokumen tidak tampil di browser seluler, gunakan tombol Unduh."}
-            </p>
-            <button
-              type="button"
-              onClick={onClose}
-              className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-5 py-2 text-[12.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95"
-            >
-              Tutup
-            </button>
-          </div>
+          {!isImage ? (
+            <div className="shrink-0 border-t border-slate-100 px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] text-center sm:px-6 sm:pb-2.5 sm:text-left dark:border-slate-800">
+              <p className="text-[11.5px] text-brand-muted dark:text-slate-400">
+                Jika dokumen tidak tampil di browser seluler, gunakan tombol
+                Unduh di atas.
+              </p>
+            </div>
+          ) : null}
         </div>
       </div>
     </ModalPortal>

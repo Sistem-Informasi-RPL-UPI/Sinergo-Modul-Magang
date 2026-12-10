@@ -270,18 +270,18 @@ export function KelolaRubrikModal({
   return (
     <ModalPortal>
       <div
-        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px] dark:bg-slate-950/75"
+        className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[3px] sm:items-center sm:p-4 dark:bg-slate-950/75"
         role="dialog"
         aria-modal="true"
         aria-labelledby="kelola-rubrik-title"
         onClick={handleClose}
       >
         <div
-          className="flex max-h-[90vh] w-full max-w-3xl flex-col overflow-hidden rounded-[24px] border border-[#E1E5F2] bg-white shadow-[0_24px_48px_rgba(15,23,42,0.16)] dark:border-slate-800 dark:bg-slate-900"
+          className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-t-[26px] rounded-b-none border border-[#E1E5F2] bg-white shadow-[0_24px_48px_rgba(15,23,42,0.16)] sm:max-h-[90dvh] sm:rounded-[24px] dark:border-slate-800 dark:bg-slate-900"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Sticky Header */}
-          <div className="flex items-start justify-between gap-4 border-b border-[#E7EBF6] bg-white px-6 py-5 dark:border-slate-800 dark:bg-slate-900">
+          <div className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E7EBF6] bg-white px-5 py-4 sm:px-6 sm:py-5 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center gap-3.5">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#EDEDFF] dark:bg-blue-950/60">
                 <img

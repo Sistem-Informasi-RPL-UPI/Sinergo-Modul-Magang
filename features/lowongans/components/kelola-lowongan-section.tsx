@@ -9,6 +9,7 @@ import {
   ErrorStateCard,
   LoadingStateCard,
 } from "@/components/uis/page-state";
+import { ResponsiveTableScroll } from "@/components/uis/responsive-table-scroll";
 import { StatusBadge } from "@/components/uis/status-badge";
 import { PelamarLowonganModal } from "@/features/lowongans/components/pelamar-lowongan-modal";
 import {
@@ -286,7 +287,7 @@ export function KelolaLowonganSection({
           </div>
         ) : (
           <>
-            <div className="mt-5 overflow-x-auto">
+            <ResponsiveTableScroll className="mt-5">
               <table className="w-full min-w-[760px] border-collapse text-left">
                 <thead>
                   <tr className="bg-brand-soft text-[11px] font-semibold text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
@@ -405,7 +406,7 @@ export function KelolaLowonganSection({
                   })}
                 </tbody>
               </table>
-            </div>
+            </ResponsiveTableScroll>
 
             {pagination && pagination.totalPages > 1 ? (
               <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">

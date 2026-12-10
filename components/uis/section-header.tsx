@@ -23,11 +23,11 @@ export function SectionHeader({
   return (
     <div
       className={cn(
-        "flex flex-wrap items-end justify-between gap-4",
+        "flex flex-wrap items-end justify-between gap-3 sm:gap-4",
         className,
       )}
     >
-      <div>
+      <div className="min-w-0">
         {eyebrow ? (
           <span className="block text-xs font-bold uppercase tracking-widest text-blue-700 dark:text-blue-400">
             {eyebrow}
@@ -36,7 +36,7 @@ export function SectionHeader({
         <h2
           id={headingId}
           ref={headingRef}
-          className="mb-2 mt-1 font-heading text-[22px] font-medium leading-[25.96px] tracking-[-0.44px] text-[#14213D] dark:text-slate-100"
+          className="mb-1.5 mt-1 font-heading text-[20px] font-medium leading-tight tracking-[-0.4px] text-[#14213D] sm:mb-2 sm:text-[22px] sm:leading-[25.96px] sm:tracking-[-0.44px] dark:text-slate-100"
         >
           {title}
         </h2>

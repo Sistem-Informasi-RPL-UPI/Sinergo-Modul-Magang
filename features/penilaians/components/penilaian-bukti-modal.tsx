@@ -151,17 +151,17 @@ export function PenilaianBuktiModal({
   return (
     <ModalPortal>
       <div
-        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
+        className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[3px] sm:items-center sm:p-4 dark:bg-slate-950/75"
       role="dialog"
       aria-modal="true"
       aria-labelledby="bukti-modal-title"
       onClick={handleClose}
     >
       <div
-        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-[24px] border border-brand-border bg-white p-6 shadow-modal dark:border-slate-800 dark:bg-slate-900"
+        className="flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-[26px] rounded-b-none border border-brand-border bg-white shadow-modal sm:max-h-[85dvh] sm:rounded-[24px] dark:border-slate-800 dark:bg-slate-900"
         onClick={(event) => event.stopPropagation()}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6 sm:py-5 dark:border-slate-800">
           <div>
             <h2
               id="bukti-modal-title"
@@ -189,7 +189,7 @@ export function PenilaianBuktiModal({
           </button>
         </div>
 
-        <div className="mt-4 space-y-3">
+        <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
           {feedback ? (
             <div
               role="status"

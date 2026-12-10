@@ -109,7 +109,7 @@ export function LowonganDetailModal({
   return (
     <ModalPortal>
       <div
-        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[4px] dark:bg-slate-950/70"
+        className="fixed inset-0 z-[60] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[3px] sm:items-center sm:p-4 dark:bg-slate-950/75"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -120,11 +120,11 @@ export function LowonganDetailModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="lowongan-modal-title"
-        className="max-h-[90dvh] w-full max-w-[560px] overflow-y-auto rounded-[24px] bg-white shadow-[0_24px_48px_rgba(15,23,42,0.22)] dark:border dark:border-slate-800 dark:bg-slate-900"
+        className="flex max-h-[92dvh] w-full max-w-[560px] flex-col overflow-hidden rounded-t-[26px] rounded-b-none bg-white shadow-[0_24px_48px_rgba(15,23,42,0.22)] sm:max-h-[90dvh] sm:rounded-[24px] dark:border dark:border-slate-800 dark:bg-slate-900"
       >
         <div
           className={cn(
-            "flex h-[92px] items-start justify-between px-[22px] py-[18px]",
+            "flex h-[76px] shrink-0 items-center justify-between px-5 sm:h-[88px] sm:items-start sm:px-[22px] sm:py-[18px]",
             isDosen
               ? "bg-gradient-to-br from-[#F5C531] to-[#FDE38A]"
               : "bg-gradient-to-br from-[#0912B5] to-[#2A3EFF]",
@@ -151,7 +151,7 @@ export function LowonganDetailModal({
             onClick={onClose}
             aria-label="Tutup detail lowongan"
             className={cn(
-              "inline-flex h-11 w-11 -mr-2 -mt-2 items-center justify-center rounded-full transition-colors",
+              "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors sm:-mr-2 sm:-mt-2 sm:h-11 sm:w-11",
               isDosen
                 ? "bg-brand-ink/10 text-brand-ink hover:bg-brand-ink/20"
                 : "bg-white/25 text-white hover:bg-white/35",
@@ -161,7 +161,7 @@ export function LowonganDetailModal({
           </button>
         </div>
 
-        <div className="p-6">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
           {isLoading ? (
             <div className="space-y-4" role="status" aria-label="Memuat detail lowongan">
               <div className="flex items-center gap-3.5">

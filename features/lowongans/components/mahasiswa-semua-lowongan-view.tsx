@@ -124,7 +124,7 @@ export function MahasiswaSemuaLowonganView() {
 
         <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h1 className="font-heading text-[28px] font-medium leading-tight tracking-tight text-slate-900 dark:text-white">
+            <h1 className="font-heading text-[22px] font-medium leading-tight tracking-tight text-slate-900 sm:text-[26px] md:text-[28px] dark:text-white">
               Semua Lowongan Magang
             </h1>
             <p className="mt-1 text-[13.5px] text-slate-500 dark:text-slate-400">
@@ -166,7 +166,7 @@ export function MahasiswaSemuaLowonganView() {
           <div
             role="tablist"
             aria-label="Kategori sumber lowongan"
-            className="flex flex-wrap items-center gap-2.5"
+            className="notif-tabs-scroll flex w-full flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:w-auto sm:flex-wrap sm:gap-2.5 sm:overflow-visible sm:pb-0"
           >
             {FILTER_TABS.map((tab) => {
               const isActive = sourceFilter === tab.key;
@@ -183,7 +183,7 @@ export function MahasiswaSemuaLowonganView() {
                     setPage(1);
                   }}
                   className={cn(
-                    "inline-flex min-h-[44px] items-center gap-2 rounded-full px-[18px] py-2 text-[13px] font-semibold transition-all",
+                    "inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-all sm:min-h-[44px] sm:gap-2 sm:px-[18px] sm:py-2 sm:text-[13px]",
                     isActive
                       ? "bg-gradient-to-r from-brand-deep to-brand-royal text-white shadow-[0_4px_12px_rgba(11,19,184,0.22)]"
                       : "border border-brand-border bg-white text-brand-muted hover:border-brand-royal hover:text-brand-royal dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-400 dark:hover:text-blue-400",

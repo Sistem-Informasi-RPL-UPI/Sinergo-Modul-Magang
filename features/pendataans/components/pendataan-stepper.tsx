@@ -25,16 +25,16 @@ export function PendataanStepper({
   return (
     <nav
       aria-label="Tahapan pengisian pendataan magang"
-      className="w-full rounded-[18px] border border-slate-200 bg-white px-[18px] py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+      className="w-full rounded-[18px] border border-slate-200 bg-white px-3 py-2.5 shadow-sm sm:px-[18px] sm:py-3 dark:border-slate-800 dark:bg-slate-900"
     >
-      <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-4 md:gap-4">
+      <ol className="notif-tabs-scroll flex flex-nowrap items-center gap-2 overflow-x-auto sm:grid sm:grid-cols-2 sm:gap-3 sm:overflow-visible md:grid-cols-4 md:gap-4">
         {STEPS.map((item) => {
           const isActive = currentStep === item.step;
           const isCompleted = currentStep > item.step;
           const isUnlocked = item.step <= maxReachableStep;
 
           return (
-            <li key={item.step} className="flex items-center gap-2.5">
+            <li key={item.step} className="flex shrink-0 items-center gap-2.5 sm:shrink">
               <button
                 type="button"
                 disabled={!isUnlocked}

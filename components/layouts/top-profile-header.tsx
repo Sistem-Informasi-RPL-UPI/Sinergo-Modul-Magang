@@ -93,12 +93,12 @@ export function TopProfileHeader({
   return (
     <header
       className={cn(
-        "sticky top-2 z-40 mx-5 mt-2 flex items-center justify-between rounded-2xl border px-3 py-2 transition-all duration-300 md:top-4 md:mx-6 md:mt-4 md:px-5 md:py-3",
+        "sticky top-2 z-40 mx-5 mt-2 flex items-center justify-between rounded-2xl border py-2 transition-all duration-300 md:top-4 md:mx-6 md:mt-4 md:py-3",
         isScrolled
           ? isDark
-            ? "border-slate-800/70 bg-slate-900/80 shadow-sm backdrop-blur-md"
-            : "border-slate-200/50 bg-white/80 shadow-sm backdrop-blur-md"
-          : "border-transparent bg-transparent shadow-none",
+            ? "border-slate-800/70 bg-slate-900/80 px-3 shadow-sm backdrop-blur-md md:px-5"
+            : "border-slate-200/50 bg-white/80 px-3 shadow-sm backdrop-blur-md md:px-5"
+          : "border-transparent bg-transparent px-0 shadow-none",
       )}
     >
       <button

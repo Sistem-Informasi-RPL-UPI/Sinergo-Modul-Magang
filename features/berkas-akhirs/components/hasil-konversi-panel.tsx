@@ -1,6 +1,7 @@
 "use client";
 
 import { ErrorStateCard, LoadingStateCard } from "@/components/uis/page-state";
+import { ResponsiveTableScroll } from "@/components/uis/responsive-table-scroll";
 import { StatusBadge } from "@/components/uis/status-badge";
 import { useHasilKonversiQuery } from "@/features/penilaians/hooks/use-penilaians";
 import { getApiErrorMessage } from "@/libs/axios";
@@ -65,7 +66,7 @@ export function HasilKonversiPanel({ enabled }: { enabled: boolean }) {
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      <ResponsiveTableScroll>
         <table className="w-full min-w-[640px] border-collapse">
           <thead>
             <tr className="bg-brand-soft text-left text-[11.5px] font-bold text-brand-muted dark:bg-slate-800/70 dark:text-slate-400">
@@ -121,7 +122,7 @@ export function HasilKonversiPanel({ enabled }: { enabled: boolean }) {
             })}
           </tbody>
         </table>
-      </div>
+      </ResponsiveTableScroll>
     </section>
   );
 }

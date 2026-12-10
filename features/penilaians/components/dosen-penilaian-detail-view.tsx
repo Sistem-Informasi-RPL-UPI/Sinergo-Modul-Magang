@@ -6,6 +6,7 @@ import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { BackButton } from "@/components/uis/back-button";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
 import { ErrorStateCard, LoadingStateCard } from "@/components/uis/page-state";
+import { ResponsiveTableScroll } from "@/components/uis/responsive-table-scroll";
 import { StatusBadge } from "@/components/uis/status-badge";
 import { KelolaRubrikModal } from "@/features/penilaians/components/kelola-rubrik-modal";
 import {
@@ -281,7 +282,7 @@ export function DosenPenilaianDetailView({
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
+            <h1 className="font-heading text-[22px] font-medium tracking-tight text-slate-900 sm:text-[26px] md:text-[28px] dark:text-white">
               Penilaian {mahasiswa.nama}
             </h1>
             <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
@@ -398,7 +399,7 @@ export function DosenPenilaianDetailView({
               ) : null}
             </div>
 
-            <div className="mt-5 overflow-x-auto">
+            <ResponsiveTableScroll className="mt-5">
               <table className="w-full min-w-[540px] border-collapse text-left">
                 <thead>
                   <tr className="bg-[#F2F5FF] text-[11px] font-bold text-[#71809B] dark:bg-slate-800/70 dark:text-slate-400">
@@ -604,7 +605,7 @@ export function DosenPenilaianDetailView({
                   })}
                 </tbody>
               </table>
-            </div>
+            </ResponsiveTableScroll>
 
             <div className="mt-5 space-y-2 border-t border-[#E7EBF6] pt-5 dark:border-slate-800">
               <label

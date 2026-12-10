@@ -60,7 +60,7 @@ export function LogbookBuktiModal({
   return (
     <ModalPortal>
       <div
-        className="fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[4px] dark:bg-slate-950/75"
+        className="fixed inset-0 z-[65] flex items-end justify-center bg-slate-950/55 p-0 backdrop-blur-[3px] sm:items-center sm:p-4 dark:bg-slate-950/75"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -71,9 +71,9 @@ export function LogbookBuktiModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="bukti-modal-title"
-        className="max-h-[90dvh] w-full max-w-[540px] overflow-y-auto rounded-[24px] bg-white shadow-[0_24px_48px_rgba(15,23,42,0.22)] dark:border dark:border-slate-800 dark:bg-slate-900"
+        className="flex max-h-[92dvh] w-full max-w-[540px] flex-col overflow-hidden rounded-t-[26px] rounded-b-none bg-white shadow-[0_24px_48px_rgba(15,23,42,0.22)] sm:max-h-[90dvh] sm:rounded-[24px] dark:border dark:border-slate-800 dark:bg-slate-900"
       >
-        <div className="flex items-start justify-between gap-4 bg-gradient-to-r from-brand-deep to-brand-bright px-6 py-5 text-white">
+        <div className="flex shrink-0 items-start justify-between gap-4 bg-gradient-to-r from-brand-deep to-brand-bright px-5 py-4 text-white sm:px-6 sm:py-5">
           <div>
             <h3
               id="bukti-modal-title"
@@ -100,7 +100,7 @@ export function LogbookBuktiModal({
           </button>
         </div>
 
-        <div className="space-y-4 p-6">
+        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <StatusBadge tone="info">
               {logbook.jenisCatatan === "REKAP_BULANAN"

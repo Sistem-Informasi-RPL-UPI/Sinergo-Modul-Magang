@@ -35,6 +35,7 @@ export function AppSidebar({
   return (
     <>
       <div
+        suppressHydrationWarning
         className={cn(
           "fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-[3px] transition-opacity duration-300 lg:hidden",
           isMobileOpen
