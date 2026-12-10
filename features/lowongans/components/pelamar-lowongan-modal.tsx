@@ -2,6 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
+import { ModalPortal } from "@/components/uis/modal-portal";
 import { ErrorStateCard, LoadingStateCard } from "@/components/uis/page-state";
 import { apiClient, getApiErrorMessage } from "@/libs/axios";
 import type { ApiResponse } from "@/types";
@@ -74,8 +75,9 @@ export function PelamarLowonganModal({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
       role="dialog"
       aria-modal="true"
       aria-labelledby="pelamar-modal-title"
@@ -151,5 +153,6 @@ export function PelamarLowonganModal({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

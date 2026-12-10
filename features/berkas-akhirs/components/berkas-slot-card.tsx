@@ -1,6 +1,11 @@
 "use client";
 
-import { useRef, type ChangeEvent } from "react";
+import Image from "next/image";
+import { useRef, useState, type ChangeEvent } from "react";
+import {
+  FilePreviewModal,
+  type FilePreviewData,
+} from "@/components/uis/file-preview-modal";
 import { StatusBadge } from "@/components/uis/status-badge";
 import type {
   BerkasSlotItemDto,
@@ -46,6 +51,7 @@ export function BerkasSlotCard({
   onSelectFile,
 }: BerkasSlotCardProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const [previewFile, setPreviewFile] = useState<FilePreviewData | null>(null);
   const isUploaded = Boolean(slot.fileUrl);
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -60,10 +66,10 @@ export function BerkasSlotCard({
   return (
     <article
       className={cn(
-        "flex min-h-[184px] flex-col justify-between rounded-[20px] bg-white p-5 transition-colors dark:bg-slate-900",
+        "relative flex min-h-[184px] flex-col justify-between rounded-[20px] p-[22px] transition-colors",
         isUploaded
-          ? "border border-[#A7F3D0] shadow-card dark:border-emerald-700/60"
-          : "border border-dashed border-slate-300 dark:border-slate-700",
+          ? "border border-[#D6EEE5] bg-white shadow-[0px_10px_18px_rgba(32,45,104,0.07)] dark:border-emerald-700/60 dark:bg-slate-900 dark:shadow-none"
+          : "border border-dashed border-[#CBD2E4] bg-white/65 dark:border-slate-700 dark:bg-slate-900/70",
       )}
     >
       <input
@@ -74,62 +80,55 @@ export function BerkasSlotCard({
         className="sr-only"
       />
 
+      <span className="font-heading absolute right-[22px] top-[14px] text-[18px] font-semibold leading-normal text-[#D7DCEA] dark:text-slate-600">
+        {slot.nomorSlot}
+      </span>
+
       <div className="flex items-start justify-between gap-3">
         <div
           aria-hidden="true"
           className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl",
+            "flex h-12 w-12 shrink-0 items-center justify-center rounded-[15px]",
             isUploaded
-              ? "bg-[#D1FAE5] text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-300"
-              : "bg-brand-soft text-brand-royal dark:bg-slate-800 dark:text-blue-400",
+              ? "bg-[#E2F7EE] dark:bg-emerald-950/60"
+              : "bg-[#E9EAFF] dark:bg-slate-800",
           )}
         >
           {isUploaded ? (
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-5 w-5"
-            >
-              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-              <polyline points="14 2 14 8 20 8" />
-              <path d="m9 15 2 2 4-4" />
-            </svg>
+            <Image
+              src="/assets/icons/berkas-akhir/doc-check.svg"
+              alt=""
+              width={26}
+              height={26}
+              className="h-[26px] w-[26px] shrink-0"
+            />
           ) : (
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-5 w-5"
-            >
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="17 8 12 3 7 8" />
-              <line x1="12" y1="3" x2="12" y2="15" />
-            </svg>
+            <Image
+              src="/assets/icons/berkas-akhir/cloud-upload.svg"
+              alt=""
+              width={26}
+              height={26}
+              className="h-[26px] w-[26px] shrink-0 dark:brightness-0 dark:invert"
+            />
           )}
         </div>
-
-        <span className="font-heading text-[14px] font-bold text-slate-400">
-          {slot.nomorSlot}
-        </span>
       </div>
 
       <div className="my-3.5">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="font-heading text-[15px] font-extrabold text-brand-ink dark:text-slate-100">
+          <h3 className="font-heading text-[15px] font-normal leading-snug text-[#14213D] dark:text-slate-100">
             {slot.label}
           </h3>
           {!slot.isRequired ? (
-            <StatusBadge tone="info">Opsional</StatusBadge>
+            <StatusBadge
+              tone="info"
+              className="bg-[#DCF4FF] px-[7px] py-1 text-[10.5px] font-bold text-[#126792] dark:bg-sky-950/60 dark:text-sky-300"
+            >
+              Opsional
+            </StatusBadge>
           ) : null}
         </div>
-        <p className="mt-1 truncate text-[12px] text-brand-muted dark:text-slate-400">
+        <p className="mt-1 truncate text-[12px] font-normal text-[#71809B] dark:text-slate-400">
           {isUploaded
             ? extractFileName(slot.fileUrl)
             : "Klik atau letakkan dokumen PDF di sini"}
@@ -139,20 +138,35 @@ export function BerkasSlotCard({
       <div className="flex flex-wrap items-center justify-between gap-2">
         {isUploaded ? (
           <>
-            <StatusBadge tone="success">
-              ✓ Terunggah · {formatUploadedDate(slot.uploadedAt)}
+            <StatusBadge
+              tone="success"
+              className="bg-[#E2F7EE] px-2.5 py-1.5 text-[11.5px] font-bold text-[#197552] dark:bg-emerald-950/60 dark:text-emerald-300"
+            >
+              <Image
+                src="/assets/icons/berkas-akhir/check-badge.svg"
+                alt=""
+                width={13}
+                height={13}
+                className="h-[13px] w-[13px] shrink-0"
+              />
+              <span>Terunggah · {formatUploadedDate(slot.uploadedAt)}</span>
             </StatusBadge>
 
             <div className="flex items-center gap-2">
               {slot.fileUrl ? (
-                <a
-                  href={slot.fileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-[36px] items-center rounded-lg px-2 py-1 text-[12px] font-bold text-brand-royal hover:bg-brand-soft dark:text-blue-400 dark:hover:bg-slate-800"
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPreviewFile({
+                      url: slot.fileUrl!,
+                      title: slot.label,
+                      fileName: extractFileName(slot.fileUrl),
+                    })
+                  }
+                  className="inline-flex min-h-[36px] items-center rounded-lg px-2 py-1 text-[12px] font-bold text-[#0300B7] hover:bg-brand-soft dark:text-blue-400 dark:hover:bg-slate-800"
                 >
                   Lihat
-                </a>
+                </button>
               ) : null}
 
               {isEditable ? (
@@ -160,7 +174,7 @@ export function BerkasSlotCard({
                   type="button"
                   disabled={isUploading}
                   onClick={() => inputRef.current?.click()}
-                  className="inline-flex min-h-[36px] items-center rounded-lg px-2 py-1 text-[12px] font-bold text-brand-ink hover:bg-brand-soft disabled:opacity-60 dark:text-slate-100 dark:hover:bg-slate-800"
+                  className="inline-flex min-h-[36px] items-center rounded-lg px-2 py-1 text-[12px] font-bold text-[#14213D] hover:bg-brand-soft disabled:opacity-60 dark:text-slate-100 dark:hover:bg-slate-800"
                 >
                   {isUploading ? "Mengunggah..." : "Ganti"}
                 </button>
@@ -172,13 +186,24 @@ export function BerkasSlotCard({
             type="button"
             disabled={!isEditable || isUploading}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-1 py-1 text-[12.5px] font-bold text-brand-royal hover:underline disabled:opacity-50 dark:text-blue-400"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-1 py-1 text-[12.5px] font-bold text-[#0300B7] hover:underline disabled:opacity-50 dark:text-blue-400"
           >
             <span>{isUploading ? "Mengunggah PDF..." : "Pilih berkas"}</span>
-            <span aria-hidden="true">&rsaquo;</span>
+            <Image
+              src="/assets/icons/berkas-akhir/chevron-right.svg"
+              alt=""
+              width={14}
+              height={14}
+              className="h-[14px] w-[14px] shrink-0 dark:brightness-0 dark:invert"
+            />
           </button>
         )}
       </div>
+
+      <FilePreviewModal
+        file={previewFile}
+        onClose={() => setPreviewFile(null)}
+      />
     </article>
   );
 }

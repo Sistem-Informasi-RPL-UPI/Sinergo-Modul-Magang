@@ -1,7 +1,10 @@
+"use client";
+
 import type { StatusPendataan } from "@prisma/client";
 import Image from "next/image";
 import { StatusBadge } from "@/components/uis/status-badge";
 import { getStatusPendataanMeta } from "@/features/pendataans/components/program-mbkm-options";
+import { useAdaptiveStickyMaxHeight } from "@/hooks/use-adaptive-sticky-max-height";
 
 interface PendataanSummaryStickyProps {
   studentName: string;
@@ -21,11 +24,14 @@ export function PendataanSummarySticky({
   statusPendataan,
 }: PendataanSummaryStickyProps) {
   const statusMeta = getStatusPendataanMeta(statusPendataan);
+  const { ref, maxHeightPx } = useAdaptiveStickyMaxHeight<HTMLElement>();
 
   return (
     <aside
+      ref={ref}
       aria-label="Ringkasan Pendataan"
-      className="custom-scrollbar flex flex-col rounded-[20px] border border-[#E1E5F2]/85 bg-white p-[22px] shadow-[0px_10px_18px_rgba(32,45,104,0.07)] lg:sticky lg:top-[106px] lg:h-full lg:max-h-[calc(100vh-122px)] lg:overflow-y-auto dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
+      style={maxHeightPx ? { maxHeight: `${maxHeightPx}px` } : undefined}
+      className="flex flex-col rounded-[20px] border border-[#E1E5F2]/85 bg-white p-[22px] shadow-[0px_10px_18px_rgba(32,45,104,0.07)] lg:sticky lg:top-[106px] lg:h-full lg:min-h-fit dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
     >
       <div
         aria-hidden="true"

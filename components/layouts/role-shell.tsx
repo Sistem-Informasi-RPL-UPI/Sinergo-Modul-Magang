@@ -127,6 +127,7 @@ export function RoleShell({
         description={`Sesi SSO ${roleLabel} (${resolvedName}) akan diakhiri dan dialihkan ke halaman keluar SSO SACIBIRU.`}
         confirmLabel="Ya, Keluar"
         cancelLabel="Batal"
+        tone="danger"
         isLoading={isLoggingOut}
         onClose={() => setLogoutDialogOpen(false)}
         onConfirm={handleGlobalLogout}

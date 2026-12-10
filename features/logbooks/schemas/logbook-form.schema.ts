@@ -8,9 +8,9 @@ export const logbookFormSchema = z.object({
   tanggal: z.string().trim().min(1, "Tanggal kegiatan wajib diisi."),
   mingguKe: z.coerce
     .number()
-    .int("Minggu ke- wajib berupa bilangan bulat.")
-    .min(1, "Minggu ke- minimal 1.")
-    .max(30, "Minggu ke- maksimal 30."),
+    .int("Minggu/Bulan ke- wajib berupa bilangan bulat.")
+    .min(1, "Minggu/Bulan ke- minimal 1.")
+    .max(53, "Minggu/Bulan ke- maksimal 53."),
   deskripsiKegiatan: z
     .string()
     .trim()

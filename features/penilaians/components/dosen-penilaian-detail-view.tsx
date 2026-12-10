@@ -1,9 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
+import { BackButton } from "@/components/uis/back-button";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
 import { ErrorStateCard, LoadingStateCard } from "@/components/uis/page-state";
 import { StatusBadge } from "@/components/uis/status-badge";
@@ -19,6 +19,7 @@ import {
 } from "@/features/penilaians/schemas/penilaian-form.schema";
 import type { PenilaianEvaluationDetailDto } from "@/features/penilaians/types/penilaian.type";
 import { getApiErrorMessage } from "@/libs/axios";
+import { useAdaptiveStickyMaxHeight } from "@/hooks/use-adaptive-sticky-max-height";
 import { cn } from "@/utils/cn";
 import { evaluateRubricConversion } from "@/utils/grade-converter";
 
@@ -93,6 +94,9 @@ export function DosenPenilaianDetailView({
 
   const [publishConfirmOpen, setPublishConfirmOpen] = useState(false);
   const [rubrikModalOpen, setRubrikModalOpen] = useState(false);
+  const [scoreHints, setScoreHints] = useState<
+    Record<number, { tone: "info" | "warning"; text: string }>
+  >({});
   const [pendingPublishValues, setPendingPublishValues] =
     useState<PenilaianFormValues | null>(null);
   const [feedback, setFeedback] = useState<{
@@ -115,6 +119,7 @@ export function DosenPenilaianDetailView({
   const {
     register,
     control,
+    setValue,
     handleSubmit,
     formState: { errors },
   } = useForm<PenilaianFormValues>({
@@ -164,6 +169,9 @@ export function DosenPenilaianDetailView({
       return null;
     }
   }, [data?.evaluasi.rubrikItems, watchedRubriks]);
+
+  const { ref: stickySummaryRef, maxHeightPx: stickySummaryMaxHeight } =
+    useAdaptiveStickyMaxHeight<HTMLElement>(32, 106, 1280);
 
   const buildPayload = (values: PenilaianFormValues) => ({
     nilaiRubriks: values.nilaiRubriks.map((item) => ({
@@ -226,13 +234,7 @@ export function DosenPenilaianDetailView({
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <Link
-          href="/dosen/penilaian"
-          className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-bold text-[#09198F] hover:underline dark:text-blue-400"
-        >
-          <span aria-hidden="true">&larr;</span>
-          <span>Kembali ke daftar mahasiswa</span>
-        </Link>
+        <BackButton href="/dosen/penilaian" label="Kembali ke daftar mahasiswa" />
         <LoadingStateCard title="Memuat detail evaluasi rubrik konversi" rows={5} />
       </div>
     );
@@ -241,13 +243,7 @@ export function DosenPenilaianDetailView({
   if (isError || !data) {
     return (
       <div className="space-y-4">
-        <Link
-          href="/dosen/penilaian"
-          className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-bold text-[#09198F] hover:underline dark:text-blue-400"
-        >
-          <span aria-hidden="true">&larr;</span>
-          <span>Kembali ke daftar mahasiswa</span>
-        </Link>
+        <BackButton href="/dosen/penilaian" label="Kembali ke daftar mahasiswa" />
         <ErrorStateCard
           title="Gagal memuat detail penilaian"
           message={getApiErrorMessage(
@@ -281,13 +277,7 @@ export function DosenPenilaianDetailView({
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <Link
-          href="/dosen/penilaian"
-          className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-bold text-[#09198F] hover:underline dark:text-blue-400"
-        >
-          <span aria-hidden="true">&larr;</span>
-          <span>Kembali ke daftar mahasiswa</span>
-        </Link>
+        <BackButton href="/dosen/penilaian" label="Kembali ke daftar mahasiswa" />
 
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -317,7 +307,7 @@ export function DosenPenilaianDetailView({
         </div>
       ) : null}
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="grid grid-cols-1 items-stretch gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="space-y-6">
           <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -374,31 +364,25 @@ export function DosenPenilaianDetailView({
             </div>
           </section>
 
-          <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-[20px] border border-[#E1E5F2]/85 bg-white p-6 shadow-[0_10px_18px_rgba(32,45,104,0.07)] dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-5 w-5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.9}
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#EDEDFF] dark:bg-blue-950/60">
+                  <img
+                    src="/assets/icons/penilaian/rubrik-penilaian.svg"
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="h-5 w-5 object-contain dark:brightness-0 dark:invert"
                     aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 14l2 2 4-4"
-                    />
-                  </svg>
+                  />
                 </div>
                 <div>
-                  <h2 className="font-heading text-base font-medium text-brand-ink dark:text-slate-100">
+                  <h2 className="font-heading text-base font-medium text-[#14213D] dark:text-slate-100">
                     Rubrik Penilaian {matakuliah.namaMk}
                   </h2>
-                  <p className="text-xs text-brand-muted dark:text-slate-400">
-                    Masukkan nilai 0-100 untuk setiap kompetensi capaian mata kuliah.
+                  <p className="text-xs text-[#71809B] dark:text-slate-400">
+                    Masukkan nilai 0–100 untuk setiap capaian mata kuliah.
                   </p>
                 </div>
               </div>
@@ -407,7 +391,7 @@ export function DosenPenilaianDetailView({
                 <button
                   type="button"
                   onClick={() => setRubrikModalOpen(true)}
-                  className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] dark:border-blue-400 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-slate-700"
+                  className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full border border-[#0300B7] bg-white px-4 text-xs font-semibold text-[#0300B7] transition hover:bg-[#F2F5FF] dark:border-blue-400 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-slate-700"
                 >
                   Atur Kompetensi &amp; Bobot Rubrik
                 </button>
@@ -417,23 +401,31 @@ export function DosenPenilaianDetailView({
             <div className="mt-5 overflow-x-auto">
               <table className="w-full min-w-[540px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-100 text-[11px] font-semibold text-slate-500 dark:border-slate-800 dark:text-slate-400">
-                    <th className="pb-3 pr-4">Kompetensi capaian</th>
-                    <th className="pb-3 px-4 text-center">Bobot</th>
-                    <th className="pb-3 pl-4 text-right">Nilai</th>
+                  <tr className="bg-[#F2F5FF] text-[11px] font-bold text-[#71809B] dark:bg-slate-800/70 dark:text-slate-400">
+                    <th className="rounded-l-xl px-4 py-3 text-left">
+                      Komponen capaian
+                    </th>
+                    <th className="w-24 px-4 py-3 text-left">Bobot</th>
+                    <th className="w-32 rounded-r-xl px-4 py-3 text-left">
+                      Nilai
+                    </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                <tbody className="divide-y divide-[#E7EBF6] dark:divide-slate-800">
                   {fields.map((field, index) => {
                     const meta = evaluasi.rubrikItems[index];
                     const rowError = errors.nilaiRubriks?.[index]?.skor;
+                    const rowHint = scoreHints[index];
+                    const skorRegister = register(`nilaiRubriks.${index}.skor`, {
+                      valueAsNumber: true,
+                    });
                     return (
                       <tr key={field.id}>
-                        <td className="py-4 pr-4">
-                          <p className="text-sm font-bold text-brand-ink dark:text-slate-100">
+                        <td className="px-4 py-4 align-middle">
+                          <p className="text-sm font-bold text-[#14213D] dark:text-slate-100">
                             {meta?.namaKomponen ?? `Komponen ${index + 1}`}
                           </p>
-                          <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
+                          <p className="mt-0.5 text-xs text-[#71809B] dark:text-slate-400">
                             {meta?.deskripsiKomponen}
                           </p>
                           {rowError ? (
@@ -442,32 +434,170 @@ export function DosenPenilaianDetailView({
                             </p>
                           ) : null}
                         </td>
-                        <td className="py-4 px-4 text-center">
-                          <span className="text-sm font-bold text-[#09198F] dark:text-blue-400">
+                        <td className="px-4 py-4 text-left align-middle">
+                          <span className="text-sm font-bold text-[#0300B7] tabular-nums dark:text-blue-400">
                             {meta?.bobotPersen ?? 0}%
                           </span>
                         </td>
-                        <td className="py-4 pl-4 text-right">
-                          <input
-                            type="number"
-                            min={0}
-                            max={100}
-                            step="0.01"
-                            disabled={isReadOnly}
-                            aria-label={`Nilai ${meta?.namaKomponen ?? index + 1}`}
-                            {...register(`nilaiRubriks.${index}.skor`, {
-                              valueAsNumber: true,
-                              onChange: (event) => {
-                                const raw = Number(event.target.value);
-                                if (Number.isFinite(raw) && raw > 100) {
-                                  event.target.value = "100";
-                                } else if (Number.isFinite(raw) && raw < 0) {
-                                  event.target.value = "0";
+                        <td className="px-4 py-4 text-left align-middle">
+                          <div className="group relative inline-flex flex-col items-start">
+                            {!isReadOnly ? (
+                              <span
+                                role="tooltip"
+                                className="pointer-events-none absolute -top-7 left-0 z-10 whitespace-nowrap rounded-md bg-[#14213D] px-2 py-0.5 text-[10px] font-semibold text-white opacity-0 shadow-sm transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 dark:bg-slate-700"
+                              >
+                                Angka 0–100
+                              </span>
+                            ) : null}
+                            <input
+                              type="number"
+                              inputMode="decimal"
+                              min={0}
+                              max={100}
+                              step="0.01"
+                              disabled={isReadOnly}
+                              aria-label={`Nilai ${meta?.namaKomponen ?? index + 1} (0 sampai 100)`}
+                              aria-describedby={`nilai-hint-${index}`}
+                              aria-invalid={Boolean(rowError)}
+                              title="Masukkan angka antara 0 sampai 100"
+                              {...skorRegister}
+                              onKeyDown={(event) => {
+                                if (["e", "E", "+", "-"].includes(event.key)) {
+                                  event.preventDefault();
                                 }
-                              },
-                            })}
-                            className="min-h-[44px] w-24 rounded-xl border border-slate-200 bg-slate-50 px-3 text-center text-sm font-bold text-[#09198F] outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
-                          />
+                              }}
+                              onFocus={(event) => {
+                                event.currentTarget.select();
+                              }}
+                              onChange={(event) => {
+                                const rawValue = event.target.value.trim();
+
+                                if (rawValue === "") {
+                                  event.target.value = "0";
+                                  setValue(`nilaiRubriks.${index}.skor`, 0, {
+                                    shouldDirty: true,
+                                    shouldValidate: true,
+                                  });
+                                  setScoreHints((prev) => ({
+                                    ...prev,
+                                    [index]: {
+                                      tone: "info",
+                                      text: "Diisi otomatis 0",
+                                    },
+                                  }));
+                                  return;
+                                }
+
+                                // Hapus leading zero seperti "08" -> "8" (kecuali "0." desimal)
+                                if (
+                                  /^0\d+/.test(rawValue) &&
+                                  !rawValue.startsWith("0.")
+                                ) {
+                                  event.target.value = String(Number(rawValue));
+                                }
+
+                                const parsed = Number(event.target.value);
+                                if (!Number.isFinite(parsed)) {
+                                  event.target.value = "0";
+                                  setValue(`nilaiRubriks.${index}.skor`, 0, {
+                                    shouldDirty: true,
+                                    shouldValidate: true,
+                                  });
+                                  return;
+                                }
+
+                                if (parsed > 100) {
+                                  event.target.value = "100";
+                                  setValue(`nilaiRubriks.${index}.skor`, 100, {
+                                    shouldDirty: true,
+                                    shouldValidate: true,
+                                  });
+                                  setScoreHints((prev) => ({
+                                    ...prev,
+                                    [index]: {
+                                      tone: "warning",
+                                      text: "Maks. 100",
+                                    },
+                                  }));
+                                  return;
+                                }
+
+                                if (parsed < 0) {
+                                  event.target.value = "0";
+                                  setValue(`nilaiRubriks.${index}.skor`, 0, {
+                                    shouldDirty: true,
+                                    shouldValidate: true,
+                                  });
+                                  setScoreHints((prev) => ({
+                                    ...prev,
+                                    [index]: {
+                                      tone: "warning",
+                                      text: "Min. 0",
+                                    },
+                                  }));
+                                  return;
+                                }
+
+                                setScoreHints((prev) => {
+                                  if (!prev[index]) {
+                                    return prev;
+                                  }
+                                  const next = { ...prev };
+                                  delete next[index];
+                                  return next;
+                                });
+                                void skorRegister.onChange(event);
+                              }}
+                              onBlur={(event) => {
+                                const rawValue = event.target.value.trim();
+                                const parsed = Number(rawValue);
+                                if (
+                                  rawValue === "" ||
+                                  !Number.isFinite(parsed)
+                                ) {
+                                  event.target.value = "0";
+                                  setValue(`nilaiRubriks.${index}.skor`, 0, {
+                                    shouldDirty: true,
+                                    shouldValidate: true,
+                                  });
+                                } else if (parsed > 100) {
+                                  event.target.value = "100";
+                                  setValue(`nilaiRubriks.${index}.skor`, 100, {
+                                    shouldDirty: true,
+                                    shouldValidate: true,
+                                  });
+                                } else if (parsed < 0) {
+                                  event.target.value = "0";
+                                  setValue(`nilaiRubriks.${index}.skor`, 0, {
+                                    shouldDirty: true,
+                                    shouldValidate: true,
+                                  });
+                                }
+                                void skorRegister.onBlur(event);
+                              }}
+                              className={cn(
+                                "min-h-[40px] w-20 rounded-[10px] border bg-[#FBFCFF] px-2.5 text-center text-sm font-bold text-[#0300B7] tabular-nums outline-none transition focus:bg-white focus:ring-2 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-slate-800 dark:text-blue-400 dark:focus:bg-slate-800",
+                                rowError
+                                  ? "border-rose-400 focus:border-rose-500 focus:ring-rose-500/15"
+                                  : "border-[#E7EBF6] focus:border-[#0300B7] focus:ring-[#0300B7]/10 dark:border-slate-700 dark:focus:border-blue-400",
+                              )}
+                            />
+                            <span
+                              id={`nilai-hint-${index}`}
+                              className={cn(
+                                "mt-1 text-[10px] font-medium leading-none",
+                                rowError
+                                  ? "text-rose-600 dark:text-rose-400"
+                                  : rowHint?.tone === "warning"
+                                    ? "text-amber-600 dark:text-amber-400"
+                                    : "text-[#71809B] dark:text-slate-400",
+                              )}
+                            >
+                              {rowError
+                                ? "0–100"
+                                : (rowHint?.text ?? "0–100")}
+                            </span>
+                          </div>
                         </td>
                       </tr>
                     );
@@ -476,10 +606,10 @@ export function DosenPenilaianDetailView({
               </table>
             </div>
 
-            <div className="mt-5 space-y-1.5 border-t border-slate-100 pt-5 dark:border-slate-800">
+            <div className="mt-5 space-y-2 border-t border-[#E7EBF6] pt-5 dark:border-slate-800">
               <label
                 htmlFor="catatanDosenPengampu"
-                className="block text-xs font-semibold text-slate-600 dark:text-slate-300"
+                className="block text-xs font-bold text-[#4E5A73] dark:text-slate-300"
               >
                 Catatan dosen pengampu
               </label>
@@ -489,7 +619,7 @@ export function DosenPenilaianDetailView({
                 disabled={isReadOnly}
                 placeholder="Tuliskan catatan evaluasi capaian pembelajaran mahasiswa..."
                 {...register("catatanDosenPengampu")}
-                className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                className="w-full resize-none rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] p-3.5 text-sm text-[#14213D] outline-none transition focus:border-[#0300B7] focus:bg-white focus:ring-2 focus:ring-[#0300B7]/10 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
               />
               {errors.catatanDosenPengampu ? (
                 <p className="text-xs font-medium text-rose-600 dark:text-rose-400">
@@ -500,66 +630,69 @@ export function DosenPenilaianDetailView({
           </section>
         </div>
 
-        <aside className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card xl:sticky xl:top-6 dark:border-slate-800 dark:bg-slate-900">
+        <div className="min-w-0 xl:h-full">
+          <aside
+            ref={stickySummaryRef}
+            style={
+              stickySummaryMaxHeight
+                ? { maxHeight: `${stickySummaryMaxHeight}px` }
+                : undefined
+            }
+            className="flex flex-col rounded-[20px] border border-[#E1E5F2]/85 bg-white p-6 shadow-[0_10px_18px_rgba(32,45,104,0.07)] xl:sticky xl:top-[106px] xl:h-full xl:min-h-fit dark:border-slate-800 dark:bg-slate-900"
+          >
           <div className="flex flex-col items-center text-center">
-            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-              <svg
-                viewBox="0 0 24 24"
-                className="h-6 w-6"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.9}
+            <div className="flex h-[50px] w-[50px] items-center justify-center rounded-[16px] bg-[linear-gradient(145deg,#DFF4FF_6%,#EEEBFF_94%)] dark:bg-none dark:bg-blue-950/60">
+              <img
+                src="/assets/icons/penilaian/hasil-konversi-book.svg"
+                alt=""
+                width={25}
+                height={25}
+                className="h-[25px] w-[25px] object-contain dark:brightness-0 dark:invert"
                 aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                />
-              </svg>
+              />
             </div>
-            <p className="mt-3 text-[11px] font-bold tracking-[0.08em] text-[#09198F] uppercase dark:text-blue-400">
+            <p className="mt-3.5 text-[10.5px] font-extrabold tracking-[0.14em] text-[#0300B7] uppercase dark:text-blue-400">
               Hasil Konversi
             </p>
-            <h2 className="mt-1 font-heading text-lg font-medium text-brand-ink dark:text-slate-100">
+            <h2 className="mt-1.5 font-heading text-lg font-medium leading-snug text-[#14213D] dark:text-slate-100">
               {matakuliah.namaMk}
             </h2>
-            <p className="text-xs text-brand-muted dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-[#71809B] dark:text-slate-400">
               {matakuliah.kodeMk} · {evaluasi.sksKonversi} SKS
             </p>
 
-            <div className="mt-5 flex h-28 w-28 flex-col items-center justify-center rounded-full border-[6px] border-[#E6EAF8] bg-[#F8FAFF] dark:border-slate-700 dark:bg-slate-800">
-              <span className="text-3xl font-extrabold text-[#09198F] tabular-nums dark:text-blue-400">
+            <div className="mt-5 flex h-[116px] w-[116px] flex-col items-center justify-center rounded-full border-[9px] border-[#E5E5FF] bg-white dark:border-indigo-950/80 dark:bg-slate-900">
+              <span className="font-heading text-[32px] font-bold leading-none text-[#0300B7] tabular-nums dark:text-blue-400">
                 {displayedFinalScore !== null
                   ? Math.round(displayedFinalScore)
                   : "--"}
               </span>
-              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+              <span className="mt-1.5 text-[11px] font-medium text-[#71809B] dark:text-slate-400">
                 Nilai akhir
               </span>
             </div>
 
             <div className="mt-4">
-              <StatusBadge tone="success">
+              <span className="inline-flex items-center rounded-full bg-[#E2F7EE] px-3.5 py-1.5 text-xs font-bold text-[#197552] dark:bg-emerald-950/60 dark:text-emerald-300">
                 Nilai huruf {displayedLetterGrade ?? "-"}
-              </StatusBadge>
+              </span>
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-slate-50 p-3 text-center dark:bg-slate-800/60">
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          <div className="mt-5 grid grid-cols-2 gap-2.5">
+            <div className="rounded-[12px] bg-[#F2F5FF] p-3 text-center dark:bg-slate-800/60">
+              <p className="text-[11px] font-medium text-[#71809B] dark:text-slate-400">
                 Nilai instansi
               </p>
-              <p className="mt-1 text-lg font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
+              <p className="mt-1 text-base font-bold text-[#14213D] tabular-nums dark:text-slate-100">
                 {evaluasi.nilaiInstansiRef ?? "-"}
               </p>
             </div>
-            <div className="rounded-2xl bg-slate-50 p-3 text-center dark:bg-slate-800/60">
-              <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+            <div className="rounded-[12px] bg-[#F2F5FF] p-3 text-center dark:bg-slate-800/60">
+              <p className="text-[11px] font-medium text-[#71809B] dark:text-slate-400">
                 Nilai dosen
               </p>
-              <p className="mt-1 text-lg font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
+              <p className="mt-1 text-base font-bold text-[#14213D] tabular-nums dark:text-slate-100">
                 {displayedDosenScore !== null
                   ? Math.round(displayedDosenScore)
                   : "-"}
@@ -567,26 +700,28 @@ export function DosenPenilaianDetailView({
             </div>
           </div>
 
-          <div className="mt-5 flex items-center gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#09198F] text-xs font-bold text-white">
+          <div className="mt-5 flex items-center gap-3 border-y border-[#E7EBF6] py-3.5 dark:border-slate-800">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[linear-gradient(135deg,#0300B7_0%,#6865FF_100%)] text-xs font-bold text-white">
               {getInitials(matakuliah.dosenPengampu.namaBergelar)}
             </div>
             <div className="min-w-0">
-              <p className="text-[11px] text-slate-400">Dinilai oleh</p>
-              <p className="truncate text-xs font-bold text-brand-ink dark:text-slate-100">
+              <p className="text-[11px] text-[#71809B] dark:text-slate-400">
+                Dinilai oleh
+              </p>
+              <p className="truncate text-xs font-bold text-[#14213D] dark:text-slate-100">
                 {matakuliah.dosenPengampu.namaBergelar}
               </p>
             </div>
           </div>
 
           {isReadOnly ? (
-            <div className="mt-5 rounded-2xl bg-emerald-50 px-4 py-3 text-center text-xs font-semibold text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
+            <div className="mt-5 rounded-2xl bg-[#E2F7EE] px-4 py-3 text-center text-xs font-semibold text-[#197552] xl:mt-auto xl:pt-3 dark:bg-emerald-950/60 dark:text-emerald-300">
               {data.isLocked
                 ? "Nilai telah dipublikasikan dan dikunci."
                 : "Anda hanya memiliki akses baca untuk mata kuliah ini."}
             </div>
           ) : (
-            <div className="mt-5 space-y-2.5">
+            <div className="mt-5 space-y-2.5 xl:mt-auto xl:pt-5">
               <button
                 type="button"
                 disabled={
@@ -595,7 +730,7 @@ export function DosenPenilaianDetailView({
                 onClick={() => {
                   void handleSubmit(handleSaveDraft)();
                 }}
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-[#09198F] px-5 text-sm font-semibold text-white transition hover:bg-[#071474] disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex min-h-[42px] w-full items-center justify-center rounded-full bg-[#0300B7] px-5 text-xs font-bold text-white transition hover:bg-[#020096] disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saveDraftMutation.isPending
                   ? "Menyimpan..."
@@ -609,7 +744,7 @@ export function DosenPenilaianDetailView({
                 onClick={() => {
                   void handleSubmit(handleRequestPublish)();
                 }}
-                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-slate-200 bg-white px-5 text-sm font-semibold text-brand-ink transition hover:border-[#09198F] hover:text-[#09198F] disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                className="inline-flex min-h-[42px] w-full items-center justify-center rounded-full border border-[#E7EBF6] bg-white px-5 text-xs font-bold text-[#14213D] transition hover:border-[#0300B7] hover:text-[#0300B7] disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
               >
                 {publishMutation.isPending
                   ? "Mempublikasikan..."
@@ -617,7 +752,8 @@ export function DosenPenilaianDetailView({
               </button>
             </div>
           )}
-        </aside>
+          </aside>
+        </div>
       </div>
 
       <KelolaRubrikModal

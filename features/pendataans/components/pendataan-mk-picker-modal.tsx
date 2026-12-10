@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { CloseCrossIcon } from "@/components/layouts/nav-icons";
+import { ModalPortal } from "@/components/uis/modal-portal";
 import type { MasterMataKuliahDto } from "@/features/masters/types/master.type";
 import { cn } from "@/utils/cn";
 
@@ -56,8 +57,9 @@ export function PendataanMkPickerModal({
   );
 
   return (
-    <div
-      className="fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[4px] dark:bg-slate-950/70"
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[4px] dark:bg-slate-950/70"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -181,5 +183,6 @@ export function PendataanMkPickerModal({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

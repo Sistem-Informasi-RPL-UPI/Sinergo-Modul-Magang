@@ -39,7 +39,10 @@ export function LowonganCard({
   );
 
   return (
-    <article className="flex h-full w-full flex-col overflow-hidden rounded-[20px] border border-slate-200/80 bg-white shadow-card transition-colors duration-300 hover:-translate-y-1 hover:shadow-card-hover dark:border-slate-800 dark:bg-slate-900">
+    <article
+      onClick={() => onOpenDetail(lowongan.id)}
+      className="lowongan-card-smooth group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-slate-200/80 bg-white shadow-card transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#0300B7]/25 hover:shadow-card-hover active:translate-y-0 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/35"
+    >
       <div
         className={cn(
           "relative flex flex-col items-start gap-2.5 overflow-hidden px-4 py-3.5",
@@ -50,12 +53,12 @@ export function LowonganCard({
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-7 -top-14 h-[130px] w-[130px] rounded-full border-[14px] border-white/[0.12]"
+          className="pointer-events-none absolute -right-7 -top-14 h-[130px] w-[130px] rounded-full border-[14px] border-white/[0.12] transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:scale-110"
         />
 
         <span
           className={cn(
-            "relative z-10 inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold leading-none",
+            "relative z-10 inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold leading-none transition-transform duration-300 ease-out group-hover:translate-x-0.5",
             isDosen
               ? "bg-[#0B2A4C]/10 text-[#664A00]"
               : "bg-[#F2F7FF]/95 text-[#0B2A4C]",
@@ -68,7 +71,7 @@ export function LowonganCard({
           companyName={lowongan.namaInstansi}
           logoUrl={lowongan.logoUrl}
           size="sm"
-          className="relative z-10 h-10 w-10 rounded-[11px] bg-white shadow-[0_6px_12px_rgba(0,0,50,0.12)] ring-0"
+          className="relative z-10 h-10 w-10 rounded-[11px] bg-white shadow-[0_6px_12px_rgba(0,0,50,0.12)] ring-0 transition-transform duration-300 ease-out group-hover:scale-105"
         />
       </div>
 
@@ -78,7 +81,7 @@ export function LowonganCard({
           <span className="truncate">{lowongan.namaInstansi}</span>
         </div>
 
-        <h3 className="mt-1.5 line-clamp-1 font-heading text-[16px] font-semibold leading-snug text-[#14213D] dark:text-slate-100">
+        <h3 className="mt-1.5 line-clamp-1 font-heading text-[16px] font-semibold leading-snug text-[#14213D] transition-colors duration-200 group-hover:text-[#0300B7] dark:text-slate-100 dark:group-hover:text-blue-400">
           {lowongan.judulLowongan}
         </h3>
         <p className="mt-1 truncate text-[12px] font-normal text-[#71809B] dark:text-slate-400">
@@ -112,11 +115,17 @@ export function LowonganCard({
 
             <button
               type="button"
-              onClick={() => onOpenDetail(lowongan.id)}
-              className="inline-flex cursor-pointer items-center gap-0.5 text-[12px] font-bold text-[#0300B7] transition-colors duration-300 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+              onClick={(event) => {
+                event.stopPropagation();
+                onOpenDetail(lowongan.id);
+              }}
+              className="inline-flex cursor-pointer items-center gap-0.5 text-[12px] font-bold text-[#0300B7] transition-colors duration-200 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
             >
               <span>Lihat detail</span>
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+              <ChevronRight
+                className="h-3.5 w-3.5 transition-transform duration-200 ease-out group-hover:translate-x-1"
+                aria-hidden="true"
+              />
             </button>
           </div>
         </div>

@@ -10,7 +10,7 @@ const statusBadgeVariants = cva(
         success:
           "bg-[#D1FAE5] text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-300",
         warning:
-          "bg-[#FEF3C7] text-[#92400E] dark:bg-amber-950/60 dark:text-amber-300",
+          "bg-[#FFCE55] text-[#775400] dark:bg-amber-950/60 dark:text-amber-300",
         danger:
           "bg-[#FEE2E2] text-[#B91C1C] dark:bg-rose-950/60 dark:text-rose-300",
         info: "bg-[#E0F2FE] text-[#0369A1] dark:bg-sky-950/60 dark:text-sky-300",

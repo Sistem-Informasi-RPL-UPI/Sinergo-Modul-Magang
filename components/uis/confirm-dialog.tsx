@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { CloseCrossIcon } from "@/components/layouts/nav-icons";
+import { ModalPortal } from "@/components/uis/modal-portal";
 import { cn } from "@/utils/cn";
 
 export interface ConfirmDialogProps {
@@ -51,8 +52,9 @@ export function ConfirmDialog({
   }
 
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[2px]"
       onClick={(event) => {
         if (event.target === event.currentTarget && !isLoading) {
           onClose();
@@ -117,5 +119,6 @@ export function ConfirmDialog({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

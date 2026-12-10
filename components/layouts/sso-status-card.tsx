@@ -13,10 +13,10 @@ export function SsoStatusCard() {
         Data akademik tersinkron otomatis dengan Modul Utama.
       </p>
       <div className="mt-2.5 inline-flex items-center gap-1.5 text-[9.5px] font-bold leading-[13.5px] text-[#2B9B71] dark:text-[#30D158]">
-        <span
-          className="h-[6px] w-[6px] rounded-full bg-[#2B9B71] shadow-[0_0_0_3px_rgba(43,155,113,0.12)] dark:bg-[#30D158] dark:shadow-[0_0_0_3px_rgba(48,209,88,0.18)]"
-          aria-hidden="true"
-        />
+        <span className="relative flex h-[6px] w-[6px]" aria-hidden="true">
+          <span className="sso-sync-ping absolute inline-flex h-full w-full rounded-full bg-[#2B9B71] dark:bg-[#30D158]" />
+          <span className="relative inline-flex h-[6px] w-[6px] rounded-full bg-[#2B9B71] shadow-[0_0_0_3px_rgba(43,155,113,0.12)] dark:bg-[#30D158] dark:shadow-[0_0_0_3px_rgba(48,209,88,0.18)]" />
+        </span>
         <span>Tersinkron</span>
       </div>
     </div>

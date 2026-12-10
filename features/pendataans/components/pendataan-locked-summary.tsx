@@ -1,6 +1,12 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
+import { useState } from "react";
+import {
+  FilePreviewModal,
+  type FilePreviewData,
+} from "@/components/uis/file-preview-modal";
 import { StatusBadge } from "@/components/uis/status-badge";
 import {
   getJenisSkLabel,
@@ -31,6 +37,7 @@ function formatRange(start: string, end: string): string {
 export function PendataanLockedSummary({
   pendataan,
 }: PendataanLockedSummaryProps) {
+  const [previewFile, setPreviewFile] = useState<FilePreviewData | null>(null);
   const isVerified = pendataan.statusPendataan === "TERVERIFIKASI";
 
   return (
@@ -43,29 +50,67 @@ export function PendataanLockedSummary({
             : "flex flex-col gap-3 rounded-[20px] border border-[#FDE68A] bg-[#FFFBEB] p-5 sm:flex-row sm:items-center sm:justify-between dark:border-amber-800/60 dark:bg-amber-950/40"
         }
       >
-        <div>
-          <p
+        <div className="flex items-start gap-3.5 sm:items-center">
+          <span
+            aria-hidden="true"
             className={
               isVerified
-                ? "font-heading text-[16px] font-extrabold text-[#065F46] dark:text-emerald-200"
-                : "font-heading text-[16px] font-extrabold text-[#92400E] dark:text-amber-200"
+                ? "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#2B9B71] text-white dark:bg-emerald-600"
+                : "flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D97706] text-white dark:bg-amber-600"
             }
           >
-            {isVerified
-              ? "Pendataan Magang Anda Telah Terverifikasi"
-              : "Pendataan Sedang Menunggu Verifikasi Admin Prodi"}
-          </p>
-          <p
-            className={
-              isVerified
-                ? "mt-1 text-[13px] text-[#047857] dark:text-emerald-300"
-                : "mt-1 text-[13px] text-[#B45309] dark:text-amber-300"
-            }
-          >
-            {isVerified
-              ? "Anda kini dapat mengisi Logbook Kegiatan dan melengkapi Berkas Akhir."
-              : "Formulir dikunci sementara selama pemeriksaan. Perubahan hanya dapat dilakukan jika Admin Prodi meminta revisi."}
-          </p>
+            {isVerified ? (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.5}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            ) : (
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-5 w-5"
+              >
+                <circle cx="12" cy="12" r="9" />
+                <polyline points="12 7 12 12 15 14" />
+              </svg>
+            )}
+          </span>
+
+          <div>
+            <p
+              className={
+                isVerified
+                  ? "font-heading text-[16px] font-extrabold text-[#065F46] dark:text-emerald-200"
+                  : "font-heading text-[16px] font-extrabold text-[#92400E] dark:text-amber-200"
+              }
+            >
+              {isVerified
+                ? "Pendataan Magang Anda Telah Terverifikasi"
+                : "Pendataan Sedang Menunggu Verifikasi Admin Prodi"}
+            </p>
+            <p
+              className={
+                isVerified
+                  ? "mt-1 text-[13px] text-[#047857] dark:text-emerald-300"
+                  : "mt-1 text-[13px] text-[#B45309] dark:text-amber-300"
+              }
+            >
+              {isVerified
+                ? "Anda kini dapat mengisi Logbook Kegiatan dan melengkapi Berkas Akhir."
+                : "Formulir dikunci sementara selama pemeriksaan. Perubahan hanya dapat dilakukan jika Admin Prodi meminta revisi."}
+            </p>
+          </div>
         </div>
 
         {isVerified ? (
@@ -128,14 +173,20 @@ export function PendataanLockedSummary({
                   </div>
 
                   <div className="flex flex-wrap items-center gap-2">
-                    <a
-                      href={`${sk.fileSkUrl}?download=0`}
-                      target="_blank"
-                      rel="noopener noreferrer"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewFile({
+                          url: `${sk.fileSkUrl}?download=0`,
+                          title: getJenisSkLabel(sk.jenisSk),
+                          fileName: `${sk.nomorSk}.pdf`,
+                          downloadUrl: `${sk.fileSkUrl}?download=1`,
+                        })
+                      }
                       className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-4 py-2 text-[12.5px] font-bold text-brand-ink transition-colors hover:border-brand-royal hover:text-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
                     >
                       Pratinjau PDF
-                    </a>
+                    </button>
                     <a
                       href={`${sk.fileSkUrl}?download=1`}
                       className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-5 py-2 text-[12.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95"
@@ -150,112 +201,156 @@ export function PendataanLockedSummary({
         </section>
       ) : null}
 
-      <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
+      <section className="space-y-4 rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-[16px] border border-brand-border/75 bg-brand-soft/40 p-4 dark:border-slate-800 dark:bg-slate-800/60">
-            <h3 className="font-heading text-[14px] font-extrabold text-brand-ink dark:text-slate-100">
-              Data Instansi
-            </h3>
-            <dl className="mt-3 space-y-2 text-[13px]">
-              <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted dark:text-slate-400">Instansi</dt>
-                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
+          <div className="rounded-[16px] border border-[#E7EBF6] bg-white p-5 transition-colors hover:border-[#0300B7]/25 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/35">
+            <div className="mb-4 flex items-center gap-2.5">
+              <Image
+                src="/assets/icons/pendataan/informasi-tempat.svg"
+                alt=""
+                width={18}
+                height={18}
+                aria-hidden="true"
+                className="h-[18px] w-[18px] shrink-0 dark:brightness-0 dark:invert"
+              />
+              <h3 className="font-heading text-[14px] font-bold text-[#0300B7] dark:text-blue-400">
+                Data Instansi
+              </h3>
+            </div>
+            <dl className="space-y-2.5 text-[13px]">
+              <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
+                <dt className="text-[#71809B] dark:text-slate-400">Instansi</dt>
+                <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {pendataan.namaInstansi}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted dark:text-slate-400">Posisi</dt>
-                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
+              <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
+                <dt className="text-[#71809B] dark:text-slate-400">Posisi</dt>
+                <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {pendataan.posisi}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted dark:text-slate-400">Kontak</dt>
-                <dd className="text-right font-semibold text-brand-ink break-all dark:text-slate-100">
+              <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
+                <dt className="text-[#71809B] dark:text-slate-400">Kontak</dt>
+                <dd className="font-semibold text-[#14213D] break-all dark:text-slate-100">
                   {pendataan.kontakInstansi}
                 </dd>
               </div>
-              <div>
-                <dt className="text-brand-muted dark:text-slate-400">Alamat</dt>
-                <dd className="mt-0.5 font-medium text-brand-ink dark:text-slate-200">
+              <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
+                <dt className="text-[#71809B] dark:text-slate-400">Lokasi</dt>
+                <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {pendataan.alamatInstansi}
                 </dd>
               </div>
             </dl>
           </div>
 
-          <div className="rounded-[16px] border border-brand-border/75 bg-brand-soft/40 p-4 dark:border-slate-800 dark:bg-slate-800/60">
-            <h3 className="font-heading text-[14px] font-extrabold text-brand-ink dark:text-slate-100">
-              Program &amp; Pembimbing
-            </h3>
-            <dl className="mt-3 space-y-2 text-[13px]">
-              <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted dark:text-slate-400">Program</dt>
-                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
+          <div className="rounded-[16px] border border-[#E7EBF6] bg-white p-5 transition-colors hover:border-[#0300B7]/25 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/35">
+            <div className="mb-4 flex items-center gap-2.5">
+              <Image
+                src="/assets/icons/pendataan/program-periode.svg"
+                alt=""
+                width={18}
+                height={18}
+                aria-hidden="true"
+                className="h-[18px] w-[18px] shrink-0 dark:brightness-0 dark:invert"
+              />
+              <h3 className="font-heading text-[14px] font-bold text-[#0300B7] dark:text-blue-400">
+                Program &amp; Periode
+              </h3>
+            </div>
+            <dl className="space-y-2.5 text-[13px]">
+              <div className="grid grid-cols-[118px_1fr] items-baseline gap-3">
+                <dt className="text-[#71809B] dark:text-slate-400">Program</dt>
+                <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {getProgramShortLabel(pendataan.jenisProgram)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted dark:text-slate-400">Mode</dt>
-                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
+              <div className="grid grid-cols-[118px_1fr] items-baseline gap-3">
+                <dt className="text-[#71809B] dark:text-slate-400">Mode</dt>
+                <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {getModeKegiatanLabel(pendataan.modeKegiatan)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted dark:text-slate-400">Periode</dt>
-                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
+              <div className="grid grid-cols-[118px_1fr] items-baseline gap-3">
+                <dt className="text-[#71809B] dark:text-slate-400">Periode</dt>
+                <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {formatRange(pendataan.tanggalMulai, pendataan.tanggalSelesai)}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted dark:text-slate-400">Pembimbing UPI</dt>
-                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
+              <div className="grid grid-cols-[118px_1fr] items-baseline gap-3">
+                <dt className="text-[#71809B] dark:text-slate-400">
+                  Pembimbing UPI
+                </dt>
+                <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {pendataan.dosenPembimbing.namaBergelar}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-brand-muted dark:text-slate-400">Pembimbing Lapangan</dt>
-                <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
+              <div className="grid grid-cols-[118px_1fr] items-baseline gap-3">
+                <dt className="text-[#71809B] dark:text-slate-400">
+                  Pembimbing Lap.
+                </dt>
+                <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                   {pendataan.pembimbingLapangan || "-"}
                 </dd>
               </div>
-              <div className="flex justify-between gap-3 pt-1">
-                <dt className="text-brand-muted dark:text-slate-400">Berkas LOA</dt>
-                <dd>
-                  <a
-                    href={pendataan.fileLoaAwalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-bold text-brand-royal hover:underline dark:text-blue-400"
+              <div className="grid grid-cols-[118px_1fr] items-baseline gap-3">
+                <dt className="text-[#71809B] dark:text-slate-400">
+                  Berkas LOA
+                </dt>
+                <dd className="min-w-0">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreviewFile({
+                        url: pendataan.fileLoaAwalUrl,
+                        title: "Letter of Acceptance (LOA)",
+                        fileName: pendataan.fileLoaAwalNama,
+                      })
+                    }
+                    className="max-w-full truncate text-left font-bold text-[#0300B7] hover:underline dark:text-blue-400"
                   >
                     {pendataan.fileLoaAwalNama}
-                  </a>
+                  </button>
                 </dd>
               </div>
             </dl>
           </div>
         </div>
 
-        <div className="mt-5">
-          <h3 className="font-heading text-[14px] font-extrabold text-brand-ink dark:text-slate-100">
-            Konversi Mata Kuliah ({pendataan.totalMkKonversi} MK ·{" "}
-            {pendataan.totalSksKonversi} SKS)
-          </h3>
-          <div className="mt-3 space-y-2">
+        <div className="rounded-[16px] border border-[#E7EBF6] bg-white p-5 transition-colors hover:border-[#0300B7]/25 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/35">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <Image
+                src="/assets/icons/pendataan/pemetaan-mk.svg"
+                alt=""
+                width={18}
+                height={18}
+                aria-hidden="true"
+                className="h-[18px] w-[18px] shrink-0 dark:brightness-0 dark:invert"
+              />
+              <h3 className="font-heading text-[14px] font-bold text-[#0300B7] dark:text-blue-400">
+                Konversi Mata Kuliah
+              </h3>
+            </div>
+            <span className="rounded-full bg-[#F2F5FF] px-3 py-1 text-[11.5px] font-bold text-[#0300B7] dark:bg-slate-800 dark:text-blue-400">
+              {pendataan.totalMkKonversi} MK · {pendataan.totalSksKonversi} SKS
+            </span>
+          </div>
+
+          <ul className="space-y-2.5">
             {pendataan.konversiMks.map((km) => (
-              <div
+              <li
                 key={km.id}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-[14px] bg-brand-soft px-4 py-3 dark:bg-slate-800/70"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-[10px] bg-[#F2F5FF] px-4 py-3 text-[13px] transition-colors hover:bg-[#E8EEFF] dark:bg-slate-800 dark:hover:bg-slate-800/80"
               >
-                <div className="min-w-0">
-                  <p className="text-[13px] font-bold text-brand-ink dark:text-slate-100">
-                    {km.kodeMk} · {km.namaMk}
-                  </p>
-                  <p className="text-[11.5px] text-brand-muted dark:text-slate-400">
-                    Pengampu: {km.dosenPengampu.namaBergelar}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
+                <span className="min-w-0 flex-1 truncate text-[#71809B] dark:text-slate-300">
+                  <strong className="mr-2.5 font-bold text-[#14213D] dark:text-slate-100">
+                    {km.kodeMk}
+                  </strong>
+                  {km.namaMk} - {km.dosenPengampu.namaBergelar}
+                </span>
+                <div className="flex shrink-0 items-center gap-2.5">
                   {isVerified ? (
                     <StatusBadge
                       tone={
@@ -269,15 +364,20 @@ export function PendataanLockedSummary({
                         : "Sesuai"}
                     </StatusBadge>
                   ) : null}
-                  <span className="text-[13px] font-extrabold text-brand-royal dark:text-blue-400">
+                  <span className="font-bold text-[#0300B7] dark:text-blue-400">
                     {km.sksKonversi} SKS
                   </span>
                 </div>
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
+
+      <FilePreviewModal
+        file={previewFile}
+        onClose={() => setPreviewFile(null)}
+      />
     </div>
   );
 }

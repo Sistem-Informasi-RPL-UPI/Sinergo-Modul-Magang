@@ -3,6 +3,11 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
 import {
+  FilePreviewModal,
+  type FilePreviewData,
+} from "@/components/uis/file-preview-modal";
+import { ModalPortal } from "@/components/uis/modal-portal";
+import {
   EmptyStateCard,
   ErrorStateCard,
   LoadingStateCard,
@@ -57,6 +62,7 @@ export function SkAutomationModal({
   const [uploadedFileName, setUploadedFileName] = useState("");
   const [confirmApproveTarget, setConfirmApproveTarget] =
     useState<DokumenSkDetailDto | null>(null);
+  const [previewFile, setPreviewFile] = useState<FilePreviewData | null>(null);
   const [feedback, setFeedback] = useState<{
     tone: "success" | "error";
     text: string;
@@ -221,8 +227,9 @@ export function SkAutomationModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
       role="dialog"
       aria-modal="true"
       aria-labelledby="sk-automation-modal-title"
@@ -491,14 +498,20 @@ export function SkAutomationModal({
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
-                      <a
-                        href={`/api/sks/${sk.id}/unduh`}
-                        target="_blank"
-                        rel="noreferrer"
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewFile({
+                            url: `/api/sks/${sk.id}/unduh`,
+                            title: JENIS_SK_LABEL[sk.jenisSk],
+                            fileName: `${sk.nomorSk}.pdf`,
+                            downloadUrl: `/api/sks/${sk.id}/unduh?download=1`,
+                          })
+                        }
                         className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-brand-ink transition hover:border-[#09198F] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
                       >
-                        Unduh PDF
-                      </a>
+                        Lihat PDF
+                      </button>
 
                       {canApproveSk && !isApproved ? (
                         <button
@@ -536,6 +549,12 @@ export function SkAutomationModal({
         }}
         onClose={() => setConfirmApproveTarget(null)}
       />
+
+      <FilePreviewModal
+        file={previewFile}
+        onClose={() => setPreviewFile(null)}
+      />
     </div>
+    </ModalPortal>
   );
 }

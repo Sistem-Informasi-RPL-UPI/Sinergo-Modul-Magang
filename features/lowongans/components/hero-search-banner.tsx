@@ -1,5 +1,6 @@
 "use client";
 
+import { X } from "lucide-react";
 import Image from "next/image";
 import type { FormEvent } from "react";
 
@@ -104,9 +105,9 @@ export function HeroSearchBanner({
               type="button"
               onClick={onSearchClear}
               aria-label="Hapus kata kunci pencarian"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-100 text-[16px] font-bold text-brand-muted transition-colors hover:bg-slate-200 hover:text-brand-ink dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 transition-colors hover:bg-red-100 hover:text-red-700 dark:bg-red-950/60 dark:text-red-400 dark:hover:bg-red-900/70 dark:hover:text-red-300"
             >
-              &times;
+              <X className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
             </button>
           ) : null}
 

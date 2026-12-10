@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Clock, FileText } from "lucide-react";
 import {
   EmptyStateCard,
   ErrorStateCard,
@@ -124,26 +125,13 @@ export function VerifikasiPendataanView({
           onClick={() => handleOpenSkModal(null)}
           className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#09198F] px-5 text-xs font-semibold text-white shadow-nav-active transition hover:bg-[#071474]"
         >
-          <svg
-            viewBox="0 0 24 24"
-            className="h-4 w-4"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
+          <img
+            src="/assets/icons/verifikasi/sk-sparkles.svg"
+            alt=""
+            className="h-4 w-4 object-contain"
             aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
-            />
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M14 2v6h6M12 18v-6m-3 3h6"
-            />
-          </svg>
-          <span>Kelola Dokumen SK</span>
+          />
+          <span>Otomatisasi Generasi SK</span>
         </button>
       </div>
 
@@ -179,22 +167,12 @@ export function VerifikasiPendataanView({
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
             <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
+                <Clock
+                  className="h-[22px] w-[22px]"
+                  strokeWidth={1.85}
                   aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 7v5l3 2"
-                  />
-                </svg>
+                />
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -207,21 +185,13 @@ export function VerifikasiPendataanView({
             </div>
 
             <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
+                <img
+                  src="/assets/icons/verifikasi/pendataan-aktif.svg"
+                  alt=""
+                  className="h-[22px] w-[22px] object-contain"
                   aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8zm14 14v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75"
-                  />
-                </svg>
+                />
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -234,26 +204,12 @@ export function VerifikasiPendataanView({
             </div>
 
             <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
+                <FileText
+                  className="h-[22px] w-[22px]"
+                  strokeWidth={1.85}
                   aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M14 2v6h6M8 13h8M8 17h5"
-                  />
-                </svg>
+                />
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -266,21 +222,13 @@ export function VerifikasiPendataanView({
             </div>
 
             <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
+                <img
+                  src="/assets/icons/verifikasi/kelengkapan-berkas.svg"
+                  alt=""
+                  className="h-[22px] w-[22px] object-contain"
                   aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M9 12l2 2 4-4m5 2a9 9 0 11-18 0 9 9 0 0118 0z"
-                  />
-                </svg>
+                />
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -308,28 +256,19 @@ export function VerifikasiPendataanView({
                 </div>
 
                 <div className="relative w-full shrink-0 sm:w-64">
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
+                  <img
+                    src="/assets/icons/verifikasi/search.svg"
+                    alt=""
+                    className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 object-contain dark:invert"
                     aria-hidden="true"
-                  >
-                    <circle cx="11" cy="11" r="7" />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M21 21l-4.35-4.35"
-                    />
-                  </svg>
+                  />
                   <input
                     type="search"
                     value={searchInput}
                     onChange={(event) => setSearchInput(event.target.value)}
                     placeholder="Cari mahasiswa"
                     aria-label="Cari mahasiswa"
-                    className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-xs font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500 dark:focus:bg-slate-800"
+                    className="min-h-[44px] w-full rounded-full border border-[#E7EBF6] bg-white pr-4 pl-10 text-xs font-bold text-[#14213D] placeholder:text-[#14213D] outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -368,14 +307,14 @@ export function VerifikasiPendataanView({
                 <div className="mt-5 overflow-x-auto">
                   <table className="w-full min-w-[900px] border-collapse text-left">
                     <thead>
-                      <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-800/70 dark:text-slate-400">
-                        <th className="rounded-l-xl px-4 py-3">Mahasiswa</th>
+                      <tr className="bg-brand-soft text-[11px] font-semibold text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
+                        <th className="rounded-l-2xl px-4 py-3">Mahasiswa</th>
                         <th className="px-4 py-3">Instansi</th>
                         <th className="px-4 py-3">Program</th>
                         <th className="px-4 py-3">Dosen pembimbing UPI</th>
                         <th className="px-4 py-3">Pembimbing Lapangan</th>
                         <th className="px-4 py-3">Status</th>
-                        <th className="rounded-r-xl px-4 py-3 text-right">
+                        <th className="rounded-r-2xl px-4 py-3 text-right">
                           Aksi
                         </th>
                       </tr>
@@ -420,9 +359,14 @@ export function VerifikasiPendataanView({
                                 type="button"
                                 onClick={() => setDetailPendataanId(item.id)}
                                 aria-label={`Lihat detail pendataan ${item.mahasiswa.nama}`}
-                                className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-sm font-bold text-slate-700 transition hover:border-[#09198F] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                                className="inline-flex h-[38px] w-[38px] items-center justify-center rounded-full border border-[#E7EBF6] bg-white transition hover:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:hover:border-blue-400"
                               >
-                                &bull;&bull;&bull;
+                                <img
+                                  src="/assets/icons/verifikasi/detail-dots.svg"
+                                  alt=""
+                                  className="h-[18px] w-[18px] object-contain dark:invert"
+                                  aria-hidden="true"
+                                />
                               </button>
                             </td>
                           </tr>

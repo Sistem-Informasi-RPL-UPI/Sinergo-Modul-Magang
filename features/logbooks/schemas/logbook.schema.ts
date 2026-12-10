@@ -56,9 +56,9 @@ export const createLogbookSchema = z.object({
   tanggal: canonicalDateSchema,
   mingguKe: z.coerce
     .number()
-    .int("Minggu ke- wajib berupa bilangan bulat.")
-    .min(1, "Minggu ke- minimal 1.")
-    .max(30, "Minggu ke- maksimal 30."),
+    .int("Minggu/Bulan ke- wajib berupa bilangan bulat.")
+    .min(1, "Minggu/Bulan ke- minimal 1.")
+    .max(53, "Minggu/Bulan ke- maksimal 53."),
   deskripsiKegiatan: z
     .string()
     .trim()
@@ -76,7 +76,7 @@ export const updateLogbookSchema = z
   .object({
     jenisCatatan: z.enum(["MINGGUAN", "REKAP_BULANAN"]).optional(),
     tanggal: canonicalDateSchema.optional(),
-    mingguKe: z.coerce.number().int().min(1).max(30).optional(),
+    mingguKe: z.coerce.number().int().min(1).max(53).optional(),
     deskripsiKegiatan: z.string().trim().min(20).max(5000).optional(),
     fotoBuktiUrl: fotoBuktiUrlSchema.optional(),
     namaFileBukti: z.string().trim().min(1).max(150).optional(),

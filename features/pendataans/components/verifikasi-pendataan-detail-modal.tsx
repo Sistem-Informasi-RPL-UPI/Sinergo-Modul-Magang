@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import {
+  FilePreviewModal,
+  type FilePreviewData,
+} from "@/components/uis/file-preview-modal";
+import { ModalPortal } from "@/components/uis/modal-portal";
 import { ErrorStateCard, LoadingStateCard } from "@/components/uis/page-state";
 import { StatusBadge } from "@/components/uis/status-badge";
 import {
@@ -36,6 +41,7 @@ export function VerifikasiPendataanDetailModal({
 
   const [catatanRevisi, setCatatanRevisi] = useState("");
   const [actionError, setActionError] = useState<string | null>(null);
+  const [previewFile, setPreviewFile] = useState<FilePreviewData | null>(null);
 
   useEffect(() => {
     if (!pendataanId) {
@@ -98,8 +104,9 @@ export function VerifikasiPendataanDetailModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
       role="dialog"
       aria-modal="true"
       aria-labelledby="verifikasi-detail-modal-title"
@@ -185,14 +192,19 @@ export function VerifikasiPendataanDetailModal({
                     Lapangan: {data.pembimbingLapangan || "-"}
                   </p>
                   {data.fileLoaAwalUrl ? (
-                    <a
-                      href={data.fileLoaAwalUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="mt-1 inline-block text-xs font-semibold text-[#09198F] hover:underline dark:text-blue-400"
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewFile({
+                          url: data.fileLoaAwalUrl,
+                          title: "Letter of Acceptance (LOA)",
+                          fileName: data.fileLoaAwalNama || "LOA.pdf",
+                        })
+                      }
+                      className="mt-1 inline-block text-left text-xs font-semibold text-[#09198F] hover:underline dark:text-blue-400"
                     >
                       Lihat LOA ({data.fileLoaAwalNama || "PDF"})
-                    </a>
+                    </button>
                   ) : null}
                 </div>
               </div>
@@ -262,14 +274,20 @@ export function VerifikasiPendataanDetailModal({
                               ? "Disahkan"
                               : "Menunggu Pengesahan"}
                           </StatusBadge>
-                          <a
-                            href={`/api/sks/${sk.id}/unduh`}
-                            target="_blank"
-                            rel="noreferrer"
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewFile({
+                                url: `/api/sks/${sk.id}/unduh`,
+                                title: `Dokumen SK (${sk.jenisSk})`,
+                                fileName: `${sk.nomorSk}.pdf`,
+                                downloadUrl: `/api/sks/${sk.id}/unduh?download=1`,
+                              })
+                            }
                             className="font-semibold text-[#09198F] hover:underline dark:text-blue-400"
                           >
-                            Unduh
-                          </a>
+                            Lihat
+                          </button>
                         </div>
                       </div>
                     ))}
@@ -351,5 +369,11 @@ export function VerifikasiPendataanDetailModal({
         </div>
       </div>
     </div>
+
+      <FilePreviewModal
+        file={previewFile}
+        onClose={() => setPreviewFile(null)}
+      />
+    </ModalPortal>
   );
 }

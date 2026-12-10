@@ -68,13 +68,13 @@ export function HasilKonversiPanel({ enabled }: { enabled: boolean }) {
       <div className="overflow-x-auto">
         <table className="w-full min-w-[640px] border-collapse">
           <thead>
-            <tr className="bg-brand-soft text-left text-[11.5px] font-bold text-brand-muted dark:bg-slate-800 dark:text-slate-400">
-              <th className="rounded-l-xl px-4 py-3">Mata Kuliah</th>
+            <tr className="bg-brand-soft text-left text-[11.5px] font-bold text-brand-muted dark:bg-slate-800/70 dark:text-slate-400">
+              <th className="rounded-l-2xl px-4 py-3">Mata Kuliah</th>
               <th className="px-4 py-3">Dosen Pengampu</th>
               <th className="px-4 py-3">SKS</th>
               <th className="px-4 py-3">Status</th>
               <th className="px-4 py-3 text-right">Nilai Akhir</th>
-              <th className="rounded-r-xl px-4 py-3 text-right">Huruf</th>
+              <th className="rounded-r-2xl px-4 py-3 text-right">Huruf</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 text-[13px] dark:divide-slate-800">

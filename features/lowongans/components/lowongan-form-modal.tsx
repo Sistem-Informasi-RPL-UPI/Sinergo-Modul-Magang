@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { CompanyLogoBox } from "@/components/uis/company-logo-box";
+import { ModalPortal } from "@/components/uis/modal-portal";
 import { LoadingStateCard } from "@/components/uis/page-state";
 import {
   useCreateLowonganMutation,
@@ -229,8 +230,9 @@ export function LowonganFormModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
       role="dialog"
       aria-modal="true"
       aria-labelledby="lowongan-modal-title"
@@ -643,5 +645,6 @@ export function LowonganFormModal({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

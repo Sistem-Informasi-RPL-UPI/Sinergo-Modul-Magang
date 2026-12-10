@@ -1,8 +1,14 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CloseCrossIcon } from "@/components/layouts/nav-icons";
+import {
+  FilePreviewModal,
+  type FilePreviewData,
+} from "@/components/uis/file-preview-modal";
+import { ModalPortal } from "@/components/uis/modal-portal";
 import { StatusBadge } from "@/components/uis/status-badge";
+import { LogbookStatusBadge } from "@/features/logbooks/components/logbook-status-badge";
 import type { LogbookItemDto } from "@/features/logbooks/types/logbook.type";
 
 interface LogbookBuktiModalProps {
@@ -29,6 +35,7 @@ export function LogbookBuktiModal({
   onClose,
 }: LogbookBuktiModalProps) {
   const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+  const [previewFile, setPreviewFile] = useState<FilePreviewData | null>(null);
 
   useEffect(() => {
     if (!logbook) {
@@ -50,16 +57,10 @@ export function LogbookBuktiModal({
     return null;
   }
 
-  const statusBadge =
-    logbook.statusValidasi === "TERVALIDASI"
-      ? { label: "Tervalidasi", tone: "success" as const }
-      : logbook.statusValidasi === "PERLU_REVISI"
-        ? { label: "Perlu revisi", tone: "danger" as const }
-        : { label: "Menunggu validasi", tone: "warning" as const };
-
   return (
-    <div
-      className="fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[4px] dark:bg-slate-950/75"
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-[65] flex items-center justify-center bg-slate-900/55 p-4 backdrop-blur-[4px] dark:bg-slate-950/75"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -106,9 +107,7 @@ export function LogbookBuktiModal({
                 ? "Rekap Bulanan"
                 : "Mingguan"}
             </StatusBadge>
-            <StatusBadge tone={statusBadge.tone}>
-              {statusBadge.label}
-            </StatusBadge>
+            <LogbookStatusBadge status={logbook.statusValidasi} />
           </div>
 
           <div>
@@ -136,14 +135,19 @@ export function LogbookBuktiModal({
               <p className="text-[11.5px] font-bold text-brand-muted dark:text-slate-400">
                 Foto Bukti ({logbook.namaFileBukti})
               </p>
-              <a
-                href={logbook.fotoBuktiUrl}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="button"
+                onClick={() =>
+                  setPreviewFile({
+                    url: logbook.fotoBuktiUrl,
+                    title: "Foto Bukti Logbook",
+                    fileName: logbook.namaFileBukti,
+                  })
+                }
                 className="text-[12px] font-bold text-brand-royal hover:underline dark:text-blue-400"
               >
                 Buka ukuran penuh
-              </a>
+              </button>
             </div>
             <div className="overflow-hidden rounded-[16px] border border-brand-border bg-brand-soft dark:border-slate-700 dark:bg-slate-800">
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -167,5 +171,11 @@ export function LogbookBuktiModal({
         </div>
       </div>
     </div>
+
+      <FilePreviewModal
+        file={previewFile}
+        onClose={() => setPreviewFile(null)}
+      />
+    </ModalPortal>
   );
 }

@@ -1,4 +1,5 @@
 import {
+  type JenisCatatanLogbook,
   type Prisma,
   StatusPendataan,
   StatusValidasiLogbook,
@@ -15,6 +16,13 @@ import type {
   LogbooksListResponseDto,
   LogbookSummaryStatsDto,
 } from "@/features/logbooks/types/logbook.type";
+import {
+  getInternshipPeriodMetrics,
+  getTodayWibYyyyMmDd,
+  toYyyyMmDd,
+  validateLogbookPeriodConsistency,
+  validateLogbookPeriodSequence,
+} from "@/features/logbooks/utils/logbook-period";
 import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
 import { deleteStoredFileByUrl } from "@/libs/storage";
@@ -45,34 +53,51 @@ type LogbookWithRelations = Prisma.LogbookGetPayload<{
   include: typeof logbookDetailInclude;
 }>;
 
-function toYyyyMmDd(date: Date): string {
-  return date.toISOString().slice(0, 10);
+function assertValidLogbookPeriod(params: {
+  jenisCatatan: JenisCatatanLogbook;
+  tanggal: Date;
+  mingguKe: number;
+  tanggalMulai: Date;
+  tanggalSelesai: Date;
+}): void {
+  const validation = validateLogbookPeriodConsistency(params);
+  if (!validation.valid) {
+    throw new ApiHttpError(400, validation.message, {
+      [validation.field]: [validation.fieldMessage],
+    });
+  }
 }
 
-function getTodayWibYyyyMmDd(): string {
-  const shiftedWib = new Date(Date.now() + 7 * 3600_000);
-  return shiftedWib.toISOString().slice(0, 10);
-}
+async function assertSequentialLogbookPeriod(params: {
+  pendataanId: string;
+  jenisCatatan: JenisCatatanLogbook;
+  mingguKe: number;
+  excludeLogbookId?: string;
+}): Promise<void> {
+  if (params.mingguKe <= 1) {
+    return;
+  }
 
-function assertDateWithinPeriod(
-  tanggal: Date,
-  tanggalMulai: Date,
-  tanggalSelesai: Date,
-): void {
-  const targetStr = toYyyyMmDd(tanggal);
-  const startStr = toYyyyMmDd(tanggalMulai);
-  const endStr = toYyyyMmDd(tanggalSelesai);
+  const priorEntries = await prisma.logbook.findMany({
+    where: {
+      pendataanId: params.pendataanId,
+      jenisCatatan: params.jenisCatatan,
+      mingguKe: { lt: params.mingguKe },
+      ...(params.excludeLogbookId ? { id: { not: params.excludeLogbookId } } : {}),
+    },
+    select: { mingguKe: true },
+  });
 
-  if (targetStr < startStr || targetStr > endStr) {
-    throw new ApiHttpError(
-      400,
-      `Tanggal kegiatan (${targetStr}) harus berada dalam rentang periode magang (${startStr} s.d. ${endStr}).`,
-      {
-        tanggal: [
-          `Tanggal wajib berada di antara ${startStr} hingga ${endStr}.`,
-        ],
-      },
-    );
+  const sequenceValidation = validateLogbookPeriodSequence({
+    jenisCatatan: params.jenisCatatan,
+    mingguKe: params.mingguKe,
+    existingPeriods: priorEntries.map((item) => item.mingguKe),
+  });
+
+  if (!sequenceValidation.valid) {
+    throw new ApiHttpError(400, sequenceValidation.message, {
+      mingguKe: [sequenceValidation.fieldMessage],
+    });
   }
 }
 
@@ -112,6 +137,7 @@ function mapLogbookItemDto(row: LogbookWithRelations): LogbookItemDto {
 
 export function computeLogbookSummaryStats(
   entries: ReadonlyArray<{
+    jenisCatatan?: JenisCatatanLogbook;
     mingguKe: number;
     statusValidasi: StatusValidasiLogbook;
   }>,
@@ -135,8 +161,12 @@ export function computeLogbookSummaryStats(
   let mingguTerisi = 0;
 
   if (period) {
-    const startStr = toYyyyMmDd(period.tanggalMulai);
-    const endStr = toYyyyMmDd(period.tanggalSelesai);
+    const metrics = getInternshipPeriodMetrics(
+      period.tanggalMulai,
+      period.tanggalSelesai,
+    );
+    const startStr = metrics.startStr;
+    const endStr = metrics.endStr;
     const todayStr = getTodayWibYyyyMmDd();
 
     if (todayStr >= startStr) {
@@ -145,12 +175,19 @@ export function computeLogbookSummaryStats(
         Date.parse(`${effectiveEndStr}T00:00:00.000Z`) -
         Date.parse(`${startStr}T00:00:00.000Z`);
       const diffDays = Math.max(0, Math.floor(diffMs / 86_400_000));
-      mingguBerjalan = Math.min(30, Math.floor(diffDays / 7) + 1);
+      mingguBerjalan = Math.min(
+        metrics.totalWeeks,
+        Math.floor(diffDays / 7) + 1,
+      );
     }
 
     const filledWeeks = new Set<number>();
     for (const item of entries) {
-      if (item.mingguKe >= 1 && item.mingguKe <= mingguBerjalan) {
+      if (
+        item.jenisCatatan !== "REKAP_BULANAN" &&
+        item.mingguKe >= 1 &&
+        item.mingguKe <= mingguBerjalan
+      ) {
         filledWeeks.add(item.mingguKe);
       }
     }
@@ -436,6 +473,7 @@ export async function listLogbooks(
     prisma.logbook.findMany({
       where: baseScopeWhere,
       select: {
+        jenisCatatan: true,
         mingguKe: true,
         statusValidasi: true,
       },
@@ -521,11 +559,13 @@ export async function createMahasiswaLogbook(
     );
   }
 
-  assertDateWithinPeriod(
-    input.tanggal,
-    pendataan.tanggalMulai,
-    pendataan.tanggalSelesai,
-  );
+  assertValidLogbookPeriod({
+    jenisCatatan: input.jenisCatatan,
+    tanggal: input.tanggal,
+    mingguKe: input.mingguKe,
+    tanggalMulai: pendataan.tanggalMulai,
+    tanggalSelesai: pendataan.tanggalSelesai,
+  });
 
   const duplicate = await prisma.logbook.findFirst({
     where: {
@@ -546,6 +586,12 @@ export async function createMahasiswaLogbook(
       `${periodeLabel} sudah pernah diinput. Gunakan nomor yang berbeda atau ubah catatan yang ada.`,
     );
   }
+
+  await assertSequentialLogbookPeriod({
+    pendataanId: pendataan.id,
+    jenisCatatan: input.jenisCatatan,
+    mingguKe: input.mingguKe,
+  });
 
   const created = await prisma.logbook.create({
     data: {
@@ -601,16 +647,17 @@ export async function updateMahasiswaLogbook(
     );
   }
 
-  if (input.tanggal) {
-    assertDateWithinPeriod(
-      input.tanggal,
-      existing.pendataan.tanggalMulai,
-      existing.pendataan.tanggalSelesai,
-    );
-  }
-
   const nextJenisCatatan = input.jenisCatatan ?? existing.jenisCatatan;
+  const nextTanggal = input.tanggal ?? existing.tanggal;
   const nextMingguKe = input.mingguKe ?? existing.mingguKe;
+
+  assertValidLogbookPeriod({
+    jenisCatatan: nextJenisCatatan,
+    tanggal: nextTanggal,
+    mingguKe: nextMingguKe,
+    tanggalMulai: existing.pendataan.tanggalMulai,
+    tanggalSelesai: existing.pendataan.tanggalSelesai,
+  });
 
   const duplicate = await prisma.logbook.findFirst({
     where: {
@@ -632,6 +679,13 @@ export async function updateMahasiswaLogbook(
       `${periodeLabel} sudah ada di riwayat kegiatan. Gunakan nomor yang berbeda.`,
     );
   }
+
+  await assertSequentialLogbookPeriod({
+    pendataanId: existing.pendataanId,
+    jenisCatatan: nextJenisCatatan,
+    mingguKe: nextMingguKe,
+    excludeLogbookId: existing.id,
+  });
 
   const updated = await prisma.logbook.update({
     where: { id: logbookId },

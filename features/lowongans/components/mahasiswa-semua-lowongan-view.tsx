@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { BackButton } from "@/components/uis/back-button";
 import {
   EmptyStateCard,
   ErrorStateCard,
@@ -119,24 +119,15 @@ export function MahasiswaSemuaLowonganView() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <Link
-          href="/mahasiswa"
-          className="inline-flex min-h-[44px] items-center gap-2 text-[13px] font-bold text-brand-royal hover:underline dark:text-blue-400"
-        >
-          <span aria-hidden="true">&larr;</span>
-          <span>Kembali ke Beranda</span>
-        </Link>
+      <div className="flex flex-col items-start gap-4">
+        <BackButton href="/mahasiswa" label="Kembali ke Beranda" />
 
-        <div className="mt-1 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex w-full flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="mb-1 block text-[11px] font-extrabold tracking-[0.08em] text-brand-royal uppercase dark:text-blue-400">
-              Katalog Lengkap
-            </span>
-            <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
+            <h1 className="font-heading text-[28px] font-medium leading-tight tracking-tight text-slate-900 dark:text-white">
               Semua Lowongan Magang
             </h1>
-            <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-[13.5px] text-slate-500 dark:text-slate-400">
               Telusuri seluruh peluang magang aktif dari mitra kampus dan
               tawaran dosen.
             </p>

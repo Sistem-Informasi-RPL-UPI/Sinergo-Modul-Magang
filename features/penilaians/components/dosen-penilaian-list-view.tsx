@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
@@ -124,21 +125,15 @@ export function DosenPenilaianListView() {
           <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-r from-[#09198F] via-[#1728A8] to-[#2335C6] p-6 text-white shadow-card">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#FDB813] text-[#09198F] shadow-sm">
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="h-7 w-7"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={1.9}
+                <div className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[16px] bg-[#FFCE55] shadow-sm">
+                  <img
+                    src="/assets/icons/penilaian/mk-diampu-book.svg"
+                    alt=""
+                    width={25}
+                    height={25}
+                    className="h-[25px] w-[25px] object-contain"
                     aria-hidden="true"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"
-                    />
-                  </svg>
+                  />
                 </div>
                 <div>
                   <p className="text-[11px] font-bold tracking-[0.08em] text-white/75 uppercase">
@@ -169,7 +164,7 @@ export function DosenPenilaianListView() {
                 ) : null}
 
                 {daftarMkDiampu.length > 1 ? (
-                  <div>
+                  <div className="relative">
                     <label htmlFor="mk-selector" className="sr-only">
                       Pilih mata kuliah yang diampu
                     </label>
@@ -180,7 +175,7 @@ export function DosenPenilaianListView() {
                         setSelectedMkId(event.target.value || undefined);
                         setPage(1);
                       }}
-                      className="min-h-[44px] rounded-xl border border-white/25 bg-white/15 px-3.5 text-sm font-semibold text-white backdrop-blur-xs outline-none focus:border-white"
+                      className="min-h-[44px] appearance-none rounded-xl border border-white/25 bg-white/15 py-2 pr-10 pl-4 text-sm font-semibold text-white backdrop-blur-xs outline-none transition hover:bg-white/20 focus:border-white"
                     >
                       {daftarMkDiampu.map((mk) => (
                         <option
@@ -192,6 +187,11 @@ export function DosenPenilaianListView() {
                         </option>
                       ))}
                     </select>
+                    <ChevronDown
+                      className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-white/90"
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                    />
                   </div>
                 ) : null}
               </div>
@@ -203,21 +203,15 @@ export function DosenPenilaianListView() {
             className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
             <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] dark:bg-blue-950/60">
+                <img
+                  src="/assets/icons/penilaian/pengajuan-mahasiswa.svg"
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="h-5 w-5 object-contain dark:brightness-0 dark:invert"
                   aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8zm14 14v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75"
-                  />
-                </svg>
+                />
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -230,22 +224,15 @@ export function DosenPenilaianListView() {
             </div>
 
             <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] dark:bg-blue-950/60">
+                <img
+                  src="/assets/icons/penilaian/belum-dinilai.svg"
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="h-5 w-5 object-contain dark:brightness-0 dark:invert"
                   aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="9" />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M12 7v5l3 2"
-                  />
-                </svg>
+                />
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -258,26 +245,15 @@ export function DosenPenilaianListView() {
             </div>
 
             <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] dark:bg-blue-950/60">
+                <img
+                  src="/assets/icons/penilaian/draf-penilaian.svg"
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="h-5 w-5 object-contain dark:brightness-0 dark:invert"
                   aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M14 2v6h6M8 13h8M8 17h5"
-                  />
-                </svg>
+                />
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -290,21 +266,15 @@ export function DosenPenilaianListView() {
             </div>
 
             <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] dark:bg-blue-950/60">
+                <img
+                  src="/assets/icons/penilaian/nilai-dipublikasikan.svg"
+                  alt=""
+                  width={20}
+                  height={20}
+                  className="h-5 w-5 object-contain dark:brightness-0 dark:invert"
                   aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M5 13l4 4L19 7"
-                  />
-                </svg>
+                />
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -391,12 +361,12 @@ export function DosenPenilaianListView() {
                 <div className="mt-5 overflow-x-auto">
                   <table className="w-full min-w-[720px] border-collapse text-left">
                     <thead>
-                      <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold tracking-wide text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
-                        <th className="rounded-l-xl px-4 py-3">Mahasiswa</th>
+                      <tr className="bg-brand-soft text-[11px] font-semibold tracking-wide text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
+                        <th className="rounded-l-2xl px-4 py-3">Mahasiswa</th>
                         <th className="px-4 py-3">Tempat &amp; posisi MBKM</th>
                         <th className="px-4 py-3">Kesesuaian</th>
                         <th className="px-4 py-3">Status</th>
-                        <th className="rounded-r-xl px-4 py-3 text-right">
+                        <th className="rounded-r-2xl px-4 py-3 text-right">
                           Aksi
                         </th>
                       </tr>

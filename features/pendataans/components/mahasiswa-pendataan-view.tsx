@@ -6,6 +6,11 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
+import { BackButton } from "@/components/uis/back-button";
+import {
+  FilePreviewModal,
+  type FilePreviewData,
+} from "@/components/uis/file-preview-modal";
 import {
   ErrorStateCard,
   LoadingStateCard,
@@ -21,9 +26,7 @@ import { PendataanMkPickerModal } from "@/features/pendataans/components/pendata
 import { PendataanStepper } from "@/features/pendataans/components/pendataan-stepper";
 import { PendataanSummarySticky } from "@/features/pendataans/components/pendataan-summary-sticky";
 import {
-  getModeKegiatanLabel,
   getProgramShortLabel,
-  getStatusPendataanMeta,
   MODE_KEGIATAN_OPTIONS,
   PROGRAM_MBKM_OPTIONS,
 } from "@/features/pendataans/components/program-mbkm-options";
@@ -83,6 +86,29 @@ const STEP_3_FIELDS: Array<keyof PendataanWizardFormValues> = [
   "matakuliahIds",
 ];
 
+function formatPeriodRange(start?: string, end?: string): string {
+  if (!start || !end) {
+    return "-";
+  }
+  const s = new Date(start);
+  const e = new Date(end);
+  if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) {
+    return `${start} – ${end}`;
+  }
+  const sameYear = s.getFullYear() === e.getFullYear();
+  const startFmt = new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    ...(sameYear ? {} : { year: "numeric" }),
+  }).format(s);
+  const endFmt = new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(e);
+  return `${startFmt} – ${endFmt}`;
+}
+
 export function MahasiswaPendataanView() {
   const { data: session } = useSession();
   const { data: profile } = useCurrentUserProfileQuery(true);
@@ -126,6 +152,7 @@ export function MahasiswaPendataanView() {
     );
   const [formActionError, setFormActionError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [previewFile, setPreviewFile] = useState<FilePreviewData | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -223,7 +250,6 @@ export function MahasiswaPendataanView() {
   const studentNim =
     profile?.mahasiswa?.nim ?? session?.user?.nipNim ?? "-";
 
-  const statusMeta = getStatusPendataanMeta(existingPendataan?.statusPendataan);
   const isLocked = Boolean(
     existingPendataan && !existingPendataan.isEditable,
   );
@@ -391,17 +417,13 @@ export function MahasiswaPendataanView() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
-            Pendataan Magang
-          </h1>
-          <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
-            Lengkapi informasi program dan pemetaan mata kuliahmu.
-          </p>
-        </div>
-
-        <StatusBadge tone={statusMeta.tone}>{statusMeta.label}</StatusBadge>
+      <div>
+        <h1 className="font-heading text-[28px] font-medium tracking-tight text-slate-900 dark:text-white">
+          Pendataan Magang
+        </h1>
+        <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
+          Lengkapi informasi program dan pemetaan mata kuliahmu.
+        </p>
       </div>
 
       {isPendataanLoading ? (
@@ -810,14 +832,19 @@ export function MahasiswaPendataanView() {
 
                       <div className="flex shrink-0 items-center gap-2">
                         {watchedLoaUrl ? (
-                          <a
-                            href={watchedLoaUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewFile({
+                                url: watchedLoaUrl,
+                                title: "Letter of Acceptance (LOA)",
+                                fileName: watchedLoaNama || "LOA",
+                              })
+                            }
                             className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#E7EBF6] bg-white px-4 py-2 text-[12.5px] font-bold text-[#14213D] hover:border-[#0300B7] hover:text-[#0300B7] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
                           >
                             Lihat
-                          </a>
+                          </button>
                         ) : null}
                         <button
                           type="button"
@@ -941,13 +968,7 @@ export function MahasiswaPendataanView() {
                   </div>
 
                   <div className="mt-5 flex flex-wrap justify-between gap-3 border-t border-[#E7EBF6] pt-4 sm:justify-end lg:mt-auto dark:border-slate-800">
-                    <button
-                      type="button"
-                      onClick={goPrevStep}
-                      className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#E7EBF6] bg-white px-5 py-2.5 text-[13px] font-bold text-[#14213D] transition-colors hover:bg-[#FBFCFF] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                    >
-                      Kembali
-                    </button>
+                    <BackButton onClick={goPrevStep} label="Kembali" />
                     <button
                       type="button"
                       disabled={saveDraftMutation.isPending}
@@ -1090,13 +1111,7 @@ export function MahasiswaPendataanView() {
                   </div>
 
                   <div className="mt-5 flex flex-wrap justify-between gap-3 border-t border-[#E7EBF6] pt-4 sm:justify-end lg:mt-auto dark:border-slate-800">
-                    <button
-                      type="button"
-                      onClick={goPrevStep}
-                      className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#E7EBF6] bg-white px-5 py-2.5 text-[13px] font-bold text-[#14213D] transition-colors hover:bg-[#FBFCFF] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                    >
-                      Kembali
-                    </button>
+                    <BackButton onClick={goPrevStep} label="Kembali" />
                     <button
                       type="button"
                       disabled={saveDraftMutation.isPending}
@@ -1176,82 +1191,117 @@ export function MahasiswaPendataanView() {
                   </div>
 
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <div className="rounded-[16px] border border-brand-border/80 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                      <div className="mb-3 flex items-center justify-between gap-2">
-                        <h3 className="font-heading text-[13.5px] font-extrabold text-brand-ink dark:text-slate-100">
-                          Data Instansi
-                        </h3>
+                    <div className="rounded-[16px] border border-[#E7EBF6] bg-white p-5 transition-colors hover:border-[#0300B7]/25 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/35">
+                      <div className="mb-4 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <Image
+                            src="/assets/icons/pendataan/informasi-tempat.svg"
+                            alt=""
+                            width={18}
+                            height={18}
+                            aria-hidden="true"
+                            className="h-[18px] w-[18px] shrink-0 dark:brightness-0 dark:invert"
+                          />
+                          <h3 className="font-heading text-[14px] font-bold text-[#0300B7] dark:text-blue-400">
+                            Data Instansi
+                          </h3>
+                        </div>
                         <button
                           type="button"
                           onClick={() => setCurrentStep(1)}
-                          className="text-[12px] font-bold text-brand-royal hover:underline dark:text-blue-400"
+                          className="rounded-md px-2 py-1 text-[12px] font-bold text-[#0300B7] transition-colors hover:bg-[#F2F5FF] dark:text-blue-400 dark:hover:bg-blue-950/50"
                         >
                           Ubah
                         </button>
                       </div>
-                      <dl className="space-y-1.5 text-[12.5px]">
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted dark:text-slate-400">Instansi</dt>
-                          <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
-                            {watchedValues.namaInstansi}
-                          </dd>
-                        </div>
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted dark:text-slate-400">Posisi</dt>
-                          <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
-                            {watchedValues.posisi}
-                          </dd>
-                        </div>
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted dark:text-slate-400">Kontak</dt>
-                          <dd className="text-right font-semibold text-brand-ink break-all dark:text-slate-100">
-                            {watchedValues.kontakInstansi}
-                          </dd>
-                        </div>
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted dark:text-slate-400">
-                            Pembimbing lapangan
+                      <dl className="space-y-2.5 text-[13px]">
+                        <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
+                          <dt className="text-[#71809B] dark:text-slate-400">
+                            Instansi
                           </dt>
-                          <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
-                            {watchedValues.pembimbingLapangan || "-"}
+                          <dd className="font-semibold text-[#14213D] dark:text-slate-100">
+                            {watchedValues.namaInstansi || "-"}
+                          </dd>
+                        </div>
+                        <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
+                          <dt className="text-[#71809B] dark:text-slate-400">
+                            Posisi
+                          </dt>
+                          <dd className="font-semibold text-[#14213D] dark:text-slate-100">
+                            {watchedValues.posisi || "-"}
+                          </dd>
+                        </div>
+                        {watchedValues.kontakInstansi ? (
+                          <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
+                            <dt className="text-[#71809B] dark:text-slate-400">
+                              Kontak
+                            </dt>
+                            <dd className="font-semibold text-[#14213D] break-all dark:text-slate-100">
+                              {watchedValues.kontakInstansi}
+                            </dd>
+                          </div>
+                        ) : null}
+                        <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
+                          <dt className="text-[#71809B] dark:text-slate-400">
+                            Lokasi
+                          </dt>
+                          <dd className="font-semibold text-[#14213D] dark:text-slate-100">
+                            {watchedValues.alamatInstansi || "-"}
                           </dd>
                         </div>
                       </dl>
                     </div>
 
-                    <div className="rounded-[16px] border border-brand-border/80 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                      <div className="mb-3 flex items-center justify-between gap-2">
-                        <h3 className="font-heading text-[13.5px] font-extrabold text-brand-ink dark:text-slate-100">
-                          Program &amp; Periode
-                        </h3>
+                    <div className="rounded-[16px] border border-[#E7EBF6] bg-white p-5 transition-colors hover:border-[#0300B7]/25 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/35">
+                      <div className="mb-4 flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2.5">
+                          <Image
+                            src="/assets/icons/pendataan/program-periode.svg"
+                            alt=""
+                            width={18}
+                            height={18}
+                            aria-hidden="true"
+                            className="h-[18px] w-[18px] shrink-0 dark:brightness-0 dark:invert"
+                          />
+                          <h3 className="font-heading text-[14px] font-bold text-[#0300B7] dark:text-blue-400">
+                            Program &amp; Periode
+                          </h3>
+                        </div>
                         <button
                           type="button"
                           onClick={() => setCurrentStep(2)}
-                          className="text-[12px] font-bold text-brand-royal hover:underline dark:text-blue-400"
+                          className="rounded-md px-2 py-1 text-[12px] font-bold text-[#0300B7] transition-colors hover:bg-[#F2F5FF] dark:text-blue-400 dark:hover:bg-blue-950/50"
                         >
                           Ubah
                         </button>
                       </div>
-                      <dl className="space-y-1.5 text-[12.5px]">
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted dark:text-slate-400">Program</dt>
-                          <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
+                      <dl className="space-y-2.5 text-[13px]">
+                        <div className="grid grid-cols-[100px_1fr] items-baseline gap-3">
+                          <dt className="text-[#71809B] dark:text-slate-400">
+                            Program
+                          </dt>
+                          <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                             {watchedValues.jenisProgram
                               ? getProgramShortLabel(watchedValues.jenisProgram)
                               : "-"}
                           </dd>
                         </div>
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted dark:text-slate-400">Mode</dt>
-                          <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
-                            {watchedValues.modeKegiatan
-                              ? getModeKegiatanLabel(watchedValues.modeKegiatan)
-                              : "-"}
+                        <div className="grid grid-cols-[100px_1fr] items-baseline gap-3">
+                          <dt className="text-[#71809B] dark:text-slate-400">
+                            Periode
+                          </dt>
+                          <dd className="font-semibold text-[#14213D] dark:text-slate-100">
+                            {formatPeriodRange(
+                              watchedValues.tanggalMulai,
+                              watchedValues.tanggalSelesai,
+                            )}
                           </dd>
                         </div>
-                        <div className="flex justify-between gap-2">
-                          <dt className="text-brand-muted dark:text-slate-400">Pembimbing</dt>
-                          <dd className="text-right font-bold text-brand-ink dark:text-slate-100">
+                        <div className="grid grid-cols-[100px_1fr] items-baseline gap-3">
+                          <dt className="text-[#71809B] dark:text-slate-400">
+                            Pembimbing
+                          </dt>
+                          <dd className="font-semibold text-[#14213D] dark:text-slate-100">
                             {selectedDosenName}
                           </dd>
                         </div>
@@ -1259,32 +1309,42 @@ export function MahasiswaPendataanView() {
                     </div>
                   </div>
 
-                  <div className="rounded-[16px] border border-brand-border/80 p-4 dark:border-slate-800 dark:bg-slate-800/40">
-                    <div className="mb-3 flex items-center justify-between gap-2">
-                      <h3 className="font-heading text-[13.5px] font-extrabold text-brand-ink dark:text-slate-100">
-                        Konversi Mata Kuliah
-                      </h3>
+                  <div className="rounded-[16px] border border-[#E7EBF6] bg-white p-5 transition-colors hover:border-[#0300B7]/25 dark:border-slate-800 dark:bg-slate-800/40 dark:hover:border-blue-500/35">
+                    <div className="mb-4 flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <Image
+                          src="/assets/icons/pendataan/pemetaan-mk.svg"
+                          alt=""
+                          width={18}
+                          height={18}
+                          aria-hidden="true"
+                          className="h-[18px] w-[18px] shrink-0 dark:brightness-0 dark:invert"
+                        />
+                        <h3 className="font-heading text-[14px] font-bold text-[#0300B7] dark:text-blue-400">
+                          Konversi Mata Kuliah
+                        </h3>
+                      </div>
                       <button
                         type="button"
                         onClick={() => setCurrentStep(3)}
-                        className="text-[12px] font-bold text-brand-royal hover:underline dark:text-blue-400"
+                        className="rounded-md px-2 py-1 text-[12px] font-bold text-[#0300B7] transition-colors hover:bg-[#F2F5FF] dark:text-blue-400 dark:hover:bg-blue-950/50"
                       >
                         Ubah
                       </button>
                     </div>
-                    <ul className="space-y-2">
+                    <ul className="space-y-2.5">
                       {selectedCourses.map((mk) => (
                         <li
                           key={mk.id}
-                          className="flex items-center justify-between gap-3 rounded-[10px] bg-brand-soft px-3.5 py-2 text-[12.5px] dark:bg-slate-800"
+                          className="flex items-center justify-between gap-4 rounded-[10px] bg-[#F2F5FF] px-4 py-3 text-[13px] transition-colors hover:bg-[#E8EEFF] dark:bg-slate-800 dark:hover:bg-slate-800/80"
                         >
-                          <span className="truncate font-semibold text-brand-ink dark:text-slate-100">
-                            <strong className="mr-2 font-extrabold">
+                          <span className="truncate text-[#71809B] dark:text-slate-300">
+                            <strong className="mr-2.5 font-bold text-[#14213D] dark:text-slate-100">
                               {mk.kodeMk}
                             </strong>
-                            {mk.namaMk} · {mk.dosenPengampu.namaBergelar}
+                            {mk.namaMk} - {mk.dosenPengampu.namaBergelar}
                           </span>
-                          <span className="shrink-0 font-extrabold text-brand-royal dark:text-blue-400">
+                          <span className="shrink-0 font-bold text-[#0300B7] dark:text-blue-400">
                             {mk.sks} SKS
                           </span>
                         </li>
@@ -1309,13 +1369,7 @@ export function MahasiswaPendataanView() {
                   </label>
 
                   <div className="mt-5 flex flex-wrap justify-between gap-3 border-t border-[#E7EBF6] pt-4 sm:justify-end lg:mt-auto dark:border-slate-800">
-                    <button
-                      type="button"
-                      onClick={goPrevStep}
-                      className="inline-flex min-h-[42px] items-center justify-center rounded-full border border-[#E7EBF6] bg-white px-5 py-2.5 text-[13px] font-bold text-[#14213D] transition-colors hover:bg-[#FBFCFF] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                    >
-                      Kembali
-                    </button>
+                    <BackButton onClick={goPrevStep} label="Kembali" />
                     <button
                       type="submit"
                       disabled={
@@ -1368,6 +1422,10 @@ export function MahasiswaPendataanView() {
           {toastMessage}
         </div>
       ) : null}
+      <FilePreviewModal
+        file={previewFile}
+        onClose={() => setPreviewFile(null)}
+      />
     </div>
   );
 }

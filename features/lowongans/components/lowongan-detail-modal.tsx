@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CloseCrossIcon } from "@/components/layouts/nav-icons";
 import { CompanyLogoBox } from "@/components/uis/company-logo-box";
+import { ModalPortal } from "@/components/uis/modal-portal";
 import {
   useCatatMinatLowonganMutation,
   useLowonganDetailQuery,
@@ -106,8 +107,9 @@ export function LowonganDetailModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[4px] dark:bg-slate-950/70"
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-[4px] dark:bg-slate-950/70"
       onClick={(event) => {
         if (event.target === event.currentTarget) {
           onClose();
@@ -328,5 +330,6 @@ export function LowonganDetailModal({
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

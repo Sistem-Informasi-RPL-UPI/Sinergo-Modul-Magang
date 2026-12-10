@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
+import {
+  FilePreviewModal,
+  type FilePreviewData,
+} from "@/components/uis/file-preview-modal";
+import { ModalPortal } from "@/components/uis/modal-portal";
 import { StatusBadge } from "@/components/uis/status-badge";
 import { useValidateLogbookMutation } from "@/features/logbooks/hooks/use-logbooks";
 import { penilaianQueryKeys } from "@/features/penilaians/hooks/use-penilaians";
@@ -36,6 +41,7 @@ export function PenilaianBuktiModal({
 
   const [activeRevisionId, setActiveRevisionId] = useState<string | null>(null);
   const [catatanRevisi, setCatatanRevisi] = useState("");
+  const [previewFile, setPreviewFile] = useState<FilePreviewData | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     message: string;
@@ -143,8 +149,9 @@ export function PenilaianBuktiModal({
     : [];
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px] dark:bg-slate-950/70"
       role="dialog"
       aria-modal="true"
       aria-labelledby="bukti-modal-title"
@@ -225,14 +232,19 @@ export function PenilaianBuktiModal({
                     </p>
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-700">
                       {entry.fotoBuktiUrl ? (
-                        <a
-                          href={entry.fotoBuktiUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex min-h-[36px] items-center text-xs font-semibold text-[#09198F] hover:underline dark:text-blue-400"
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setPreviewFile({
+                              url: entry.fotoBuktiUrl!,
+                              title: `Bukti Logbook · ${mahasiswaNama}`,
+                              fileName: entry.namaFileBukti || "lampiran",
+                            })
+                          }
+                          className="inline-flex min-h-[36px] items-center text-left text-xs font-semibold text-[#09198F] hover:underline dark:text-blue-400"
                         >
                           Lihat bukti ({entry.namaFileBukti || "lampiran"})
-                        </a>
+                        </button>
                       ) : (
                         <span className="text-xs text-slate-400">
                           Tanpa lampiran bukti
@@ -329,14 +341,19 @@ export function PenilaianBuktiModal({
                   {row.label}
                 </span>
                 {row.url ? (
-                  <a
-                    href={row.url}
-                    target="_blank"
-                    rel="noreferrer"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreviewFile({
+                        url: row.url!,
+                        title: `${row.label} · ${mahasiswaNama}`,
+                        fileName: `${row.label}.pdf`,
+                      })
+                    }
                     className="inline-flex min-h-[40px] items-center rounded-full border border-[#09198F] px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-800"
                   >
                     Buka PDF
-                  </a>
+                  </button>
                 ) : (
                   <span className="text-xs font-medium text-slate-400">
                     Belum diunggah
@@ -348,5 +365,11 @@ export function PenilaianBuktiModal({
         </div>
       </div>
     </div>
+
+      <FilePreviewModal
+        file={previewFile}
+        onClose={() => setPreviewFile(null)}
+      />
+    </ModalPortal>
   );
 }

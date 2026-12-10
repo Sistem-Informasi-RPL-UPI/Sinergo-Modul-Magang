@@ -43,9 +43,14 @@ export function KaprodiLowongansView() {
         <button
           type="button"
           onClick={handleOpenCreate}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#09198F] px-5 text-xs font-semibold text-white shadow-nav-active transition hover:bg-[#071474]"
+          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#0000A3] px-5 text-xs font-semibold text-white shadow-nav-active transition hover:bg-[#000085]"
         >
-          <span aria-hidden="true">+</span>
+          <img
+            src="/assets/icons/lowongan/plus.svg"
+            alt=""
+            className="h-4 w-4 object-contain"
+            aria-hidden="true"
+          />
           <span>Tambah lowongan</span>
         </button>
       </div>

@@ -1,6 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Briefcase,
+  Building2,
+  CalendarDays,
+  Check,
+  ChevronDown,
+  GraduationCap,
+  Users,
+} from "lucide-react";
 import {
   EmptyStateCard,
   ErrorStateCard,
@@ -28,6 +37,34 @@ export function KaprodiAnalitikSection() {
   const [selectedSemesterId, setSelectedSemesterId] = useState<
     string | undefined
   >(undefined);
+  const [isSemesterOpen, setIsSemesterOpen] = useState(false);
+  const semesterDropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isSemesterOpen) return;
+
+    function handleClickOutside(event: MouseEvent) {
+      if (
+        semesterDropdownRef.current &&
+        !semesterDropdownRef.current.contains(event.target as Node)
+      ) {
+        setIsSemesterOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsSemesterOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isSemesterOpen]);
 
   const effectiveSemesterId =
     selectedSemesterId ?? semestersData?.activeSemesterId ?? undefined;
@@ -37,6 +74,20 @@ export function KaprodiAnalitikSection() {
   );
 
   const semesters = semestersData?.items ?? [];
+  const activeSemesterValue = effectiveSemesterId ?? data?.semester.id ?? "";
+  const semesterOptions =
+    semesters.length === 0 && data?.semester
+      ? [{ id: data.semester.id, namaSemester: data.semester.namaSemester }]
+      : semesters;
+  const currentSemesterName =
+    semesterOptions.find((item) => item.id === activeSemesterValue)
+      ?.namaSemester ??
+    data?.semester.namaSemester ??
+    "";
+  const formattedSemesterName = currentSemesterName.replace(
+    /^semester\s+/i,
+    "",
+  );
   const maxAngkatanTotal = Math.max(
     1,
     ...(data?.mahasiswaPerAngkatan.map((item) => item.total) ?? [1]),
@@ -54,29 +105,83 @@ export function KaprodiAnalitikSection() {
           </p>
         </div>
 
-        <div className="shrink-0">
-          <label htmlFor="semester-analitik-select" className="sr-only">
-            Pilih periode semester
-          </label>
-          <select
+        <div ref={semesterDropdownRef} className="relative shrink-0">
+          <button
             id="semester-analitik-select"
-            value={effectiveSemesterId ?? data?.semester.id ?? ""}
-            onChange={(event) =>
-              setSelectedSemesterId(event.target.value || undefined)
-            }
-            className="min-h-[44px] rounded-full border border-brand-border bg-white px-4 text-xs font-semibold text-brand-ink shadow-xs outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400"
+            type="button"
+            aria-label="Pilih periode semester"
+            aria-haspopup="listbox"
+            aria-expanded={isSemesterOpen}
+            onClick={() => setIsSemesterOpen((prev) => !prev)}
+            className="inline-flex min-h-[44px] items-center gap-2.5 rounded-full border border-brand-border/80 bg-white px-4 py-2 text-xs shadow-card outline-none transition hover:border-[#09198F]/40 focus-visible:border-[#09198F] focus-visible:ring-2 focus-visible:ring-[#09198F]/15 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-blue-400/50 dark:focus-visible:border-blue-400"
           >
-            {semesters.length === 0 && data?.semester ? (
-              <option value={data.semester.id}>
-                Semester {data.semester.namaSemester}
-              </option>
-            ) : null}
-            {semesters.map((semester) => (
-              <option key={semester.id} value={semester.id}>
-                Semester {semester.namaSemester}
-              </option>
-            ))}
-          </select>
+            <CalendarDays
+              className="h-4 w-4 shrink-0 text-[#09198F] dark:text-blue-400"
+              strokeWidth={1.85}
+              aria-hidden="true"
+            />
+            <span className="whitespace-nowrap">
+              <span className="font-normal text-brand-muted dark:text-slate-400">
+                Semester{" "}
+              </span>
+              <span className="font-semibold text-brand-ink dark:text-slate-100">
+                {formattedSemesterName || "-"}
+              </span>
+            </span>
+            <ChevronDown
+              className={cn(
+                "h-4 w-4 shrink-0 text-[#09198F] transition-transform duration-150 dark:text-blue-400",
+                isSemesterOpen && "rotate-180",
+              )}
+              strokeWidth={2}
+              aria-hidden="true"
+            />
+          </button>
+
+          {isSemesterOpen && semesterOptions.length > 0 ? (
+            <ul
+              role="listbox"
+              aria-label="Daftar periode semester"
+              className="absolute right-0 z-30 mt-2 min-w-full w-max rounded-2xl border border-brand-border/80 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-800"
+            >
+              {semesterOptions.map((semester) => {
+                const isSelected = semester.id === activeSemesterValue;
+                const cleanName = semester.namaSemester.replace(
+                  /^semester\s+/i,
+                  "",
+                );
+
+                return (
+                  <li key={semester.id} role="option" aria-selected={isSelected}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedSemesterId(semester.id);
+                        setIsSemesterOpen(false);
+                      }}
+                      className={cn(
+                        "flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs transition",
+                        isSelected
+                          ? "bg-[#EEF2FF] font-semibold text-[#09198F] dark:bg-blue-950/60 dark:text-blue-300"
+                          : "font-medium text-brand-ink hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700/60",
+                      )}
+                    >
+                      <span className="whitespace-nowrap">
+                        Semester {cleanName}
+                      </span>
+                      {isSelected ? (
+                        <Check
+                          className="h-3.5 w-3.5 shrink-0"
+                          strokeWidth={2.2}
+                          aria-hidden="true"
+                        />
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : null}
         </div>
       </div>
 
@@ -101,21 +206,12 @@ export function KaprodiAnalitikSection() {
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#09198F] text-white">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#09198F] text-white">
+                <Users
+                  className="h-[22px] w-[22px]"
+                  strokeWidth={1.85}
                   aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8zm14 14v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75"
-                  />
-                </svg>
+                />
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -128,26 +224,12 @@ export function KaprodiAnalitikSection() {
             </div>
 
             <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E0F2FE] text-[#0369A1] dark:bg-sky-950/60 dark:text-sky-300">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E0F2FE] text-[#0369A1] dark:bg-sky-950/60 dark:text-sky-300">
+                <Briefcase
+                  className="h-[22px] w-[22px]"
+                  strokeWidth={1.85}
                   aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M20 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"
-                  />
-                </svg>
+                />
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -160,26 +242,12 @@ export function KaprodiAnalitikSection() {
             </div>
 
             <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#92400E] dark:bg-amber-950/60 dark:text-amber-300">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEF3C7] text-[#92400E] dark:bg-amber-950/60 dark:text-amber-300">
+                <GraduationCap
+                  className="h-[22px] w-[22px]"
+                  strokeWidth={1.85}
                   aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M22 10v6M2 10l10-5 10 5-10 5z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M6 12v5c3 3 9 3 12 0v-5"
-                  />
-                </svg>
+                />
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -192,21 +260,12 @@ export function KaprodiAnalitikSection() {
             </div>
 
             <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EDE9FE] text-[#6D28D9] dark:bg-violet-950/60 dark:text-violet-300">
-                <svg
-                  viewBox="0 0 24 24"
-                  className="h-5 w-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth={1.9}
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EDE9FE] text-[#6D28D9] dark:bg-violet-950/60 dark:text-violet-300">
+                <Building2
+                  className="h-[22px] w-[22px]"
+                  strokeWidth={1.85}
                   aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01"
-                  />
-                </svg>
+                />
               </div>
               <div>
                 <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">

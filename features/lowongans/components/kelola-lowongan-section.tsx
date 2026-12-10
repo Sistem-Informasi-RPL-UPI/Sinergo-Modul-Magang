@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Briefcase, Building2, FileText, Users } from "lucide-react";
 import { CompanyLogoBox } from "@/components/uis/company-logo-box";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
 import {
@@ -128,26 +129,12 @@ export function KelolaLowonganSection({
     <section aria-label="Ringkasan dan Daftar Lowongan" className="space-y-5">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.9}
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
+            <Briefcase
+              className="h-[22px] w-[22px]"
+              strokeWidth={1.85}
               aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M20 7H4a2 2 0 00-2 2v9a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"
-              />
-            </svg>
+            />
           </div>
           <div>
             <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -160,26 +147,12 @@ export function KelolaLowonganSection({
         </div>
 
         <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.9}
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
+            <FileText
+              className="h-[22px] w-[22px]"
+              strokeWidth={1.85}
               aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"
-              />
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M14 2v6h6M8 13h8M8 17h5"
-              />
-            </svg>
+            />
           </div>
           <div>
             <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -192,21 +165,12 @@ export function KelolaLowonganSection({
         </div>
 
         <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.9}
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
+            <Users
+              className="h-[22px] w-[22px]"
+              strokeWidth={1.85}
               aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 7a4 4 0 100 8 4 4 0 000-8zm14 14v-2a4 4 0 00-3-3.87m-4-12a4 4 0 010 7.75"
-              />
-            </svg>
+            />
           </div>
           <div>
             <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -219,21 +183,12 @@ export function KelolaLowonganSection({
         </div>
 
         <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.9}
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
+            <Building2
+              className="h-[22px] w-[22px]"
+              strokeWidth={1.85}
               aria-hidden="true"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"
-              />
-            </svg>
+            />
           </div>
           <div>
             <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
@@ -334,13 +289,13 @@ export function KelolaLowonganSection({
             <div className="mt-5 overflow-x-auto">
               <table className="w-full min-w-[760px] border-collapse text-left">
                 <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50/70 text-[11px] font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
-                    <th className="rounded-l-xl px-4 py-3">Lowongan</th>
+                  <tr className="bg-brand-soft text-[11px] font-semibold text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
+                    <th className="rounded-l-2xl px-4 py-3">Lowongan</th>
                     <th className="px-4 py-3">Sumber</th>
                     <th className="px-4 py-3">Tanggal</th>
                     <th className="px-4 py-3">Pelamar</th>
                     <th className="px-4 py-3">Status</th>
-                    <th className="rounded-r-xl px-4 py-3 text-right">Aksi</th>
+                    <th className="rounded-r-2xl px-4 py-3 text-right">Aksi</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
