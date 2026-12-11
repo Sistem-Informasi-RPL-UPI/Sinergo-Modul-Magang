@@ -46,9 +46,19 @@ export const lowonganFormSchema = z
     persyaratan: z
       .string()
       .trim()
-      .min(10, "Persyaratan pelamar minimal 10 karakter.")
-      .max(5000, "Persyaratan pelamar maksimal 5000 karakter."),
+      .min(10, "Persyaratan minimal 10 karakter.")
+      .max(5000, "Persyaratan maksimal 5000 karakter."),
     logoUrl: z.string().trim().max(255).optional(),
+    posterUrl: z.string().trim().max(255).optional(),
+    tautanPendaftaran: z
+      .string()
+      .trim()
+      .max(500, "Tautan pendaftaran maksimal 500 karakter.")
+      .refine(
+        (val) => val === "" || /^https?:\/\/[^\s]+$/i.test(val),
+        "Tautan pendaftaran wajib diawali http:// atau https://.",
+      )
+      .optional(),
     dosenPjId: z.string().optional(),
     statusLowongan: z.enum(["DRAF", "AKTIF", "TUTUP"]),
   })

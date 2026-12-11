@@ -21,13 +21,12 @@ export interface LowonganCardDto {
   sumberLowongan: SumberLowongan;
   kontakInstansi: string;
   logoUrl: string | null;
+  posterUrl: string | null;
+  tautanPendaftaran: string | null;
   statusLowongan: StatusLowongan;
-  jumlahPelamar: number;
   batasTanggal: string | null;
   tanggalPublikasi: string | null;
   isExpired: boolean;
-  sudahMelamar: boolean;
-  tanggalMinat: string | null;
   dosenPj: LowonganDosenPjDto | null;
   createdAt: string;
   updatedAt: string;
@@ -52,7 +51,7 @@ export interface LowonganActiveSourceCountsDto {
 export interface LowonganAdminSummaryStatsDto {
   lowonganAktif: number;
   drafLowongan: number;
-  totalPelamar: number;
+  lowonganTutup: number;
   mitraTerhubung: number;
 }
 
@@ -66,16 +65,6 @@ export interface LowongansListResponseDto {
   };
   sourceCounts: LowonganActiveSourceCountsDto;
   summaryStats: LowonganAdminSummaryStatsDto | null;
-}
-
-export interface CatatMinatResponseDto {
-  lamaranId: string;
-  lowonganId: string;
-  judulLowongan: string;
-  namaInstansi: string;
-  kontakInstansi: string;
-  jumlahPelamarTerbaru: number;
-  tanggalMinat: string;
 }
 
 export interface AnalitikAngkatanItemDto {

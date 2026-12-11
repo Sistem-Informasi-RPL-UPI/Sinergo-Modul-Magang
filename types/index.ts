@@ -7,6 +7,7 @@ export type UploadCategoryType =
   | "logbook-bukti"
   | "berkas-akhir"
   | "logo-instansi"
+  | "poster-lowongan"
   | "dokumen-sk";
 
 export type GradeLetterType =

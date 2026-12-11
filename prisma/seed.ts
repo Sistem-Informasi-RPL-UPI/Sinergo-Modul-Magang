@@ -314,21 +314,17 @@ async function upsertSeedDosen(input: {
 async function main(): Promise<void> {
   const now = new Date();
 
-  // 1. Bersihkan HANYA data transaksi testing mahasiswa (tanpa menghapus lowongan & logo instansi).
+  // 1. Bersihkan HANYA data transaksi testing mahasiswa (tanpa menghapus lowongan, logo instansi, & poster lowongan).
   await prisma.nilaiRubrikMahasiswa.deleteMany();
   await prisma.konversiMataKuliah.deleteMany();
   await prisma.berkasAkhir.deleteMany();
   await prisma.logbook.deleteMany();
   await prisma.dokumenSk.deleteMany();
   await prisma.pendataanMagang.deleteMany();
-  await prisma.lamaranLowongan.deleteMany();
   await prisma.storedFile.deleteMany({
     where: {
-      category: { not: "logo-instansi" },
+      category: { notIn: ["logo-instansi", "poster-lowongan"] },
     },
-  });
-  await prisma.lowonganMagang.updateMany({
-    data: { jumlahPelamar: 0 },
   });
 
   // 2. Sinkronkan hanya akun-akun resmi sesuai SSO.
@@ -498,7 +494,6 @@ async function main(): Promise<void> {
     prisma.mataKuliah.count(),
     prisma.komponenRubrikMk.count(),
     prisma.lowonganMagang.count(),
-    prisma.lamaranLowongan.count(),
     prisma.pendataanMagang.count(),
     prisma.dokumenSk.count(),
     prisma.logbook.count(),
@@ -516,14 +511,13 @@ async function main(): Promise<void> {
     matakuliah: counts[4],
     komponen_rubrik_mk: counts[5],
     lowongan_magang: counts[6],
-    lamaran_lowongan: counts[7],
-    pendataan_magang: counts[8],
-    dokumen_sk: counts[9],
-    logbook: counts[10],
-    berkas_akhir: counts[11],
-    konversi_matakuliah: counts[12],
-    nilai_rubrik_mahasiswa: counts[13],
-    stored_files: counts[14],
+    pendataan_magang: counts[7],
+    dokumen_sk: counts[8],
+    logbook: counts[9],
+    berkas_akhir: counts[10],
+    konversi_matakuliah: counts[11],
+    nilai_rubrik_mahasiswa: counts[12],
+    stored_files: counts[13],
   });
 }
 

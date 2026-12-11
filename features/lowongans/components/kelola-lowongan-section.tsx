@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Briefcase, Building2, FileText, Users } from "lucide-react";
+import { Archive, Briefcase, Building2, ExternalLink, FileText, Image as ImageIcon } from "lucide-react";
 import { CompanyLogoBox } from "@/components/uis/company-logo-box";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
 import {
@@ -12,7 +12,6 @@ import {
 import { KpiStatCard } from "@/components/uis/kpi-stat-card";
 import { ResponsiveTableScroll } from "@/components/uis/responsive-table-scroll";
 import { StatusBadge } from "@/components/uis/status-badge";
-import { PelamarLowonganModal } from "@/features/lowongans/components/pelamar-lowongan-modal";
 import {
   useDeleteLowonganMutation,
   useLowongansQuery,
@@ -72,9 +71,6 @@ export function KelolaLowonganSection({
   const [deletingTarget, setDeletingTarget] = useState<LowonganCardDto | null>(
     null,
   );
-  const [pelamarLowonganId, setPelamarLowonganId] = useState<string | null>(
-    null,
-  );
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -101,7 +97,7 @@ export function KelolaLowonganSection({
   const stats = data?.summaryStats ?? {
     lowonganAktif: 0,
     drafLowongan: 0,
-    totalPelamar: 0,
+    lowonganTutup: 0,
     mitraTerhubung: 0,
   };
   const items = data?.items ?? [];
@@ -141,9 +137,9 @@ export function KelolaLowonganSection({
           icon={<FileText className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
         />
         <KpiStatCard
-          value={stats.totalPelamar}
-          label="Total pelamar"
-          icon={<Users className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
+          value={stats.lowonganTutup}
+          label="Lowongan ditutup"
+          icon={<Archive className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
         />
         <KpiStatCard
           value={stats.mitraTerhubung}
@@ -244,7 +240,7 @@ export function KelolaLowonganSection({
                     <th className="rounded-l-2xl px-4 py-3">Lowongan</th>
                     <th className="px-4 py-3">Sumber</th>
                     <th className="px-4 py-3">Tanggal</th>
-                    <th className="px-4 py-3">Pelamar</th>
+                    <th className="px-4 py-3">Lampiran</th>
                     <th className="px-4 py-3">Status</th>
                     <th className="rounded-r-2xl px-4 py-3 text-right">Aksi</th>
                   </tr>
@@ -287,13 +283,36 @@ export function KelolaLowonganSection({
                           )}
                         </td>
                         <td className="whitespace-nowrap px-4 py-4 text-xs font-semibold text-slate-700 dark:text-slate-200">
-                          <button
-                            type="button"
-                            onClick={() => setPelamarLowonganId(item.id)}
-                            className="inline-flex min-h-[34px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-[#09198F] transition hover:border-[#09198F] hover:bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400 dark:hover:border-blue-400 dark:hover:bg-blue-950/60"
-                          >
-                            {item.jumlahPelamar} pelamar
-                          </button>
+                          {item.posterUrl || item.tautanPendaftaran ? (
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              {item.posterUrl ? (
+                                <a
+                                  href={item.posterUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-[#09198F] transition hover:bg-indigo-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
+                                >
+                                  <ImageIcon className="h-3 w-3" aria-hidden="true" />
+                                  <span>Poster</span>
+                                </a>
+                              ) : null}
+                              {item.tautanPendaftaran ? (
+                                <a
+                                  href={item.tautanPendaftaran}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                                >
+                                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                                  <span>Tautan</span>
+                                </a>
+                              ) : null}
+                            </div>
+                          ) : (
+                            <span className="text-slate-400 dark:text-slate-500">
+                              Detail saja
+                            </span>
+                          )}
                         </td>
                         <td className="whitespace-nowrap px-4 py-4">
                           <StatusBadge tone={statusBadge.tone}>
@@ -387,11 +406,6 @@ export function KelolaLowonganSection({
           </>
         )}
       </div>
-
-      <PelamarLowonganModal
-        lowonganId={pelamarLowonganId}
-        onClose={() => setPelamarLowonganId(null)}
-      />
 
       <ConfirmDialog
         isOpen={Boolean(deletingTarget)}

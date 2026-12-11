@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Bookmark, ExternalLink, Info } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useRef } from "react";
 import { CloseCrossIcon } from "@/components/layouts/nav-icons";
 import { CompanyLogoBox } from "@/components/uis/company-logo-box";
 import { ModalPortal } from "@/components/uis/modal-portal";
-import {
-  useCatatMinatLowonganMutation,
-  useLowonganDetailQuery,
-} from "@/features/lowongans/hooks/use-lowongans";
+import { useLowonganDetailQuery } from "@/features/lowongans/hooks/use-lowongans";
 import { getApiErrorMessage } from "@/libs/axios";
 import { cn } from "@/utils/cn";
 
@@ -15,7 +14,6 @@ interface LowonganDetailModalProps {
   lowonganId: string | null;
   isSaved: boolean;
   onToggleSave: (id: string) => void;
-  onAppliedSuccess: (message: string) => void;
   onClose: () => void;
 }
 
@@ -43,15 +41,21 @@ function parseRequirementsLines(rawText: string): string[] {
     .filter(Boolean);
 }
 
+function resolveExternalUrl(rawValue: string | null | undefined): string | null {
+  const trimmed = rawValue?.trim();
+  if (!trimmed) {
+    return null;
+  }
+  return /^https?:\/\/[^\s]+$/i.test(trimmed) ? trimmed : null;
+}
+
 export function LowonganDetailModal({
   lowonganId,
   isSaved,
   onToggleSave,
-  onAppliedSuccess,
   onClose,
 }: LowonganDetailModalProps) {
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
-  const [mutationError, setMutationError] = useState<string | null>(null);
 
   const {
     data: detail,
@@ -60,8 +64,6 @@ export function LowonganDetailModal({
     error,
     refetch,
   } = useLowonganDetailQuery(lowonganId);
-
-  const catatMinatMutation = useCatatMinatLowonganMutation();
 
   useEffect(() => {
     if (!lowonganId) {
@@ -88,23 +90,10 @@ export function LowonganDetailModal({
   const requirementsList = detail
     ? parseRequirementsLines(detail.persyaratan)
     : [];
-
-  const handleApply = async () => {
-    if (!detail || detail.sudahMelamar || detail.isExpired) {
-      return;
-    }
-    setMutationError(null);
-    try {
-      const result = await catatMinatMutation.mutateAsync(detail.id);
-      onAppliedSuccess(
-        `Minat pada ${result.judulLowongan} (${result.namaInstansi}) berhasil dicatat. Silakan lanjutkan pengajuan pada menu Pendataan Magang jika sudah diterima.`,
-      );
-    } catch (err: unknown) {
-      setMutationError(
-        getApiErrorMessage(err, "Gagal mencatat minat pada lowongan ini."),
-      );
-    }
-  };
+  const registrationUrl = detail
+    ? (resolveExternalUrl(detail.tautanPendaftaran) ??
+      resolveExternalUrl(detail.kontakInstansi))
+    : null;
 
   return (
     <ModalPortal>
@@ -222,12 +211,33 @@ export function LowonganDetailModal({
                   {detail.lokasiModeKerja}
                 </span>
                 <span className="rounded-[8px] bg-brand-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-brand-muted dark:bg-slate-800 dark:text-slate-300">
-                  {detail.jumlahPelamar} pelamar
-                </span>
-                <span className="rounded-[8px] bg-brand-soft px-2.5 py-1.5 text-[11.5px] font-semibold text-brand-muted dark:bg-slate-800 dark:text-slate-300">
                   Batas: {formatModalDate(detail.batasTanggal)}
                 </span>
               </div>
+
+              {detail.posterUrl ? (
+                <div className="mb-4 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-950/60">
+                  <img
+                    src={detail.posterUrl}
+                    alt={`Poster ${detail.judulLowongan}`}
+                    className="max-h-[360px] w-full object-contain"
+                  />
+                  <div className="flex items-center justify-between border-t border-slate-200/80 bg-white px-3.5 py-2 dark:border-slate-800 dark:bg-slate-900">
+                    <span className="text-[11.5px] font-semibold text-brand-muted dark:text-slate-400">
+                      Poster Informasi Lowongan
+                    </span>
+                    <a
+                      href={detail.posterUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-[11.5px] font-bold text-brand-royal hover:underline dark:text-blue-400"
+                    >
+                      <span>Buka ukuran penuh</span>
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+              ) : null}
 
               <div className="mb-4 grid grid-cols-1 gap-2.5 rounded-[14px] bg-brand-soft p-3.5 sm:grid-cols-2 dark:bg-slate-800/80">
                 <div>
@@ -246,6 +256,22 @@ export function LowonganDetailModal({
                     <span className="text-[13px] font-bold text-brand-ink dark:text-slate-100">
                       {detail.dosenPj.namaBergelar}
                     </span>
+                  </div>
+                ) : null}
+                {registrationUrl ? (
+                  <div className="sm:col-span-2">
+                    <span className="block text-[11px] font-semibold text-brand-muted dark:text-slate-400">
+                      Tautan Pendaftaran Mandiri
+                    </span>
+                    <a
+                      href={registrationUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 break-all text-[13px] font-bold text-brand-royal hover:underline dark:text-blue-400"
+                    >
+                      <span>{registrationUrl}</span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    </a>
                   </div>
                 ) : null}
               </div>
@@ -276,54 +302,72 @@ export function LowonganDetailModal({
                 )}
               </div>
 
-              {mutationError ? (
-                <div
-                  role="alert"
-                  className="mb-4 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-2.5 text-[13px] font-medium text-[#991B1B] dark:border-rose-800/60 dark:bg-rose-950/60 dark:text-rose-300"
-                >
-                  {mutationError}
-                </div>
-              ) : null}
+              <div className="mb-4 flex items-start gap-2.5 rounded-[14px] border border-blue-200/80 bg-blue-50/75 p-3.5 text-[12.5px] leading-relaxed text-slate-700 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-slate-300">
+                <Info
+                  className="mt-0.5 h-4 w-4 shrink-0 text-brand-royal dark:text-blue-400"
+                  aria-hidden="true"
+                />
+                <p>
+                  Pendaftaran dilakukan secara mandiri di luar portal melalui
+                  tautan atau kontak instansi di atas. Setelah memperoleh{" "}
+                  <strong className="font-semibold text-brand-ink dark:text-slate-100">
+                    Letter of Acceptance (LOA)
+                  </strong>
+                  , silakan isi{" "}
+                  <Link
+                    href="/mahasiswa/pendataan"
+                    onClick={onClose}
+                    className="font-bold text-brand-royal underline underline-offset-2 hover:text-brand-deep dark:text-blue-400"
+                  >
+                    Pendataan Magang
+                  </Link>
+                  .
+                </p>
+              </div>
 
               <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => onToggleSave(detail.id)}
+                  aria-pressed={isSaved}
                   className={cn(
-                    "inline-flex min-h-[44px] items-center justify-center rounded-full px-5 py-2.5 text-[13.5px] font-bold transition-colors",
+                    "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[13.5px] font-bold transition-colors",
                     isSaved
                       ? "bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A] dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60"
                       : "bg-brand-soft text-brand-ink hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700",
                   )}
                 >
-                  {isSaved ? "Tersimpan ★" : "Simpan Lowongan"}
+                  <Bookmark
+                    className={cn("h-4 w-4", isSaved ? "fill-current" : "")}
+                    strokeWidth={2.2}
+                    aria-hidden="true"
+                  />
+                  <span>{isSaved ? "Tersimpan" : "Simpan Lowongan"}</span>
                 </button>
 
-                <button
-                  type="button"
-                  disabled={
-                    detail.sudahMelamar ||
-                    detail.isExpired ||
-                    catatMinatMutation.isPending
-                  }
-                  onClick={handleApply}
-                  className={cn(
-                    "inline-flex min-h-[44px] items-center justify-center rounded-full px-6 py-2.5 text-[13.5px] font-bold text-white transition-opacity",
-                    detail.sudahMelamar
-                      ? "bg-[#047857]"
-                      : detail.isExpired
-                        ? "bg-slate-400 dark:bg-slate-700"
-                        : "bg-gradient-to-r from-brand-deep to-brand-royal hover:opacity-92 disabled:opacity-60",
-                  )}
-                >
-                  {catatMinatMutation.isPending
-                    ? "Mengirim..."
-                    : detail.sudahMelamar
-                      ? "Sudah Dilamar ✓"
-                      : detail.isExpired
-                        ? "Pendaftaran Ditutup"
-                        : "Lamar Sekarang"}
-                </button>
+                {registrationUrl && !detail.isExpired ? (
+                  <a
+                    href={registrationUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white transition-opacity hover:opacity-92"
+                  >
+                    <span>Daftar di Situs Mitra</span>
+                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                ) : detail.isExpired ? (
+                  <span className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-slate-400 px-6 py-2.5 text-[13.5px] font-bold text-white dark:bg-slate-700">
+                    Periode Informasi Berakhir
+                  </span>
+                ) : (
+                  <Link
+                    href="/mahasiswa/pendataan"
+                    onClick={onClose}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white transition-opacity hover:opacity-92"
+                  >
+                    Isi Pendataan Magang
+                  </Link>
+                )}
               </div>
             </>
           )}

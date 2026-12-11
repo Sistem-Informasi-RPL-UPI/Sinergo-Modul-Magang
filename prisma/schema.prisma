@@ -129,7 +129,6 @@ model Mahasiswa {
   updatedAt   DateTime @updatedAt @map("updated_at")
 
   user       User              @relation(fields: [userId], references: [id], onDelete: Restrict)
-  lamarans   LamaranLowongan[]
   pendataans PendataanMagang[]
 
   @@index([angkatan])
@@ -221,36 +220,23 @@ model LowonganMagang {
   kontakInstansi   String         @map("kontak_instansi") @db.VarChar(150)
   deskripsi        String         @db.Text
   persyaratan      String         @db.Text
-  logoUrl          String?        @map("logo_url") @db.VarChar(255)
-  statusLowongan   StatusLowongan @default(DRAF) @map("status_lowongan")
-  jumlahPelamar    Int            @default(0) @map("jumlah_pelamar")
-  batasTanggal     DateTime?      @map("batas_tanggal") @db.Date
-  tanggalPublikasi DateTime?      @map("tanggal_publikasi")
-  createdAt        DateTime       @default(now()) @map("created_at")
-  updatedAt        DateTime       @updatedAt @map("updated_at")
+  logoUrl           String?        @map("logo_url") @db.VarChar(255)
+  posterUrl         String?        @map("poster_url") @db.VarChar(255)
+  tautanPendaftaran String?        @map("tautan_pendaftaran") @db.VarChar(500)
+  statusLowongan    StatusLowongan @default(DRAF) @map("status_lowongan")
+  batasTanggal      DateTime?      @map("batas_tanggal") @db.Date
+  tanggalPublikasi  DateTime?      @map("tanggal_publikasi")
+  createdAt         DateTime       @default(now()) @map("created_at")
+  updatedAt         DateTime       @updatedAt @map("updated_at")
 
-  pembuatUser User              @relation("PembuatLowongan", fields: [pembuatUserId], references: [id], onDelete: Restrict)
-  dosenPj     Dosen?            @relation("DosenPjLowongan", fields: [dosenPjId], references: [id], onDelete: Restrict)
-  lamarans    LamaranLowongan[]
+  pembuatUser User   @relation("PembuatLowongan", fields: [pembuatUserId], references: [id], onDelete: Restrict)
+  dosenPj     Dosen? @relation("DosenPjLowongan", fields: [dosenPjId], references: [id], onDelete: Restrict)
 
   @@index([judulLowongan])
   @@index([namaInstansi])
   @@index([sumberLowongan])
   @@index([statusLowongan])
   @@map("lowongan_magang")
-}
-
-model LamaranLowongan {
-  id           String   @id @default(uuid()) @db.Char(36)
-  lowonganId   String   @map("lowongan_id") @db.Char(36)
-  mahasiswaId  String   @map("mahasiswa_id") @db.Char(36)
-  tanggalMinat DateTime @default(now()) @map("tanggal_minat")
-
-  lowongan  LowonganMagang @relation(fields: [lowonganId], references: [id], onDelete: Cascade)
-  mahasiswa Mahasiswa      @relation(fields: [mahasiswaId], references: [id], onDelete: Cascade)
-
-  @@unique([lowonganId, mahasiswaId])
-  @@map("lamaran_lowongan")
 }
 
 model PendataanMagang {

@@ -6,7 +6,6 @@ import type {
   UpdateLowonganInput,
 } from "@/features/lowongans/schemas/lowongan.schema";
 import {
-  catatMinatLowongan,
   createLowongan,
   deleteLowongan,
   getAnalitikMbkm,
@@ -74,22 +73,6 @@ export function useDeleteLowonganMutation() {
     mutationFn: (id: string) => deleteLowongan(id),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: lowonganQueryKeys.all });
-    },
-  });
-}
-
-export function useCatatMinatLowonganMutation() {
-  const queryClient = useQueryClient();
-
-  return useMutation({
-    mutationFn: (id: string) => catatMinatLowongan(id),
-    onSuccess: async (_data, lowonganId) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: lowonganQueryKeys.all }),
-        queryClient.invalidateQueries({
-          queryKey: lowonganQueryKeys.detail(lowonganId),
-        }),
-      ]);
     },
   });
 }

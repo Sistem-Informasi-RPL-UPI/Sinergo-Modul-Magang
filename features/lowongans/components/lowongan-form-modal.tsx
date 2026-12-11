@@ -25,6 +25,7 @@ import { getApiErrorMessage } from "@/libs/axios";
 import { cn } from "@/utils/cn";
 
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+const MAX_POSTER_BYTES = 4 * 1024 * 1024;
 
 interface LowonganFormModalProps {
   isOpen: boolean;
@@ -44,6 +45,8 @@ const EMPTY_FORM_VALUES: LowonganFormValues = {
   deskripsi: "",
   persyaratan: "",
   logoUrl: "",
+  posterUrl: "",
+  tautanPendaftaran: "",
   dosenPjId: "",
   statusLowongan: "AKTIF",
 };
@@ -64,6 +67,10 @@ export function LowonganFormModal({
   const uploadMutation = useUploadFileMutation();
 
   const logoInputRef = useRef<HTMLInputElement | null>(null);
+  const posterInputRef = useRef<HTMLInputElement | null>(null);
+  const [uploadingField, setUploadingField] = useState<
+    "logo" | "poster" | null
+  >(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -95,6 +102,8 @@ export function LowonganFormModal({
       deskripsi: detail.deskripsi,
       persyaratan: detail.persyaratan,
       logoUrl: detail.logoUrl ?? "",
+      posterUrl: detail.posterUrl ?? "",
+      tautanPendaftaran: detail.tautanPendaftaran ?? "",
       dosenPjId: detail.dosenPj?.id ?? "",
       statusLowongan: detail.statusLowongan,
     };
@@ -116,6 +125,7 @@ export function LowonganFormModal({
   const watchedModeKerja = useWatch({ control, name: "modeKerja" });
   const watchedNamaInstansi = useWatch({ control, name: "namaInstansi" });
   const watchedLogoUrl = useWatch({ control, name: "logoUrl" });
+  const watchedPosterUrl = useWatch({ control, name: "posterUrl" });
   const watchedDosenPjId = useWatch({ control, name: "dosenPjId" });
   const watchedStatusLowongan = useWatch({ control, name: "statusLowongan" });
 
@@ -153,6 +163,7 @@ export function LowonganFormModal({
     }
 
     try {
+      setUploadingField("logo");
       const uploaded = await uploadMutation.mutateAsync({
         file,
         category: "logo-instansi",
@@ -165,6 +176,45 @@ export function LowonganFormModal({
       setSubmitError(
         getApiErrorMessage(err, "Gagal mengunggah logo instansi."),
       );
+    } finally {
+      setUploadingField(null);
+    }
+  };
+
+  const handlePosterSelect = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+
+    setSubmitError(null);
+    const validTypes = ["image/jpeg", "image/png", "image/webp"];
+    if (!validTypes.includes(file.type)) {
+      setSubmitError("Format poster lowongan wajib berupa JPG, PNG, atau WEBP.");
+      return;
+    }
+    if (file.size > MAX_POSTER_BYTES) {
+      setSubmitError("Ukuran poster lowongan maksimal 4 MB.");
+      return;
+    }
+
+    try {
+      setUploadingField("poster");
+      const uploaded = await uploadMutation.mutateAsync({
+        file,
+        category: "poster-lowongan",
+      });
+      setValue("posterUrl", uploaded.fileUrl, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    } catch (err) {
+      setSubmitError(
+        getApiErrorMessage(err, "Gagal mengunggah poster lowongan."),
+      );
+    } finally {
+      setUploadingField(null);
     }
   };
 
@@ -175,6 +225,10 @@ export function LowonganFormModal({
         ? values.dosenPjId.trim()
         : null;
     const logoUrl = values.logoUrl?.trim() ? values.logoUrl.trim() : null;
+    const posterUrl = values.posterUrl?.trim() ? values.posterUrl.trim() : null;
+    const tautanPendaftaran = values.tautanPendaftaran?.trim()
+      ? values.tautanPendaftaran.trim()
+      : null;
     const lokasiModeKerja = formatLokasiModeKerja(
       values.lokasiKota,
       values.modeKerja,
@@ -194,6 +248,8 @@ export function LowonganFormModal({
             deskripsi: values.deskripsi,
             persyaratan: values.persyaratan,
             logoUrl,
+            posterUrl,
+            tautanPendaftaran,
             dosenPjId,
             statusLowongan: values.statusLowongan,
           },
@@ -212,6 +268,8 @@ export function LowonganFormModal({
           deskripsi: values.deskripsi,
           persyaratan: values.persyaratan,
           logoUrl,
+          posterUrl,
+          tautanPendaftaran,
           dosenPjId,
           statusLowongan: values.statusLowongan === "DRAF" ? "DRAF" : "AKTIF",
         });
@@ -316,7 +374,7 @@ export function LowonganFormModal({
                     onClick={() => logoInputRef.current?.click()}
                     className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] disabled:opacity-60 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-blue-950/60"
                   >
-                    {uploadMutation.isPending
+                    {uploadingField === "logo"
                       ? "Mengunggah..."
                       : watchedLogoUrl
                         ? "Ganti logo"
@@ -337,6 +395,67 @@ export function LowonganFormModal({
                     </button>
                   ) : null}
                 </div>
+              </div>
+
+              <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/50">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div>
+                    <p className="text-xs font-bold text-slate-800 dark:text-slate-100">
+                      Poster Lowongan (Opsional)
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+                      Unggah poster informasi magang berformat JPG, PNG, atau WEBP (maksimal 4 MB).
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <input
+                      ref={posterInputRef}
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={(event) => {
+                        void handlePosterSelect(event);
+                      }}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadMutation.isPending}
+                      onClick={() => posterInputRef.current?.click()}
+                      className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#09198F] bg-white px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] disabled:opacity-60 dark:border-blue-400 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-blue-950/60"
+                    >
+                      {uploadingField === "poster"
+                        ? "Mengunggah..."
+                        : watchedPosterUrl
+                          ? "Ganti poster"
+                          : "Unggah poster"}
+                    </button>
+                    {watchedPosterUrl ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setValue("posterUrl", "", {
+                            shouldDirty: true,
+                            shouldValidate: true,
+                          })
+                        }
+                        className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-800 dark:text-rose-400 dark:hover:bg-rose-950/60"
+                      >
+                        Hapus
+                      </button>
+                    ) : null}
+                  </div>
+                </div>
+
+                {watchedPosterUrl ? (
+                  <div className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
+                    <img
+                      src={watchedPosterUrl}
+                      alt="Pratinjau poster lowongan"
+                      className="max-h-56 w-full object-contain bg-slate-100/80 dark:bg-slate-950/60"
+                    />
+                  </div>
+                ) : null}
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -502,18 +621,42 @@ export function LowonganFormModal({
                     htmlFor="kontakInstansi"
                     className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
                   >
-                    Kontak
+                    Kontak instansi
                   </label>
                   <input
                     id="kontakInstansi"
                     type="text"
-                    placeholder="talent@perusahaan.id"
+                    placeholder="talent@perusahaan.id atau 0812..."
                     {...register("kontakInstansi")}
                     className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.kontakInstansi ? (
                     <p className="text-xs text-rose-600 dark:text-rose-400">
                       {errors.kontakInstansi.message}
+                    </p>
+                  ) : null}
+                </div>
+
+                <div className="space-y-1.5 sm:col-span-2">
+                  <label
+                    htmlFor="tautanPendaftaran"
+                    className="block text-xs font-semibold text-slate-700 dark:text-slate-200"
+                  >
+                    Tautan pendaftaran mandiri (Opsional)
+                  </label>
+                  <input
+                    id="tautanPendaftaran"
+                    type="url"
+                    placeholder="https://karir.perusahaan.id/magang"
+                    {...register("tautanPendaftaran")}
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                  />
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    Mahasiswa akan diarahkan ke tautan ini untuk mendaftar secara mandiri di luar portal hingga memperoleh LOA.
+                  </p>
+                  {errors.tautanPendaftaran ? (
+                    <p className="text-xs text-rose-600 dark:text-rose-400">
+                      {errors.tautanPendaftaran.message}
                     </p>
                   ) : null}
                 </div>

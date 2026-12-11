@@ -14,7 +14,6 @@ import type {
 } from "@/features/lowongans/schemas/lowongan.schema";
 import type {
   AnalitikMbkmResponseDto,
-  CatatMinatResponseDto,
   LowonganAdminSummaryStatsDto,
   LowonganCardDto,
   LowonganDetailDto,
@@ -22,7 +21,7 @@ import type {
 } from "@/features/lowongans/types/lowongan.type";
 import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
-import { deleteStoredFileByUrl } from "@/libs/storage";
+import { deleteStoredFileByUrl, deleteStoredFilesByUrls } from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
 import { resolveKategoriAnalitikMbkm } from "@/utils/grade-converter";
 
@@ -80,8 +79,9 @@ function mapLowonganCardDto(row: {
   sumberLowongan: SumberLowongan;
   kontakInstansi: string;
   logoUrl: string | null;
+  posterUrl: string | null;
+  tautanPendaftaran: string | null;
   statusLowongan: StatusLowongan;
-  jumlahPelamar: number;
   batasTanggal: Date | null;
   tanggalPublikasi: Date | null;
   createdAt: Date;
@@ -91,10 +91,7 @@ function mapLowonganCardDto(row: {
     nip: string;
     namaBergelar: string;
   } | null;
-  lamarans?: Array<{ tanggalMinat: Date }>;
 }): LowonganCardDto {
-  const myLamaran = row.lamarans?.[0] ?? null;
-
   return {
     id: row.id,
     judulLowongan: row.judulLowongan,
@@ -104,13 +101,12 @@ function mapLowonganCardDto(row: {
     sumberLowongan: row.sumberLowongan,
     kontakInstansi: row.kontakInstansi,
     logoUrl: row.logoUrl,
+    posterUrl: row.posterUrl,
+    tautanPendaftaran: row.tautanPendaftaran,
     statusLowongan: row.statusLowongan,
-    jumlahPelamar: row.jumlahPelamar,
     batasTanggal: row.batasTanggal ? row.batasTanggal.toISOString().slice(0, 10) : null,
     tanggalPublikasi: row.tanggalPublikasi ? row.tanggalPublikasi.toISOString() : null,
     isExpired: isDeadlinePassedWib(row.batasTanggal),
-    sudahMelamar: Boolean(myLamaran),
-    tanggalMinat: myLamaran ? myLamaran.tanggalMinat.toISOString() : null,
     dosenPj: row.dosenPj
       ? {
           id: row.dosenPj.id,
@@ -161,13 +157,6 @@ export async function listLowongans(
             namaBergelar: true,
           },
         },
-        lamarans: context.mahasiswa
-          ? {
-              where: { mahasiswaId: context.mahasiswa.id },
-              select: { tanggalMinat: true },
-              take: 1,
-            }
-          : false,
       },
       orderBy: [{ tanggalPublikasi: "desc" }, { createdAt: "desc" }],
     }),
@@ -182,7 +171,6 @@ export async function listLowongans(
           select: {
             statusLowongan: true,
             sumberLowongan: true,
-            jumlahPelamar: true,
             namaInstansi: true,
           },
         })
@@ -203,7 +191,7 @@ export async function listLowongans(
   if (managerRows) {
     let lowonganAktif = 0;
     let drafLowongan = 0;
-    let totalPelamar = 0;
+    let lowonganTutup = 0;
     const uniqueMitra = new Set<string>();
 
     for (const item of managerRows) {
@@ -211,8 +199,9 @@ export async function listLowongans(
         lowonganAktif += 1;
       } else if (item.statusLowongan === StatusLowongan.DRAF) {
         drafLowongan += 1;
+      } else if (item.statusLowongan === StatusLowongan.TUTUP) {
+        lowonganTutup += 1;
       }
-      totalPelamar += item.jumlahPelamar;
       if (item.sumberLowongan === SumberLowongan.MITRA_KAMPUS) {
         const normalizedInstansi = item.namaInstansi.trim().toLowerCase();
         if (normalizedInstansi) {
@@ -224,7 +213,7 @@ export async function listLowongans(
     summaryStats = {
       lowonganAktif,
       drafLowongan,
-      totalPelamar,
+      lowonganTutup,
       mitraTerhubung: uniqueMitra.size,
     };
   }
@@ -272,13 +261,6 @@ export async function getLowonganDetail(
           role: true,
         },
       },
-      lamarans: context.mahasiswa
-        ? {
-            where: { mahasiswaId: context.mahasiswa.id },
-            select: { tanggalMinat: true },
-            take: 1,
-          }
-        : false,
     },
   });
 
@@ -317,6 +299,8 @@ export async function createLowonganRecord(
       deskripsi: input.deskripsi,
       persyaratan: input.persyaratan,
       logoUrl: input.logoUrl ?? null,
+      posterUrl: input.posterUrl ?? null,
+      tautanPendaftaran: input.tautanPendaftaran ?? null,
       batasTanggal: input.batasTanggal ?? null,
       statusLowongan: input.statusLowongan,
       tanggalPublikasi:
@@ -392,6 +376,10 @@ export async function updateLowonganRecord(
         ? { persyaratan: input.persyaratan }
         : {}),
       ...(input.logoUrl !== undefined ? { logoUrl: input.logoUrl } : {}),
+      ...(input.posterUrl !== undefined ? { posterUrl: input.posterUrl } : {}),
+      ...(input.tautanPendaftaran !== undefined
+        ? { tautanPendaftaran: input.tautanPendaftaran }
+        : {}),
       ...(input.batasTanggal !== undefined
         ? { batasTanggal: input.batasTanggal }
         : {}),
@@ -408,13 +396,21 @@ export async function updateLowonganRecord(
     await deleteStoredFileByUrl(existing.logoUrl);
   }
 
+  if (
+    input.posterUrl !== undefined &&
+    existing.posterUrl &&
+    input.posterUrl !== existing.posterUrl
+  ) {
+    await deleteStoredFileByUrl(existing.posterUrl);
+  }
+
   return getLowonganDetail(context, lowonganId);
 }
 
 export async function deleteLowonganRecord(lowonganId: string): Promise<void> {
   const existing = await prisma.lowonganMagang.findUnique({
     where: { id: lowonganId },
-    select: { id: true, logoUrl: true },
+    select: { id: true, logoUrl: true, posterUrl: true },
   });
 
   if (!existing) {
@@ -425,88 +421,7 @@ export async function deleteLowonganRecord(lowonganId: string): Promise<void> {
     where: { id: lowonganId },
   });
 
-  await deleteStoredFileByUrl(existing.logoUrl);
-}
-
-export async function recordMinatLowongan(
-  context: ApiAuthContext,
-  lowonganId: string,
-): Promise<CatatMinatResponseDto> {
-  if (!context.mahasiswa) {
-    throw new ApiHttpError(
-      403,
-      "Hanya akun Mahasiswa yang dapat mencatat minat pada lowongan magang.",
-    );
-  }
-
-  if (!context.mahasiswa.statusAktif) {
-    throw new ApiHttpError(
-      403,
-      "Status akademik mahasiswa tidak aktif sehingga tidak dapat melamar lowongan.",
-    );
-  }
-
-  const mahasiswaId = context.mahasiswa.id;
-
-  return prisma.$transaction(async (tx) => {
-    const lowongan = await tx.lowonganMagang.findUnique({
-      where: { id: lowonganId },
-    });
-
-    if (!lowongan || lowongan.statusLowongan !== StatusLowongan.AKTIF) {
-      throw new ApiHttpError(
-        404,
-        "Lowongan magang tidak ditemukan atau sudah tidak menerima pendaftaran.",
-      );
-    }
-
-    if (isDeadlinePassedWib(lowongan.batasTanggal)) {
-      throw new ApiHttpError(
-        400,
-        "Batas waktu pendaftaran untuk lowongan ini telah berakhir.",
-      );
-    }
-
-    const existingLamaran = await tx.lamaranLowongan.findUnique({
-      where: {
-        lowonganId_mahasiswaId: {
-          lowonganId,
-          mahasiswaId,
-        },
-      },
-    });
-
-    if (existingLamaran) {
-      throw new ApiHttpError(
-        409,
-        "Minat Anda pada lowongan ini sudah tercatat sebelumnya.",
-      );
-    }
-
-    const lamaran = await tx.lamaranLowongan.create({
-      data: {
-        lowonganId,
-        mahasiswaId,
-      },
-    });
-
-    const updatedLowongan = await tx.lowonganMagang.update({
-      where: { id: lowonganId },
-      data: {
-        jumlahPelamar: { increment: 1 },
-      },
-    });
-
-    return {
-      lamaranId: lamaran.id,
-      lowonganId: updatedLowongan.id,
-      judulLowongan: updatedLowongan.judulLowongan,
-      namaInstansi: updatedLowongan.namaInstansi,
-      kontakInstansi: updatedLowongan.kontakInstansi,
-      jumlahPelamarTerbaru: updatedLowongan.jumlahPelamar,
-      tanggalMinat: lamaran.tanggalMinat.toISOString(),
-    };
-  });
+  await deleteStoredFilesByUrls([existing.logoUrl, existing.posterUrl]);
 }
 
 export async function getAnalitikMbkmKaprodi(

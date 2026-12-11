@@ -6,7 +6,6 @@ import type {
 } from "@/features/lowongans/schemas/lowongan.schema";
 import type {
   AnalitikMbkmResponseDto,
-  CatatMinatResponseDto,
   LowonganDetailDto,
   LowongansListResponseDto,
 } from "@/features/lowongans/types/lowongan.type";
@@ -56,15 +55,6 @@ export async function deleteLowongan(
 ): Promise<{ deletedId: string }> {
   const { data } = await apiClient.delete<ApiResponse<{ deletedId: string }>>(
     `/lowongans/${id}`,
-  );
-  return data.data;
-}
-
-export async function catatMinatLowongan(
-  id: string,
-): Promise<CatatMinatResponseDto> {
-  const { data } = await apiClient.post<ApiResponse<CatatMinatResponseDto>>(
-    `/lowongans/${id}/minat`,
   );
   return data.data;
 }

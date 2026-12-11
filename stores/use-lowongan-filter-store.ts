@@ -1,7 +1,11 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
-export type LowonganSourceFilter = "ALL" | "MITRA_KAMPUS" | "BINAAN_DOSEN";
+export type LowonganSourceFilter =
+  | "ALL"
+  | "MITRA_KAMPUS"
+  | "BINAAN_DOSEN"
+  | "SAVED";
 
 interface LowonganFilterState {
   activeSource: LowonganSourceFilter;

@@ -181,46 +181,32 @@ export async function GET() {
 
     if (user.role === "ADMIN" || user.role === "KAPRODI") {
       const basePath = user.role === "KAPRODI" ? "/kaprodi" : "/admin";
-      const [pendingPendataans, pendingSks, recentPelamars] = await Promise.all(
-        [
-          prisma.pendataanMagang.findMany({
-            where: { statusPendataan: StatusPendataan.MENUNGGU },
-            include: {
-              mahasiswa: { include: { user: { select: { nama: true } } } },
-            },
-            orderBy: { submittedAt: "desc" },
-            take: 5,
-          }),
-          user.role === "KAPRODI"
-            ? prisma.dokumenSk.findMany({
-                where: { statusPengesahan: StatusPengesahanSk.DRAF_MENUNGGU },
-                include: {
-                  pendataan: {
-                    include: {
-                      mahasiswa: {
-                        include: { user: { select: { nama: true } } },
-                      },
+      const [pendingPendataans, pendingSks] = await Promise.all([
+        prisma.pendataanMagang.findMany({
+          where: { statusPendataan: StatusPendataan.MENUNGGU },
+          include: {
+            mahasiswa: { include: { user: { select: { nama: true } } } },
+          },
+          orderBy: { submittedAt: "desc" },
+          take: 5,
+        }),
+        user.role === "KAPRODI"
+          ? prisma.dokumenSk.findMany({
+              where: { statusPengesahan: StatusPengesahanSk.DRAF_MENUNGGU },
+              include: {
+                pendataan: {
+                  include: {
+                    mahasiswa: {
+                      include: { user: { select: { nama: true } } },
                     },
                   },
                 },
-                orderBy: { createdAt: "desc" },
-                take: 5,
-              })
-            : Promise.resolve([]),
-          user.role === "KAPRODI"
-            ? prisma.lamaranLowongan.findMany({
-                include: {
-                  lowongan: { select: { judulLowongan: true } },
-                  mahasiswa: {
-                    include: { user: { select: { nama: true } } },
-                  },
-                },
-                orderBy: { tanggalMinat: "desc" },
-                take: 5,
-              })
-            : Promise.resolve([]),
-        ],
-      );
+              },
+              orderBy: { createdAt: "desc" },
+              take: 5,
+            })
+          : Promise.resolve([]),
+      ]);
 
       for (const p of pendingPendataans) {
         items.push({
@@ -241,17 +227,6 @@ export async function GET() {
           href: "/kaprodi/verifikasis",
           tone: "info",
           timestamp: sk.createdAt.toISOString(),
-        });
-      }
-
-      for (const l of recentPelamars) {
-        items.push({
-          id: `pelamar-${l.id}`,
-          title: "Pelamar Lowongan Baru",
-          description: `${l.mahasiswa.user.nama} melamar pada ${l.lowongan.judulLowongan}`,
-          href: "/kaprodi/lowongans",
-          tone: "success",
-          timestamp: l.tanggalMinat.toISOString(),
         });
       }
     }

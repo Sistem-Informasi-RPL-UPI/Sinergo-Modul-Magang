@@ -38,7 +38,6 @@ export const prismaMock = {
   mataKuliah: createModelMock(),
   komponenRubrikMk: createModelMock(),
   lowonganMagang: createModelMock(),
-  lamaranLowongan: createModelMock(),
   pendataanMagang: createModelMock(),
   dokumenSk: createModelMock(),
   logbook: createModelMock(),

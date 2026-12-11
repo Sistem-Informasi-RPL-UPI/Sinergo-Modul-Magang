@@ -45,6 +45,12 @@ const CATEGORY_RULES: Record<UploadCategoryType, CategoryRule> = {
     allowedRoles: ["ADMIN", "KAPRODI"],
     label: "Logo Instansi Mitra",
   },
+  "poster-lowongan": {
+    maxBytes: 4 * 1024 * 1024,
+    allowedMimes: ["image/jpeg", "image/png", "image/webp"],
+    allowedRoles: ["ADMIN", "KAPRODI"],
+    label: "Poster Lowongan Magang",
+  },
   "dokumen-sk": {
     maxBytes: 4 * 1024 * 1024,
     allowedMimes: ["application/pdf"],

@@ -5,6 +5,7 @@ export const uploadCategorySchema = z.enum([
   "logbook-bukti",
   "berkas-akhir",
   "logo-instansi",
+  "poster-lowongan",
   "dokumen-sk",
 ]);
 

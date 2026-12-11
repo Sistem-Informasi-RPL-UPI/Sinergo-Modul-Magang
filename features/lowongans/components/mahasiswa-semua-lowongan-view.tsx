@@ -1,5 +1,6 @@
 "use client";
 
+import { Bookmark, ChevronRight } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BackButton } from "@/components/uis/back-button";
@@ -27,9 +28,16 @@ const FILTER_TABS: ReadonlyArray<{
   { key: "ALL", label: "Semua" },
   { key: "MITRA_KAMPUS", label: "Mitra Kampus" },
   { key: "BINAAN_DOSEN", label: "Tawaran Dosen" },
+  { key: "SAVED", label: "Tersimpan" },
 ];
 
-export function MahasiswaSemuaLowonganView() {
+interface MahasiswaSemuaLowonganViewProps {
+  initialSource?: LowonganSourceFilter;
+}
+
+export function MahasiswaSemuaLowonganView({
+  initialSource = "ALL",
+}: MahasiswaSemuaLowonganViewProps) {
   const { data: session } = useSession();
   const userBookmarkKey = session?.user?.id ?? "mahasiswa";
 
@@ -41,21 +49,25 @@ export function MahasiswaSemuaLowonganView() {
     toggleSavedLowongan,
   } = useLowonganFilterStore();
 
-  const [sourceFilter, setSourceFilter] = useState<LowonganSourceFilter>("ALL");
+  const [sourceFilter, setSourceFilter] =
+    useState<LowonganSourceFilter>(initialSource);
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastState, setToastState] = useState<{
+    message: string;
+    showSavedAction: boolean;
+  } | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const showToast = (message: string) => {
-    setToastMessage(message);
+  const showToast = (message: string, showSavedAction = false) => {
+    setToastState({ message, showSavedAction });
     if (toastTimerRef.current) {
       clearTimeout(toastTimerRef.current);
     }
     toastTimerRef.current = setTimeout(() => {
-      setToastMessage(null);
-    }, 3200);
+      setToastState(null);
+    }, 4200);
   };
 
   useEffect(() => {
@@ -74,25 +86,36 @@ export function MahasiswaSemuaLowonganView() {
     return () => clearTimeout(timer);
   }, [searchInput]);
 
+  const isSavedTab = sourceFilter === "SAVED";
+
   const queryParams = useMemo(
     () => ({
-      sumber: sourceFilter === "ALL" ? undefined : sourceFilter,
+      sumber:
+        sourceFilter === "ALL" || isSavedTab ? undefined : sourceFilter,
       q: debouncedSearch || undefined,
-      page,
-      limit: ALL_VIEW_PAGE_SIZE,
+      page: isSavedTab ? 1 : page,
+      limit: isSavedTab ? 50 : ALL_VIEW_PAGE_SIZE,
     }),
-    [sourceFilter, debouncedSearch, page],
+    [sourceFilter, isSavedTab, debouncedSearch, page],
   );
 
   const { data, isLoading, isError, error, refetch } =
     useLowongansQuery(queryParams);
 
   const savedIds = savedByUser[userBookmarkKey] ?? [];
-  const items = data?.items ?? [];
-  const pagination = data?.pagination;
-  const totalMatching = pagination?.totalItems ?? 0;
+  const rawItems = data?.items ?? [];
+  const items = isSavedTab
+    ? rawItems.filter((item) => savedIds.includes(item.id))
+    : rawItems;
+  const pagination = isSavedTab ? undefined : data?.pagination;
+  const totalMatching = isSavedTab
+    ? items.length
+    : (pagination?.totalItems ?? 0);
 
   const getTabCount = (tabKey: LowonganSourceFilter): number | null => {
+    if (tabKey === "SAVED") {
+      return savedIds.length;
+    }
     if (!data?.sourceCounts) {
       return null;
     }
@@ -101,12 +124,20 @@ export function MahasiswaSemuaLowonganView() {
     return data.sourceCounts.binaanDosen;
   };
 
+  const handleOpenSavedTab = () => {
+    closeDetailModal();
+    setSourceFilter("SAVED");
+    setPage(1);
+    setToastState(null);
+  };
+
   const handleToggleSave = (id: string) => {
     const nowSaved = toggleSavedLowongan(userBookmarkKey, id);
     showToast(
       nowSaved
-        ? "Lowongan disimpan ke daftar favorit."
-        : "Lowongan dihapus dari daftar simpan.",
+        ? "Lowongan disimpan ke daftar Tersimpan."
+        : "Lowongan dihapus dari daftar Tersimpan.",
+      nowSaved && !isSavedTab,
     );
   };
 
@@ -189,7 +220,22 @@ export function MahasiswaSemuaLowonganView() {
                       : "border border-brand-border bg-white text-brand-muted hover:border-brand-royal hover:text-brand-royal dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:border-blue-400 dark:hover:text-blue-400",
                   )}
                 >
-                  <span>{tab.label}</span>
+                  <span>
+                    {tab.key === "SAVED" ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Bookmark
+                          className={cn(
+                            "h-3.5 w-3.5",
+                            isActive ? "fill-current" : "",
+                          )}
+                          aria-hidden="true"
+                        />
+                        <span>{tab.label}</span>
+                      </span>
+                    ) : (
+                      tab.label
+                    )}
+                  </span>
                   {count !== null ? (
                     <span
                       className={cn(
@@ -208,7 +254,11 @@ export function MahasiswaSemuaLowonganView() {
           </div>
 
           <span className="text-[12.5px] font-semibold text-brand-muted dark:text-slate-400">
-            {isLoading ? "Memuat..." : `${totalMatching} lowongan aktif`}
+            {isLoading
+              ? "Memuat..."
+              : isSavedTab
+                ? `${totalMatching} lowongan tersimpan`
+                : `${totalMatching} lowongan aktif`}
           </span>
         </div>
 
@@ -233,20 +283,37 @@ export function MahasiswaSemuaLowonganView() {
             onRetry={() => void refetch()}
           />
         ) : items.length === 0 ? (
-          <EmptyStateCard
-            icon="search"
-            title="Lowongan tidak ditemukan"
-            description="Tidak ada lowongan aktif yang sesuai dengan pencarian atau filter sumber yang dipilih."
-            action={
-              <button
-                type="button"
-                onClick={handleResetAllFilters}
-                className="inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white rounded-full px-6 py-2.5 text-sm font-semibold transition-colors"
-              >
-                Tampilkan Semua Lowongan
-              </button>
-            }
-          />
+          isSavedTab ? (
+            <EmptyStateCard
+              icon="search"
+              title="Belum ada lowongan tersimpan"
+              description="Simpan lowongan yang menarik lewat ikon bookmark pada kartu atau tombol Simpan Lowongan di detail lowongan."
+              action={
+                <button
+                  type="button"
+                  onClick={handleResetAllFilters}
+                  className="inline-flex items-center justify-center rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                >
+                  Tampilkan Semua Lowongan
+                </button>
+              }
+            />
+          ) : (
+            <EmptyStateCard
+              icon="search"
+              title="Lowongan tidak ditemukan"
+              description="Tidak ada lowongan aktif yang sesuai dengan pencarian atau filter sumber yang dipilih."
+              action={
+                <button
+                  type="button"
+                  onClick={handleResetAllFilters}
+                  className="inline-flex items-center justify-center rounded-full bg-blue-600 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                >
+                  Tampilkan Semua Lowongan
+                </button>
+              }
+            />
+          )
         ) : (
           <>
             <div className="grid w-full grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
@@ -256,6 +323,7 @@ export function MahasiswaSemuaLowonganView() {
                   lowongan={item}
                   isSaved={savedIds.includes(item.id)}
                   onOpenDetail={openDetailModal}
+                  onToggleSave={handleToggleSave}
                 />
               ))}
             </div>
@@ -297,17 +365,26 @@ export function MahasiswaSemuaLowonganView() {
           selectedLowonganId ? savedIds.includes(selectedLowonganId) : false
         }
         onToggleSave={handleToggleSave}
-        onAppliedSuccess={(msg) => showToast(msg)}
         onClose={closeDetailModal}
       />
 
-      {toastMessage ? (
+      {toastState ? (
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-[80] max-w-sm rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)] dark:border dark:border-slate-700 dark:bg-slate-800"
+          className="fixed inset-x-4 bottom-4 z-[80] flex items-center justify-between gap-3 rounded-[16px] bg-brand-ink px-4 py-3 text-[13px] font-semibold text-white shadow-[0_12px_28px_rgba(0,0,0,0.24)] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:max-w-md dark:border dark:border-slate-700 dark:bg-slate-800"
         >
-          {toastMessage}
+          <span className="leading-snug">{toastState.message}</span>
+          {toastState.showSavedAction ? (
+            <button
+              type="button"
+              onClick={handleOpenSavedTab}
+              className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#FFCE55] px-3 py-1.5 text-[12px] font-bold text-[#5E4600] transition-colors hover:bg-[#F5C531]"
+            >
+              <span>Lihat tersimpan</span>
+              <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

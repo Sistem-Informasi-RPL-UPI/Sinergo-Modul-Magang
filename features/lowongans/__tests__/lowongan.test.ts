@@ -14,6 +14,8 @@ const validLowonganPayload = {
   deskripsi: "Mengembangkan antarmuka web berbasis Next.js dan TypeScript.",
   persyaratan: "Mahasiswa aktif minimal semester 5 dan memahami React.",
   logoUrl: "https://storage.example.com/logos/inovasi-digital.png",
+  posterUrl: "https://storage.example.com/posters/inovasi-digital-poster.png",
+  tautanPendaftaran: "https://karir.inovasidigital.id/magang/frontend",
   statusLowongan: "AKTIF" as const,
   batasTanggal: "2026-09-30",
 };
@@ -113,6 +115,32 @@ describe("lowonganMagangSchema", () => {
       expect(errors.logoUrl).toBeDefined();
     }
   });
+
+  it("menolak tautanPendaftaran jika bukan URL http(s) yang valid", () => {
+    const result = lowonganMagangSchema.safeParse({
+      ...validLowonganPayload,
+      tautanPendaftaran: "karir.inovasidigital.id/tanpa-protokol",
+    });
+
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      expect(result.error.flatten().fieldErrors.tautanPendaftaran).toBeDefined();
+    }
+  });
+
+  it("menerima payload tanpa posterUrl dan tautanPendaftaran (opsional)", () => {
+    const result = lowonganMagangSchema.safeParse({
+      ...validLowonganPayload,
+      posterUrl: null,
+      tautanPendaftaran: null,
+    });
+
+    expect(result.success).toBe(true);
+    if (result.success) {
+      expect(result.data.posterUrl).toBeNull();
+      expect(result.data.tautanPendaftaran).toBeNull();
+    }
+  });
 });
 
 describe("Prisma Mock untuk LowonganMagang", () => {
@@ -172,31 +200,5 @@ describe("Prisma Mock untuk LowonganMagang", () => {
     expect(prismaMock.lowonganMagang.findMany).toHaveBeenCalledTimes(1);
     expect(caughtError).toBeInstanceOf(Error);
     expect(caughtError?.message).toBe("Koneksi database Aiven terputus");
-  });
-
-  it("menangani error duplikasi data (P2002) saat melamar lowongan", async () => {
-    const duplicateError = Object.assign(
-      new Error("Unique constraint failed on lamaran_lowongan"),
-      { code: "P2002" },
-    );
-    prismaMock.lamaranLowongan.create.mockRejectedValue(duplicateError);
-
-    await expect(
-      prisma.lamaranLowongan.create({
-        data: {
-          lowonganId: "22222222-2222-4222-8222-222222222222",
-          mahasiswaId: "44444444-4444-4444-8444-444444444444",
-        },
-      }),
-    ).rejects.toMatchObject({
-      code: "P2002",
-      message: "Unique constraint failed on lamaran_lowongan",
-    });
-    expect(prismaMock.lamaranLowongan.create).toHaveBeenCalledWith({
-      data: {
-        lowonganId: "22222222-2222-4222-8222-222222222222",
-        mahasiswaId: "44444444-4444-4444-8444-444444444444",
-      },
-    });
   });
 });

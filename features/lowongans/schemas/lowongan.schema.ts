@@ -3,6 +3,11 @@ import { z } from "zod";
 const LOGO_URL_REGEX =
   /^(https?:\/\/[^\s]+|\/api\/uploads\/logo-instansi\/[0-9a-f-]{36}\.(jpg|png|webp))$/i;
 
+const POSTER_URL_REGEX =
+  /^(https?:\/\/[^\s]+|\/api\/uploads\/poster-lowongan\/[0-9a-f-]{36}\.(jpg|png|webp))$/i;
+
+const HTTP_URL_REGEX = /^https?:\/\/[^\s]+$/i;
+
 const nullableDateSchema = z
   .union([z.string().trim(), z.null()])
   .transform((val, ctx) => {
@@ -31,6 +36,39 @@ const nullableLogoUrlSchema = z
         code: z.ZodIssueCode.custom,
         message:
           "URL logo wajib berupa tautan http(s) atau hasil unggahan /api/uploads/logo-instansi.",
+      });
+      return z.NEVER;
+    }
+    return val;
+  });
+
+const nullablePosterUrlSchema = z
+  .union([z.string().trim().max(255), z.null()])
+  .transform((val, ctx) => {
+    if (val === null || val === "") {
+      return null;
+    }
+    if (!POSTER_URL_REGEX.test(val)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          "URL poster wajib berupa tautan http(s) atau hasil unggahan /api/uploads/poster-lowongan.",
+      });
+      return z.NEVER;
+    }
+    return val;
+  });
+
+const nullableTautanPendaftaranSchema = z
+  .union([z.string().trim().max(500), z.null()])
+  .transform((val, ctx) => {
+    if (val === null || val === "") {
+      return null;
+    }
+    if (!HTTP_URL_REGEX.test(val)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Tautan pendaftaran wajib diawali http:// atau https://.",
       });
       return z.NEVER;
     }
@@ -148,9 +186,11 @@ export const createLowonganSchema = z
     persyaratan: z
       .string()
       .trim()
-      .min(10, "Persyaratan pelamar minimal 10 karakter.")
-      .max(5000, "Persyaratan pelamar maksimal 5000 karakter."),
+      .min(10, "Persyaratan minimal 10 karakter.")
+      .max(5000, "Persyaratan maksimal 5000 karakter."),
     logoUrl: nullableLogoUrlSchema.optional(),
+    posterUrl: nullablePosterUrlSchema.optional(),
+    tautanPendaftaran: nullableTautanPendaftaranSchema.optional(),
     batasTanggal: nullableDateSchema.optional(),
     statusLowongan: z.enum(["DRAF", "AKTIF"]).default("DRAF"),
   })
@@ -181,6 +221,8 @@ export const updateLowonganSchema = z
     deskripsi: z.string().trim().min(10).max(5000).optional(),
     persyaratan: z.string().trim().min(10).max(5000).optional(),
     logoUrl: nullableLogoUrlSchema.optional(),
+    posterUrl: nullablePosterUrlSchema.optional(),
+    tautanPendaftaran: nullableTautanPendaftaranSchema.optional(),
     batasTanggal: nullableDateSchema.optional(),
     statusLowongan: z.enum(["DRAF", "AKTIF", "TUTUP"]).optional(),
   })
@@ -251,6 +293,22 @@ export const lowonganMagangSchema = z.object({
     .string()
     .trim()
     .max(255, "URL logo maksimal 255 karakter.")
+    .optional()
+    .nullable(),
+  posterUrl: z
+    .string()
+    .trim()
+    .max(255, "URL poster maksimal 255 karakter.")
+    .optional()
+    .nullable(),
+  tautanPendaftaran: z
+    .string()
+    .trim()
+    .max(500, "Tautan pendaftaran maksimal 500 karakter.")
+    .refine(
+      (val) => val === "" || HTTP_URL_REGEX.test(val),
+      "Tautan pendaftaran wajib diawali http:// atau https://.",
+    )
     .optional()
     .nullable(),
   statusLowongan: z

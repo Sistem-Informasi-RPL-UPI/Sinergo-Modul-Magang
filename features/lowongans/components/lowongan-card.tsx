@@ -1,6 +1,12 @@
 "use client";
 
-import { Building2, Calendar, ChevronRight } from "lucide-react";
+import {
+  Bookmark,
+  Building2,
+  Calendar,
+  ChevronRight,
+  Image as ImageIcon,
+} from "lucide-react";
 import { CompanyLogoBox } from "@/components/uis/company-logo-box";
 import type { LowonganCardDto } from "@/features/lowongans/types/lowongan.type";
 import { cn } from "@/utils/cn";
@@ -9,6 +15,7 @@ interface LowonganCardProps {
   lowongan: LowonganCardDto;
   isSaved: boolean;
   onOpenDetail: (id: string) => void;
+  onToggleSave?: (id: string) => void;
 }
 
 const dateFormatter = new Intl.DateTimeFormat("id-ID", {
@@ -32,6 +39,7 @@ export function LowonganCard({
   lowongan,
   isSaved,
   onOpenDetail,
+  onToggleSave,
 }: LowonganCardProps) {
   const isDosen = lowongan.sumberLowongan === "BINAAN_DOSEN";
   const displayDate = formatDisplayDate(
@@ -56,16 +64,51 @@ export function LowonganCard({
           className="pointer-events-none absolute -right-7 -top-14 h-[130px] w-[130px] rounded-full border-[14px] border-white/[0.12] transition-transform duration-500 ease-out group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:scale-110"
         />
 
-        <span
-          className={cn(
-            "relative z-10 inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold leading-none transition-transform duration-300 ease-out group-hover:translate-x-0.5",
-            isDosen
-              ? "bg-[#0B2A4C]/10 text-[#664A00]"
-              : "bg-[#F2F7FF]/95 text-[#0B2A4C]",
-          )}
-        >
-          {isDosen ? "Binaan Dosen" : "Mitra Kampus"}
-        </span>
+        <div className="relative z-10 flex w-full items-center justify-between gap-2">
+          <span
+            className={cn(
+              "inline-flex items-center rounded-full px-3 py-1 text-[11px] font-bold leading-none transition-transform duration-300 ease-out group-hover:translate-x-0.5",
+              isDosen
+                ? "bg-[#0B2A4C]/10 text-[#664A00]"
+                : "bg-[#F2F7FF]/95 text-[#0B2A4C]",
+            )}
+          >
+            {isDosen ? "Binaan Dosen" : "Mitra Kampus"}
+          </span>
+
+          {onToggleSave ? (
+            <button
+              type="button"
+              aria-pressed={isSaved}
+              aria-label={
+                isSaved
+                  ? `Hapus ${lowongan.judulLowongan} dari daftar tersimpan`
+                  : `Simpan lowongan ${lowongan.judulLowongan}`
+              }
+              title={isSaved ? "Hapus dari tersimpan" : "Simpan lowongan"}
+              onClick={(event) => {
+                event.stopPropagation();
+                onToggleSave(lowongan.id);
+              }}
+              className={cn(
+                "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-200 active:scale-95",
+                isSaved
+                  ? isDosen
+                    ? "bg-[#0B2A4C] text-[#FFCE55] shadow-xs"
+                    : "bg-[#FFCE55] text-[#5E4600] shadow-xs"
+                  : isDosen
+                    ? "bg-[#0B2A4C]/10 text-[#664A00] hover:bg-[#0B2A4C]/20"
+                    : "bg-white/20 text-white hover:bg-white/30",
+              )}
+            >
+              <Bookmark
+                className={cn("h-4 w-4", isSaved ? "fill-current" : "")}
+                strokeWidth={2.1}
+                aria-hidden="true"
+              />
+            </button>
+          ) : null}
+        </div>
 
         <CompanyLogoBox
           companyName={lowongan.namaInstansi}
@@ -92,14 +135,13 @@ export function LowonganCard({
           <span className="rounded-[7px] bg-[#F2F5FF] px-2.5 py-1 text-[11px] font-semibold text-[#5F6A82] dark:bg-slate-800 dark:text-slate-200">
             {lowongan.lokasiModeKerja}
           </span>
-          <span className="rounded-[7px] bg-[#F2F5FF] px-2.5 py-1 text-[11px] font-semibold text-[#5F6A82] dark:bg-slate-800 dark:text-slate-200">
-            {lowongan.jumlahPelamar} pelamar
-          </span>
-          {lowongan.sudahMelamar ? (
-            <span className="rounded-[7px] bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
-              Dilamar
+          {lowongan.posterUrl ? (
+            <span className="inline-flex items-center gap-1 rounded-[7px] bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-[#0300B7] dark:bg-blue-950/60 dark:text-blue-300">
+              <ImageIcon className="h-3 w-3" aria-hidden="true" />
+              <span>Poster</span>
             </span>
-          ) : isSaved ? (
+          ) : null}
+          {isSaved ? (
             <span className="rounded-[7px] bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
               Tersimpan
             </span>
