@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Clock, FileText, Pencil } from "lucide-react";
+import { Clock, Pencil } from "lucide-react";
 import { PanduanCatatanEditModal } from "@/features/berkas-akhirs/components/panduan-catatan-edit-modal";
 import { usePanduanBerkasQuery } from "@/features/berkas-akhirs/hooks/use-berkas-akhirs";
 import { DEFAULT_PANDUAN_BERKAS } from "@/features/berkas-akhirs/schemas/panduan-berkas.schema";
@@ -116,11 +116,11 @@ export function VerifikasiPendataanView({
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div className="min-w-0">
           <h1 className="font-heading text-[22px] font-medium tracking-tight text-slate-900 sm:text-[26px] md:text-[28px] dark:text-white">
-            Verifikasi &amp; Penilaian
+            Verifikasi &amp; SK
           </h1>
           <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
-            Kelola verifikasi pendataan, pencatatan dokumen SK kampus, dan hasil
-            evaluasi.
+            Kelola verifikasi pendataan, kelengkapan berkas, dan dokumen SK
+            mahasiswa.
           </p>
         </div>
 
@@ -179,7 +179,7 @@ export function VerifikasiPendataanView({
         <>
           <section
             aria-label="Ringkasan statistik verifikasi"
-            className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
+            className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4"
           >
             <KpiStatCard
               value={stats.menungguVerifikasi}
@@ -197,11 +197,6 @@ export function VerifikasiPendataanView({
                   aria-hidden="true"
                 />
               }
-            />
-            <KpiStatCard
-              value={stats.skBelumDisahkan}
-              label="SK belum disahkan"
-              icon={<FileText className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
             />
             <KpiStatCard
               value={`${stats.kelengkapanBerkasPersen}%`}

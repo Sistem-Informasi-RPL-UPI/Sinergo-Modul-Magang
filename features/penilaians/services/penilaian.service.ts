@@ -51,6 +51,15 @@ export async function publishPenilaian(input: {
   return data.data;
 }
 
+export async function unpublishPenilaian(
+  konversiId: string,
+): Promise<PenilaianEvaluationDetailDto> {
+  const { data } = await apiClient.post<
+    ApiResponse<PenilaianEvaluationDetailDto>
+  >(`/penilaians/${konversiId}/unpublish`);
+  return data.data;
+}
+
 export async function getHasilKonversi(
   params?: HasilKonversiQueryInput,
 ): Promise<HasilKonversiResponseDto> {

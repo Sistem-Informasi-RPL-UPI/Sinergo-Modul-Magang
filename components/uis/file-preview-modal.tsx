@@ -10,6 +10,7 @@ export interface FilePreviewData {
   title: string;
   fileName?: string;
   downloadUrl?: string;
+  previewType?: "image";
 }
 
 export interface FilePreviewModalProps {
@@ -92,7 +93,8 @@ export function FilePreviewModal({ file, onClose }: FilePreviewModalProps) {
     return null;
   }
 
-  const isImage = isImageFile(file.url, file.fileName);
+  const isImage =
+    file.previewType === "image" || isImageFile(file.url, file.fileName);
   const isVideo = isVideoFile(file.url, file.fileName);
   const isOfficeDoc = isOfficeDocFile(file.url, file.fileName);
   const downloadHref = file.downloadUrl ?? file.url;

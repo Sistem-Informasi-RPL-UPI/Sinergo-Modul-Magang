@@ -236,8 +236,8 @@ export function DosenPenilaianListView({
           Penilaian &amp; SK
         </h1>
         <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
-          Audit bukti pendukung konversi, tinjau dokumen SK, kelola rubrik &amp;
-          template, serta export nilai ke Excel (format UPI).
+          Audit bukti pendukung konversi, tinjau dokumen SK, kelola rubrik
+          penilaian, serta export nilai ke Excel (format UPI).
         </p>
       </div>
 
@@ -293,62 +293,27 @@ export function DosenPenilaianListView({
                 </div>
               </div>
 
-              <div className="flex w-full min-w-0 flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center xl:w-auto xl:shrink-0 xl:justify-end">
-                {mkAktif ? (
-                  <>
-                    <button
-                      type="button"
-                      disabled={isExportingExcel}
-                      onClick={handleRequestExportExcel}
-                      title={
-                        stats.pengajuanMahasiswa < 1
-                          ? "Minimal 1 mahasiswa terverifikasi diperlukan untuk export Excel"
-                          : gradedCount < 1
-                            ? "Minimal 1 mahasiswa sudah dinilai diperlukan untuk export Excel"
-                            : "Export daftar nilai konversi ke Excel"
-                      }
-                      className={cn(
-                        "inline-flex min-h-[42px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#FFCE55] px-4 text-xs font-bold text-[#09198F] shadow-xs transition hover:bg-[#f7c034] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-[44px] sm:w-auto",
-                        !canExportExcel && "opacity-75",
-                      )}
-                    >
-                      <FileSpreadsheet className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      <span>
-                        {isExportingExcel ? "Mengekspor..." : "Export Excel"}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setRubrikModalMkId(mkAktif.id)}
-                      className="inline-flex min-h-[42px] w-full shrink-0 items-center justify-center rounded-full bg-white px-4 text-xs font-bold text-[#09198F] shadow-xs transition hover:bg-slate-100 sm:min-h-[44px] sm:w-auto"
-                    >
-                      Kelola Rubrik &amp; Template
-                    </button>
-                  </>
-                ) : null}
-
-                {daftarMkDiampu.length > 1 ? (
-                  <div className="w-full min-w-0 sm:w-auto sm:min-w-[240px] sm:max-w-[300px]">
-                    <label htmlFor="mk-selector" className="sr-only">
-                      Pilih mata kuliah yang diampu
-                    </label>
-                    <CustomSelect
-                      id="mk-selector"
-                      variant="banner"
-                      ariaLabel="Pilih mata kuliah yang diampu"
-                      value={mkAktif?.id ?? ""}
-                      onChange={(nextValue) => {
-                        setSelectedMkId(nextValue || undefined);
-                        setPage(1);
-                      }}
-                      options={daftarMkDiampu.map((mk) => ({
-                        value: mk.id,
-                        label: `${mk.kodeMk} · ${mk.namaMk}`,
-                      }))}
-                    />
-                  </div>
-                ) : null}
-              </div>
+              {daftarMkDiampu.length > 1 ? (
+                <div className="w-full min-w-0 sm:w-auto sm:min-w-[240px] sm:max-w-[300px] xl:shrink-0">
+                  <label htmlFor="mk-selector" className="sr-only">
+                    Pilih mata kuliah yang diampu
+                  </label>
+                  <CustomSelect
+                    id="mk-selector"
+                    variant="banner"
+                    ariaLabel="Pilih mata kuliah yang diampu"
+                    value={mkAktif?.id ?? ""}
+                    onChange={(nextValue) => {
+                      setSelectedMkId(nextValue || undefined);
+                      setPage(1);
+                    }}
+                    options={daftarMkDiampu.map((mk) => ({
+                      value: mk.id,
+                      label: `${mk.kodeMk} · ${mk.namaMk}`,
+                    }))}
+                  />
+                </div>
+              ) : null}
             </div>
           </section>
 
@@ -427,30 +392,56 @@ export function DosenPenilaianListView({
                   </p>
                 </div>
 
-                <div className="relative w-full sm:w-64 shrink-0">
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  >
-                    <circle cx="11" cy="11" r="7" />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      d="M21 21l-4.35-4.35"
+                <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center">
+                  <div className="relative w-full shrink-0 sm:w-64">
+                    <svg
+                      viewBox="0 0 24 24"
+                      className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    >
+                      <circle cx="11" cy="11" r="7" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        d="M21 21l-4.35-4.35"
+                      />
+                    </svg>
+                    <input
+                      type="search"
+                      value={searchInput}
+                      onChange={(event) => setSearchInput(event.target.value)}
+                      placeholder="Cari mahasiswa..."
+                      aria-label="Cari mahasiswa"
+                      className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-xs font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                     />
-                  </svg>
-                  <input
-                    type="search"
-                    value={searchInput}
-                    onChange={(event) => setSearchInput(event.target.value)}
-                    placeholder="Cari mahasiswa..."
-                    aria-label="Cari mahasiswa"
-                    className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-xs font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
-                  />
+                  </div>
+
+                  {mkAktif ? (
+                    <button
+                      type="button"
+                      disabled={isExportingExcel}
+                      onClick={handleRequestExportExcel}
+                      title={
+                        stats.pengajuanMahasiswa < 1
+                          ? "Minimal 1 mahasiswa terverifikasi diperlukan untuk export Excel"
+                          : gradedCount < 1
+                            ? "Minimal 1 mahasiswa sudah dinilai diperlukan untuk export Excel"
+                            : "Export daftar nilai konversi ke Excel"
+                      }
+                      className={cn(
+                        "inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#FFCE55] px-4 text-xs font-bold text-[#09198F] shadow-xs transition hover:bg-[#f7c034] disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto",
+                        !canExportExcel && "opacity-75",
+                      )}
+                    >
+                      <FileSpreadsheet className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <span>
+                        {isExportingExcel ? "Mengekspor..." : "Export Excel"}
+                      </span>
+                    </button>
+                  ) : null}
                 </div>
               </div>
 

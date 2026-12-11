@@ -6,12 +6,12 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
-  Download,
   FileCheck2,
   FileSpreadsheet,
   Lock,
   ShieldCheck,
   SlidersHorizontal,
+  Unlock,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
@@ -28,10 +28,12 @@ import {
   PenilaianBuktiModal,
   type BuktiModalMode,
 } from "@/features/penilaians/components/penilaian-bukti-modal";
+import { PublishPenilaianDialog } from "@/features/penilaians/components/publish-penilaian-dialog";
 import {
   usePenilaianDetailQuery,
   usePublishPenilaianMutation,
   useSavePenilaianDraftMutation,
+  useUnpublishPenilaianMutation,
 } from "@/features/penilaians/hooks/use-penilaians";
 import {
   penilaianFormSchema,
@@ -107,20 +109,40 @@ function getInitials(name: string): string {
   return `${parts[0][0] ?? ""}${parts[1][0] ?? ""}`.toUpperCase();
 }
 
-export function DosenPenilaianDrawer({
+export function DosenPenilaianDrawer(props: DosenPenilaianDrawerProps) {
+  if (!props.konversiId) {
+    return null;
+  }
+
+  return (
+    <DosenPenilaianDrawerContent
+      key={props.konversiId}
+      {...props}
+      konversiId={props.konversiId}
+    />
+  );
+}
+
+interface DosenPenilaianDrawerContentProps
+  extends Omit<DosenPenilaianDrawerProps, "konversiId"> {
+  konversiId: string;
+}
+
+function DosenPenilaianDrawerContent({
   konversiId,
   orderedIds,
   onSelectKonversiId,
   onOpenRubrikModal,
   onClose,
-}: DosenPenilaianDrawerProps) {
-  const { data, isLoading, isError, error, refetch } = usePenilaianDetailQuery(
-    konversiId ?? "",
-  );
+}: DosenPenilaianDrawerContentProps) {
+  const { data, isLoading, isError, error, refetch } =
+    usePenilaianDetailQuery(konversiId);
   const saveDraftMutation = useSavePenilaianDraftMutation();
   const publishMutation = usePublishPenilaianMutation();
+  const unpublishMutation = useUnpublishPenilaianMutation();
 
   const [publishConfirmOpen, setPublishConfirmOpen] = useState(false);
+  const [unpublishConfirmOpen, setUnpublishConfirmOpen] = useState(false);
   const [pendingPublishValues, setPendingPublishValues] =
     useState<PenilaianFormValues | null>(null);
   const [buktiModalMode, setBuktiModalMode] = useState<BuktiModalMode>(null);
@@ -133,32 +155,29 @@ export function DosenPenilaianDrawer({
     text: string;
   } | null>(null);
 
-  // Reset feedback & hints saat berpindah mahasiswa
-  useEffect(() => {
-    setFeedback(null);
-    setScoreHints({});
-    setPublishConfirmOpen(false);
-    setPendingPublishValues(null);
-  }, [konversiId]);
-
   // Tutup dengan tombol Escape (jika sub-modal tidak terbuka)
   useEffect(() => {
-    if (!konversiId) {
-      return;
-    }
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
         event.key === "Escape" &&
         !buktiModalMode &&
         !previewFile &&
-        !publishConfirmOpen
+        !publishConfirmOpen &&
+        !unpublishConfirmOpen
       ) {
         onClose();
       }
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [konversiId, buktiModalMode, previewFile, publishConfirmOpen, onClose]);
+  }, [
+    konversiId,
+    buktiModalMode,
+    previewFile,
+    publishConfirmOpen,
+    unpublishConfirmOpen,
+    onClose,
+  ]);
 
   const formValues = useMemo<PenilaianFormValues>(
     () => ({
@@ -223,10 +242,6 @@ export function DosenPenilaianDrawer({
     }
   }, [data?.evaluasi.rubrikItems, watchedRubriks]);
 
-  if (!konversiId) {
-    return null;
-  }
-
   const currentIndex = orderedIds.indexOf(konversiId);
   const prevId = currentIndex > 0 ? orderedIds[currentIndex - 1] : null;
   const nextId =
@@ -288,6 +303,24 @@ export function DosenPenilaianDrawer({
       setFeedback({
         tone: "error",
         text: getApiErrorMessage(err, "Gagal mempublikasikan nilai konversi."),
+      });
+    }
+  };
+
+  const handleConfirmUnpublish = async () => {
+    setFeedback(null);
+    try {
+      await unpublishMutation.mutateAsync(konversiId);
+      setUnpublishConfirmOpen(false);
+      setFeedback({
+        tone: "success",
+        text: "Publikasi nilai dibatalkan. Anda kini dapat memperbarui nilai dan memvalidasi logbook.",
+      });
+    } catch (err) {
+      setUnpublishConfirmOpen(false);
+      setFeedback({
+        tone: "error",
+        text: getApiErrorMessage(err, "Gagal membatalkan publikasi nilai."),
       });
     }
   };
@@ -657,56 +690,6 @@ export function DosenPenilaianDrawer({
                       </div>
                     )}
                   </div>
-
-                  {/* Dokumen SK Terkait */}
-                  <div className="mt-3.5 rounded-2xl bg-[#F4F7FF] p-3 dark:bg-slate-800/40">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                        Dokumen SK Terkait ({data.dokumenSks.length})
-                      </p>
-                    </div>
-                    {data.dokumenSks.length === 0 ? (
-                      <p className="mt-1.5 text-xs text-slate-400 dark:text-slate-500">
-                        Belum ada dokumen SK tercatat untuk pendataan ini.
-                      </p>
-                    ) : (
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {data.dokumenSks.map((sk) => (
-                          <button
-                            key={sk.id}
-                            type="button"
-                            onClick={() =>
-                              setPreviewFile({
-                                url: sk.fileSkUrl,
-                                title: `Dokumen SK · ${sk.nomorSk}`,
-                                fileName: `${sk.nomorSk}.pdf`,
-                                downloadUrl: `${sk.fileSkUrl}?download=1`,
-                              })
-                            }
-                            className="inline-flex min-h-[40px] max-w-full items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-[#09198F] shadow-2xs transition hover:border-[#09198F] hover:bg-[#F5F7FF] dark:border-slate-700 dark:bg-slate-900 dark:text-blue-400 dark:hover:border-blue-400 dark:hover:bg-slate-800"
-                          >
-                            <Download
-                              className="h-3.5 w-3.5 shrink-0"
-                              aria-hidden="true"
-                            />
-                            <span className="min-w-0 truncate">{sk.nomorSk}</span>
-                            <StatusBadge
-                              tone={
-                                sk.statusPengesahan === "DISAHKAN"
-                                  ? "success"
-                                  : "warning"
-                              }
-                              className="px-2 py-0.5 text-[10px]"
-                            >
-                              {sk.statusPengesahan === "DISAHKAN"
-                                ? "Resmi"
-                                : "Draf"}
-                            </StatusBadge>
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
                 </section>
 
                 {/* 3. Rubrik Penilaian */}
@@ -966,13 +949,30 @@ export function DosenPenilaianDrawer({
               </div>
 
               {isReadOnly ? (
-                <div className="inline-flex items-center justify-center gap-2 rounded-full bg-[#E2F7EE] px-4 py-2.5 text-xs font-bold text-[#197552] dark:bg-emerald-950/60 dark:text-emerald-300">
-                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>
-                    {data.isLocked
-                      ? "Nilai dipublikasikan & dikunci"
-                      : "Mode baca saja"}
-                  </span>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <div className="inline-flex items-center justify-center gap-2 rounded-full bg-[#E2F7EE] px-4 py-2.5 text-xs font-bold text-[#197552] dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>
+                      {data.isLocked
+                        ? "Nilai dipublikasikan & dikunci"
+                        : "Mode baca saja"}
+                    </span>
+                  </div>
+                  {data.canUnpublish ? (
+                    <button
+                      type="button"
+                      disabled={unpublishMutation.isPending}
+                      onClick={() => setUnpublishConfirmOpen(true)}
+                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-4 text-xs font-bold text-amber-800 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-950/80"
+                    >
+                      <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {unpublishMutation.isPending
+                          ? "Membuka..."
+                          : "Batalkan Publikasi"}
+                      </span>
+                    </button>
+                  ) : null}
                 </div>
               ) : (
                 <div className="grid grid-cols-2 gap-2.5 sm:flex sm:items-center">
@@ -1026,18 +1026,35 @@ export function DosenPenilaianDrawer({
         onClose={() => setPreviewFile(null)}
       />
 
+      {data ? (
+        <PublishPenilaianDialog
+          isOpen={publishConfirmOpen}
+          mahasiswaNama={data.mahasiswa.nama}
+          mataKuliahLabel={`${data.matakuliah.kodeMk} ${data.matakuliah.namaMk}`}
+          finalScore={displayedFinalScore}
+          letterGrade={displayedLetterGrade}
+          bobotMutu={displayedBobotMutu}
+          buktiPendukung={data.buktiPendukung}
+          isLoading={publishMutation.isPending}
+          onConfirm={() => {
+            void handleConfirmPublish();
+          }}
+          onClose={() => setPublishConfirmOpen(false)}
+        />
+      ) : null}
+
       <ConfirmDialog
-        isOpen={publishConfirmOpen}
-        title="Publikasikan nilai konversi?"
-        description="Setelah dipublikasikan, nilai akhir mahasiswa akan dikunci dan langsung terlihat oleh mahasiswa."
-        confirmLabel="Ya, publikasikan"
-        cancelLabel="Periksa ulang"
-        tone="primary"
-        isLoading={publishMutation.isPending}
+        isOpen={unpublishConfirmOpen}
+        title="Batalkan publikasi nilai?"
+        description="Status nilai akan dikembalikan menjadi draf dan disembunyikan sementara dari mahasiswa. Skor rubrik yang tersimpan tetap aman, dan Anda dapat kembali mengedit nilai atau memvalidasi logbook."
+        confirmLabel="Ya, batalkan publikasi"
+        cancelLabel="Batal"
+        tone="danger"
+        isLoading={unpublishMutation.isPending}
         onConfirm={() => {
-          void handleConfirmPublish();
+          void handleConfirmUnpublish();
         }}
-        onClose={() => setPublishConfirmOpen(false)}
+        onClose={() => setUnpublishConfirmOpen(false)}
       />
     </ModalPortal>
   );

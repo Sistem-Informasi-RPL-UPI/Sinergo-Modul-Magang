@@ -776,7 +776,7 @@ export async function validateLogbookByPembimbing(
   if (!context.dosen) {
     throw new ApiHttpError(
       403,
-      "Hanya akun Dosen Pembimbing yang dapat memvalidasi catatan logbook.",
+      "Hanya akun Dosen Pengampu mata kuliah konversi yang dapat memvalidasi catatan logbook.",
     );
   }
 
@@ -805,16 +805,14 @@ export async function validateLogbookByPembimbing(
     throw new ApiHttpError(404, "Catatan logbook tidak ditemukan.");
   }
 
-  const isAssignedPembimbing =
-    existing.pendataan.dosenPembimbingId === context.dosen.id;
   const isCourseLecturer = existing.pendataan.konversiMks.some(
     (km) => km.matakuliah.dosenPengampuId === context.dosen?.id,
   );
 
-  if (!isAssignedPembimbing && !isCourseLecturer) {
+  if (!isCourseLecturer) {
     throw new ApiHttpError(
       403,
-      "Hanya Dosen Pengampu mata kuliah konversi atau Dosen Pembimbing terkait yang berwenang memvalidasi logbook.",
+      "Hanya Dosen Pengampu mata kuliah konversi terkait yang berwenang memvalidasi logbook.",
     );
   }
 

@@ -12,7 +12,7 @@ const kaprodiNavItems: NavMenuItem[] = [
     icon: "lowongan",
   },
   {
-    label: "Verifikasi & Penilaian",
+    label: "Verifikasi & SK",
     href: "/kaprodi/verifikasis",
     icon: "verifikasi",
   },

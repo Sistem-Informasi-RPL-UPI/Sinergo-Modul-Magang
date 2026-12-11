@@ -120,7 +120,7 @@ export function AppFooter() {
                     Ikbal Miftahudin
                   </p>
                   <p className="mt-0.5 text-[10px] font-medium text-[#71809B] dark:text-slate-400">
-                    Fullstack &middot; Backend
+                    Fullstack Developer
                   </p>
                 </li>
               </ul>

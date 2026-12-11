@@ -24,7 +24,7 @@ describe("nilai-excel-builder", () => {
     ).toBe("Nilai Konversi MBKM - KM429 - Pemecahan Masalah Kompleks (NS) - Ok.xlsx");
   });
 
-  it("membangun workbook 2 sheet (NA & Main) dengan kolom default Nilai MBKM (100%)", async () => {
+  it("membangun workbook 1 sheet (NA) ringkas tanpa blok kanan atau baris kosong di tabel", async () => {
     const buffer = await buildNilaiKonversiExcelBuffer({
       kodeMk: "KM429",
       namaMk: "Pemecahan Masalah Kompleks",
@@ -54,24 +54,33 @@ describe("nilai-excel-builder", () => {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(buffer as unknown as ArrayBuffer);
 
-    expect(wb.worksheets.map((ws) => ws.name)).toEqual(["NA", "Main"]);
+    expect(wb.worksheets.map((ws) => ws.name)).toEqual(["NA"]);
 
     const wsNa = wb.getWorksheet("NA")!;
-    expect(wsNa.getCell("B8").value).toBe("No");
-    expect(wsNa.getCell("C8").value).toBe("Student ID");
-    expect(wsNa.getCell("D8").value).toBe("Student Name");
-    expect(wsNa.getCell("E9").value).toBe("Nilai MBKM");
-    expect(wsNa.getCell("E10").value).toBe(100);
-    expect(wsNa.getCell("F9").value).toBe("Total");
-    expect(wsNa.getCell("C13").value).toBe("2004060");
-    expect(wsNa.getCell("E13").value).toBe(84);
-    expect(wsNa.getCell("H13").result).toBe("B+");
-    expect(wsNa.getCell("H14").result).toBe("A");
-    expect(wsNa.getCell("I13").value).toBe("NF");
+    expect(wsNa.getCell("A1").value).toBe("Course Result");
+    expect(wsNa.getCell("A2").value).toBe("Universitas Pendidikan Indonesia");
+    expect(wsNa.getCell("A6").value).toBeNull();
+    expect(wsNa.getCell("A7").value).toBe("No");
+    expect(wsNa.getCell("B7").value).toBe("Student ID");
+    expect(wsNa.getCell("C7").value).toBe("Student Name");
+    expect(wsNa.getCell("D8").value).toBe("Nilai MBKM");
+    expect(wsNa.getCell("D9").value).toBe(100);
+    expect(wsNa.getCell("E8").value).toBe("Total");
 
-    const wsMain = wb.getWorksheet("Main")!;
-    expect(wsMain.getCell("B3").value).toBe(92);
-    expect(wsMain.getCell("G3").value).toBe("A");
+    // Data mahasiswa langsung di baris 10 (tanpa baris kosong setelah header bobot)
+    expect(wsNa.getCell("A10").value).toBe(1);
+    expect(wsNa.getCell("B10").value).toBe("2004060");
+    expect(wsNa.getCell("D10").value).toBe(84);
+    expect(wsNa.getCell("G10").result).toBe("B+");
+    expect(wsNa.getCell("G11").result).toBe("A");
+    expect(wsNa.getCell("H10").value).toBe("NF");
+
+    // Pastikan seluruh kolom tabel data memiliki border
+    expect(wsNa.getCell("A10").border?.top?.style).toBe("thin");
+    expect(wsNa.getCell("H10").border?.right?.style).toBe("thin");
+
+    // Pastikan tidak ada kolom blok kanan di luar Status (kolom H = 8)
+    expect(wsNa.getCell("J1").value).toBeNull();
   });
 
   it("menyesuaikan kolom nilai dinamis mengikuti kustomisasi rubrik multi-komponen", async () => {
@@ -102,16 +111,16 @@ describe("nilai-excel-builder", () => {
     await wb.xlsx.load(buffer as unknown as ArrayBuffer);
 
     const wsNa = wb.getWorksheet("NA")!;
-    expect(wsNa.getCell("E9").value).toBe("Laporan");
-    expect(wsNa.getCell("F9").value).toBe("Implementasi");
-    expect(wsNa.getCell("G9").value).toBe("Presentasi");
-    expect(wsNa.getCell("H9").value).toBe("Total");
-    expect(wsNa.getCell("E10").value).toBe(30);
-    expect(wsNa.getCell("F10").value).toBe(40);
-    expect(wsNa.getCell("G10").value).toBe(30);
+    expect(wsNa.getCell("D8").value).toBe("Laporan");
+    expect(wsNa.getCell("E8").value).toBe("Implementasi");
+    expect(wsNa.getCell("F8").value).toBe("Presentasi");
+    expect(wsNa.getCell("G8").value).toBe("Total");
+    expect(wsNa.getCell("D9").value).toBe(30);
+    expect(wsNa.getCell("E9").value).toBe(40);
+    expect(wsNa.getCell("F9").value).toBe(30);
     // 80*0.3 + 90*0.4 + 85*0.3 = 24 + 36 + 25.5 = 85.5 -> rounded 86 -> A-
-    expect(wsNa.getCell("H13").result).toBe(86);
-    expect(wsNa.getCell("J13").result).toBe("A-");
-    expect(wsNa.getCell("K13").value).toBe("NS");
+    expect(wsNa.getCell("G10").result).toBe(86);
+    expect(wsNa.getCell("I10").result).toBe("A-");
+    expect(wsNa.getCell("J10").value).toBe("NS");
   });
 });

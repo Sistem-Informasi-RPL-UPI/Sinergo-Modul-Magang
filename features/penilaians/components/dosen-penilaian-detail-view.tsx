@@ -4,10 +4,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   BookOpen,
   ChevronRight,
-  Download,
   FileCheck2,
   FileSpreadsheet,
   ShieldCheck,
+  Unlock,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
@@ -25,10 +25,12 @@ import {
   PenilaianBuktiModal,
   type BuktiModalMode,
 } from "@/features/penilaians/components/penilaian-bukti-modal";
+import { PublishPenilaianDialog } from "@/features/penilaians/components/publish-penilaian-dialog";
 import {
   usePenilaianDetailQuery,
   usePublishPenilaianMutation,
   useSavePenilaianDraftMutation,
+  useUnpublishPenilaianMutation,
 } from "@/features/penilaians/hooks/use-penilaians";
 import {
   penilaianFormSchema,
@@ -108,8 +110,10 @@ export function DosenPenilaianDetailView({
     usePenilaianDetailQuery(konversiId);
   const saveDraftMutation = useSavePenilaianDraftMutation();
   const publishMutation = usePublishPenilaianMutation();
+  const unpublishMutation = useUnpublishPenilaianMutation();
 
   const [publishConfirmOpen, setPublishConfirmOpen] = useState(false);
+  const [unpublishConfirmOpen, setUnpublishConfirmOpen] = useState(false);
   const [rubrikModalOpen, setRubrikModalOpen] = useState(false);
   const [buktiModalMode, setBuktiModalMode] = useState<BuktiModalMode>(null);
   const [previewFile, setPreviewFile] = useState<FilePreviewData | null>(null);
@@ -250,6 +254,24 @@ export function DosenPenilaianDetailView({
     }
   };
 
+  const handleConfirmUnpublish = async () => {
+    setFeedback(null);
+    try {
+      await unpublishMutation.mutateAsync(konversiId);
+      setUnpublishConfirmOpen(false);
+      setFeedback({
+        tone: "success",
+        text: "Publikasi nilai dibatalkan. Anda kini dapat memperbarui nilai dan memvalidasi logbook.",
+      });
+    } catch (err) {
+      setUnpublishConfirmOpen(false);
+      setFeedback({
+        tone: "error",
+        text: getApiErrorMessage(err, "Gagal membatalkan publikasi nilai."),
+      });
+    }
+  };
+
   if (isLoading) {
     return (
       <div className="space-y-4">
@@ -275,8 +297,7 @@ export function DosenPenilaianDetailView({
     );
   }
 
-  const { mahasiswa, matakuliah, pendataan, buktiPendukung, dokumenSks, evaluasi } =
-    data;
+  const { mahasiswa, matakuliah, pendataan, buktiPendukung, evaluasi } = data;
   const berkasAkhir = buktiPendukung.berkasAkhir;
   const logbookSummary = buktiPendukung.logbookSummary;
   const rubrikKonversiPdfUrl = buktiPendukung.rubrikKonversiPdfUrl;
@@ -297,6 +318,10 @@ export function DosenPenilaianDetailView({
     evaluasi.statusPenilaian === "DIPUBLIKASIKAN"
       ? evaluasi.nilaiHuruf
       : (previewConversion?.nilaiHuruf ?? evaluasi.nilaiHuruf);
+  const displayedBobotMutu =
+    evaluasi.statusPenilaian === "DIPUBLIKASIKAN"
+      ? evaluasi.bobotMutu
+      : (previewConversion?.bobotMutu ?? evaluasi.bobotMutu);
 
   return (
     <div className="space-y-6">
@@ -534,49 +559,6 @@ export function DosenPenilaianDetailView({
                       Belum diunggah
                     </p>
                   </div>
-                </div>
-              )}
-            </div>
-
-            <div className="mt-4 rounded-2xl bg-brand-soft/60 p-3.5 dark:bg-slate-800/40">
-              <div className="flex items-center justify-between gap-2">
-                <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                  Dokumen SK Terkait
-                </p>
-                <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 shadow-2xs dark:bg-slate-800 dark:text-slate-300">
-                  {dokumenSks.length}
-                </span>
-              </div>
-              {dokumenSks.length === 0 ? (
-                <p className="mt-2 text-xs text-slate-400 dark:text-slate-500">
-                  Belum ada dokumen SK tercatat untuk pendataan ini.
-                </p>
-              ) : (
-                <div className="mt-2.5 flex flex-wrap gap-2">
-                  {dokumenSks.map((sk) => (
-                    <button
-                      key={sk.id}
-                      type="button"
-                      onClick={() =>
-                        setPreviewFile({
-                          url: sk.fileSkUrl,
-                          title: `Dokumen SK · ${sk.nomorSk}`,
-                          fileName: `${sk.nomorSk}.pdf`,
-                          downloadUrl: `${sk.fileSkUrl}?download=1`,
-                        })
-                      }
-                      className="inline-flex min-h-[40px] max-w-full items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-[#09198F] shadow-2xs transition hover:border-[#09198F] hover:bg-[#F5F7FF] dark:border-slate-700 dark:bg-slate-900 dark:text-blue-400 dark:hover:border-blue-400 dark:hover:bg-slate-800"
-                    >
-                      <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                      <span className="min-w-0 truncate">{sk.nomorSk}</span>
-                      <StatusBadge
-                        tone={sk.statusPengesahan === "DISAHKAN" ? "success" : "warning"}
-                        className="px-2 py-0.5 text-[10px]"
-                      >
-                        {sk.statusPengesahan === "DISAHKAN" ? "Resmi" : "Draf"}
-                      </StatusBadge>
-                    </button>
-                  ))}
                 </div>
               )}
             </div>
@@ -933,10 +915,27 @@ export function DosenPenilaianDetailView({
           </div>
 
           {isReadOnly ? (
-            <div className="mt-5 rounded-2xl bg-[#E2F7EE] px-4 py-3 text-center text-xs font-semibold text-[#197552] xl:mt-auto xl:pt-3 dark:bg-emerald-950/60 dark:text-emerald-300">
-              {data.isLocked
-                ? "Nilai telah dipublikasikan dan dikunci."
-                : "Anda hanya memiliki akses baca untuk mata kuliah ini."}
+            <div className="mt-5 space-y-2.5 xl:mt-auto xl:pt-3">
+              <div className="rounded-2xl bg-[#E2F7EE] px-4 py-3 text-center text-xs font-semibold text-[#197552] dark:bg-emerald-950/60 dark:text-emerald-300">
+                {data.isLocked
+                  ? "Nilai telah dipublikasikan dan dikunci."
+                  : "Anda hanya memiliki akses baca untuk mata kuliah ini."}
+              </div>
+              {data.canUnpublish ? (
+                <button
+                  type="button"
+                  disabled={unpublishMutation.isPending}
+                  onClick={() => setUnpublishConfirmOpen(true)}
+                  className="inline-flex min-h-[42px] w-full items-center justify-center gap-1.5 rounded-full border border-amber-300 bg-amber-50 px-5 text-xs font-bold text-amber-800 transition hover:bg-amber-100 disabled:cursor-not-allowed disabled:opacity-60 dark:border-amber-700 dark:bg-amber-950/50 dark:text-amber-300 dark:hover:bg-amber-950/80"
+                >
+                  <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>
+                    {unpublishMutation.isPending
+                      ? "Membuka kunci..."
+                      : "Batalkan Publikasi"}
+                  </span>
+                </button>
+              ) : null}
             </div>
           ) : (
             <div className="mt-5 space-y-2.5 xl:mt-auto xl:pt-5">
@@ -992,18 +991,33 @@ export function DosenPenilaianDetailView({
         onClose={() => setPreviewFile(null)}
       />
 
-      <ConfirmDialog
+      <PublishPenilaianDialog
         isOpen={publishConfirmOpen}
-        title="Publikasikan nilai konversi?"
-        description="Setelah dipublikasikan, nilai akhir mahasiswa akan dikunci dan langsung terlihat oleh mahasiswa."
-        confirmLabel="Ya, publikasikan"
-        cancelLabel="Periksa ulang"
-        tone="primary"
+        mahasiswaNama={mahasiswa.nama}
+        mataKuliahLabel={`${matakuliah.kodeMk} ${matakuliah.namaMk}`}
+        finalScore={displayedFinalScore}
+        letterGrade={displayedLetterGrade}
+        bobotMutu={displayedBobotMutu}
+        buktiPendukung={buktiPendukung}
         isLoading={publishMutation.isPending}
         onConfirm={() => {
           void handleConfirmPublish();
         }}
         onClose={() => setPublishConfirmOpen(false)}
+      />
+
+      <ConfirmDialog
+        isOpen={unpublishConfirmOpen}
+        title="Batalkan publikasi nilai?"
+        description="Status nilai akan dikembalikan menjadi draf dan disembunyikan sementara dari mahasiswa. Skor rubrik yang tersimpan tetap aman, dan Anda dapat kembali mengedit nilai atau memvalidasi logbook."
+        confirmLabel="Ya, batalkan publikasi"
+        cancelLabel="Batal"
+        tone="danger"
+        isLoading={unpublishMutation.isPending}
+        onConfirm={() => {
+          void handleConfirmUnpublish();
+        }}
+        onClose={() => setUnpublishConfirmOpen(false)}
       />
     </div>
   );

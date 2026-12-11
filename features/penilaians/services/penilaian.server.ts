@@ -219,6 +219,17 @@ export async function listPenilaianApplicants(
                 statusBerkas: true,
                 progresPersen: true,
                 nilaiInstansi: true,
+                loaUrl: true,
+                rubrikKonversiUrl: true,
+                laporanAkhirUrl: true,
+                drafPksUrl: true,
+                transkripInstansiUrl: true,
+                presentasiUrl: true,
+              },
+            },
+            logbooks: {
+              select: {
+                statusValidasi: true,
               },
             },
           },
@@ -286,6 +297,22 @@ export async function listPenilaianApplicants(
             ? Number(row.pendataan.berkasAkhir.nilaiInstansi)
             : null;
 
+      const berkas = row.pendataan.berkasAkhir;
+      const berkasWajibCount = berkas
+        ? [
+            berkas.loaUrl,
+            berkas.rubrikKonversiUrl,
+            berkas.laporanAkhirUrl,
+            berkas.drafPksUrl,
+            berkas.transkripInstansiUrl,
+            berkas.presentasiUrl,
+          ].filter((u) => Boolean(u && u.trim())).length
+        : 0;
+      const logbookTotal = row.pendataan.logbooks.length;
+      const logbookMenungguCount = row.pendataan.logbooks.filter(
+        (lb) => lb.statusValidasi === StatusValidasiLogbook.MENUNGGU_VALIDASI,
+      ).length;
+
       return {
         konversiId: row.id,
         pendataanId: row.pendataanId,
@@ -303,6 +330,9 @@ export async function listPenilaianApplicants(
         sksKonversi: row.sksKonversi,
         statusBerkasAkhir: row.pendataan.berkasAkhir?.statusBerkas ?? null,
         progresBerkasPersen: row.pendataan.berkasAkhir?.progresPersen ?? 0,
+        berkasWajibCount,
+        logbookTotal,
+        logbookMenungguCount,
         nilaiInstansiRef: fallbackNilaiInstansi,
         nilaiDosen: row.nilaiDosen !== null ? Number(row.nilaiDosen) : null,
         nilaiAkhir: row.nilaiAkhir !== null ? Number(row.nilaiAkhir) : null,
@@ -457,11 +487,16 @@ export async function getPenilaianEvaluationDetail(
     isCourseLecturer &&
     row.pendataan.statusPendataan === StatusPendataan.TERVERIFIKASI &&
     !isLocked;
+  const canUnpublish =
+    isLocked &&
+    (isCourseLecturer || isStructuralManager) &&
+    row.pendataan.statusPendataan === StatusPendataan.TERVERIFIKASI;
 
   return {
     konversiId: row.id,
     pendataanId: row.pendataanId,
     canEvaluate,
+    canUnpublish,
     isLocked,
     matakuliah: {
       id: row.matakuliah.id,
@@ -701,6 +736,71 @@ export async function saveOrPublishPenilaianRubrik(
       },
     }),
   ]);
+
+  return getPenilaianEvaluationDetail(context, konversiId);
+}
+
+export async function unpublishPenilaianKonversi(
+  context: ApiAuthContext,
+  konversiId: string,
+): Promise<PenilaianEvaluationDetailDto> {
+  const existing = await prisma.konversiMataKuliah.findUnique({
+    where: { id: konversiId },
+    include: {
+      matakuliah: {
+        select: {
+          dosenPengampuId: true,
+        },
+      },
+      pendataan: {
+        select: {
+          statusPendataan: true,
+        },
+      },
+    },
+  });
+
+  if (!existing) {
+    throw new ApiHttpError(
+      404,
+      "Data pengajuan konversi mata kuliah tidak ditemukan.",
+    );
+  }
+
+  const isCourseLecturer = Boolean(
+    context.dosen && existing.matakuliah.dosenPengampuId === context.dosen.id,
+  );
+  const isStructuralManager =
+    context.user.role === "ADMIN" || context.user.role === "KAPRODI";
+
+  if (!isCourseLecturer && !isStructuralManager) {
+    throw new ApiHttpError(
+      403,
+      "Hanya Dosen Pengampu mata kuliah terkait, Kaprodi, atau Admin yang berwenang membatalkan publikasi nilai.",
+    );
+  }
+
+  if (existing.pendataan.statusPendataan !== StatusPendataan.TERVERIFIKASI) {
+    throw new ApiHttpError(
+      400,
+      "Pembatalan publikasi hanya berlaku pada pendataan mahasiswa yang telah terverifikasi.",
+    );
+  }
+
+  if (existing.statusPenilaian !== StatusPenilaianKonversi.DIPUBLIKASIKAN) {
+    throw new ApiHttpError(
+      409,
+      "Nilai konversi mata kuliah ini belum dipublikasikan.",
+    );
+  }
+
+  await prisma.konversiMataKuliah.update({
+    where: { id: existing.id },
+    data: {
+      statusPenilaian: StatusPenilaianKonversi.DRAF,
+      publishedAt: null,
+    },
+  });
 
   return getPenilaianEvaluationDetail(context, konversiId);
 }

@@ -12,6 +12,7 @@ import {
   getPenilaians,
   publishPenilaian,
   savePenilaianDraft,
+  unpublishPenilaian,
 } from "@/features/penilaians/services/penilaian.service";
 
 export const penilaianQueryKeys = {
@@ -77,6 +78,23 @@ export function usePublishPenilaianMutation() {
         queryClient.invalidateQueries({ queryKey: penilaianQueryKeys.all }),
         queryClient.invalidateQueries({
           queryKey: penilaianQueryKeys.detail(variables.konversiId),
+        }),
+        queryClient.invalidateQueries({ queryKey: authQueryKeys.profileMe }),
+      ]);
+    },
+  });
+}
+
+export function useUnpublishPenilaianMutation() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (konversiId: string) => unpublishPenilaian(konversiId),
+    onSuccess: async (_data, konversiId) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: penilaianQueryKeys.all }),
+        queryClient.invalidateQueries({
+          queryKey: penilaianQueryKeys.detail(konversiId),
         }),
         queryClient.invalidateQueries({ queryKey: authQueryKeys.profileMe }),
       ]);

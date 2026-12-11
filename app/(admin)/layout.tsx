@@ -12,7 +12,7 @@ const adminNavItems: NavMenuItem[] = [
     icon: "lowongan",
   },
   {
-    label: "Verifikasi & Penilaian",
+    label: "Verifikasi & SK",
     href: "/admin/verifikasis",
     icon: "verifikasi",
   },

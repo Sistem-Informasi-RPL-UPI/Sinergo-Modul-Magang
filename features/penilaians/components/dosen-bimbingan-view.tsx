@@ -2,7 +2,6 @@
 
 import { KpiStatCard } from "@/components/uis/kpi-stat-card";
 import {
-  Award,
   BookOpen,
   Briefcase,
   Building2,
@@ -10,7 +9,6 @@ import {
   ChevronDown,
   ChevronRight,
   Clock,
-  Download,
   FileCheck2,
   FileSpreadsheet,
   FileText,
@@ -119,7 +117,7 @@ export function DosenBimbinganView() {
         </h1>
         <p className="mt-0.5 text-[13.5px] text-slate-500 dark:text-slate-400">
           Tinjau bukti pendukung konversi (logbook, laporan &amp; berkas akhir,
-          rubrik konversi, serta dokumen SK) untuk mahasiswa yang Anda bimbing.
+          serta rubrik konversi) untuk mahasiswa yang Anda bimbing.
         </p>
       </div>
 
@@ -170,7 +168,7 @@ export function DosenBimbinganView() {
 
       <section
         aria-label="Ringkasan statistik bimbingan"
-        className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
+        className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4"
       >
         <KpiStatCard
           value={stats.totalMahasiswa}
@@ -189,12 +187,6 @@ export function DosenBimbinganView() {
           label="Berkas akhir lengkap"
           iconClassName="bg-[#D1FAE5] text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-400"
           icon={<FolderCheck className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />}
-        />
-        <KpiStatCard
-          value={stats.totalSkDisahkan}
-          label="SK disahkan"
-          iconClassName="bg-[#EEF2FF] text-[#0300B7] dark:bg-blue-950/60 dark:text-blue-400"
-          icon={<Award className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />}
         />
       </section>
 
@@ -631,8 +623,8 @@ export function DosenBimbinganView() {
                       </div>
                     </div>
 
-                    {/* Mata Kuliah Konversi & Dokumen SK */}
-                    <div className="mt-4 grid grid-cols-1 gap-3 border-t border-slate-100 pt-4 lg:grid-cols-2 dark:border-slate-800">
+                    {/* Mata Kuliah Konversi */}
+                    <div className="mt-4 border-t border-slate-100 pt-4 dark:border-slate-800">
                       <div className="rounded-2xl bg-brand-soft/50 p-3.5 dark:bg-slate-800/40">
                         <div className="flex items-center justify-between gap-2">
                           <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
@@ -662,58 +654,6 @@ export function DosenBimbinganView() {
                           ))}
                         </div>
                       </div>
-
-                      <div className="rounded-2xl bg-brand-soft/50 p-3.5 dark:bg-slate-800/40">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
-                            Dokumen SK Terkait
-                          </p>
-                          <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 shadow-2xs dark:bg-slate-800 dark:text-slate-300">
-                            {item.dokumenSks.length}
-                          </span>
-                        </div>
-                        {item.dokumenSks.length === 0 ? (
-                          <p className="mt-2.5 text-xs text-slate-400 dark:text-slate-500">
-                            Belum ada dokumen SK tercatat.
-                          </p>
-                        ) : (
-                          <div className="mt-2.5 flex flex-wrap gap-2">
-                            {item.dokumenSks.map((sk) => (
-                              <button
-                                key={sk.id}
-                                type="button"
-                                onClick={() =>
-                                  setPreviewFile({
-                                    url: `/api/sks/${sk.id}/unduh`,
-                                    title: `Dokumen SK · ${sk.nomorSk}`,
-                                    fileName: `${sk.nomorSk}.pdf`,
-                                    downloadUrl: `/api/sks/${sk.id}/unduh?download=1`,
-                                  })
-                                }
-                                className="inline-flex items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-[#09198F] shadow-2xs transition hover:border-[#09198F] hover:bg-[#F5F7FF] dark:border-slate-700 dark:bg-slate-900 dark:text-blue-400 dark:hover:border-blue-400 dark:hover:bg-slate-800"
-                              >
-                                <Download
-                                  className="h-3.5 w-3.5 shrink-0"
-                                  aria-hidden="true"
-                                />
-                                <span>{sk.nomorSk}</span>
-                                <StatusBadge
-                                  tone={
-                                    sk.statusPengesahan === "DISAHKAN"
-                                      ? "success"
-                                      : "warning"
-                                  }
-                                  className="px-2 py-0.5 text-[10px]"
-                                >
-                                  {sk.statusPengesahan === "DISAHKAN"
-                                    ? "Resmi"
-                                    : "Draf"}
-                                </StatusBadge>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
                     </div>
                       </>
                     ) : null}
@@ -730,9 +670,7 @@ export function DosenBimbinganView() {
           mode={activeModal.mode}
           mahasiswaNama={selectedModalItem.mahasiswa.nama}
           buktiPendukung={selectedModalItem.buktiPendukung}
-          canValidateLogbook={
-            selectedModalItem.peranPembimbing === "PEMBIMBING_UTAMA"
-          }
+          canValidateLogbook={false}
           onClose={() => setActiveModal(null)}
         />
       ) : null}

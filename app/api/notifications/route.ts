@@ -1,6 +1,5 @@
 import {
   StatusPendataan,
-  StatusPengesahanSk,
   StatusPenilaianKonversi,
   StatusValidasiLogbook,
 } from "@prisma/client";
@@ -33,11 +32,6 @@ export async function GET() {
         where: { mahasiswaId: mahasiswa.id },
         include: {
           verifiedByUser: { select: { nama: true, role: true } },
-          dokumenSks: {
-            where: { statusPengesahan: StatusPengesahanSk.DISAHKAN },
-            orderBy: { updatedAt: "desc" },
-            take: 3,
-          },
           logbooks: {
             where: { statusValidasi: StatusValidasiLogbook.PERLU_REVISI },
             orderBy: { updatedAt: "desc" },
@@ -77,17 +71,6 @@ export async function GET() {
             href: "/mahasiswa/pendataan",
             tone: "success",
             timestamp: (pendataan.verifiedAt ?? pendataan.updatedAt).toISOString(),
-          });
-        }
-
-        for (const sk of pendataan.dokumenSks) {
-          items.push({
-            id: `sk-resmi-${sk.id}`,
-            title: `SK Resmi Disahkan (${sk.nomorSk})`,
-            description: `Dokumen ${sk.jenisSk.replace(/_/g, " ")} sudah dapat diunduh.`,
-            href: "/mahasiswa/pendataan",
-            tone: "info",
-            timestamp: (sk.tanggalDisahkan ?? sk.updatedAt).toISOString(),
           });
         }
 
@@ -150,32 +133,14 @@ export async function GET() {
 
     if (user.role === "ADMIN" || user.role === "KAPRODI") {
       const basePath = user.role === "KAPRODI" ? "/kaprodi" : "/admin";
-      const [pendingPendataans, pendingSks] = await Promise.all([
-        prisma.pendataanMagang.findMany({
-          where: { statusPendataan: StatusPendataan.MENUNGGU },
-          include: {
-            mahasiswa: { include: { user: { select: { nama: true } } } },
-          },
-          orderBy: { submittedAt: "desc" },
-          take: 5,
-        }),
-        user.role === "KAPRODI"
-          ? prisma.dokumenSk.findMany({
-              where: { statusPengesahan: StatusPengesahanSk.DRAF_MENUNGGU },
-              include: {
-                pendataan: {
-                  include: {
-                    mahasiswa: {
-                      include: { user: { select: { nama: true } } },
-                    },
-                  },
-                },
-              },
-              orderBy: { createdAt: "desc" },
-              take: 5,
-            })
-          : Promise.resolve([]),
-      ]);
+      const pendingPendataans = await prisma.pendataanMagang.findMany({
+        where: { statusPendataan: StatusPendataan.MENUNGGU },
+        include: {
+          mahasiswa: { include: { user: { select: { nama: true } } } },
+        },
+        orderBy: { submittedAt: "desc" },
+        take: 5,
+      });
 
       for (const p of pendingPendataans) {
         items.push({
@@ -185,17 +150,6 @@ export async function GET() {
           href: `${basePath}/verifikasis`,
           tone: "warning",
           timestamp: (p.submittedAt ?? p.createdAt).toISOString(),
-        });
-      }
-
-      for (const sk of pendingSks) {
-        items.push({
-          id: `sk-pending-${sk.id}`,
-          title: `Draf SK Menunggu Pengesahan`,
-          description: `${sk.nomorSk} untuk ${sk.pendataan.mahasiswa.user.nama}`,
-          href: "/kaprodi/verifikasis",
-          tone: "info",
-          timestamp: sk.createdAt.toISOString(),
         });
       }
     }

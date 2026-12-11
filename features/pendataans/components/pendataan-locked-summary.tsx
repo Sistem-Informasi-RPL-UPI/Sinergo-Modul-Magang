@@ -9,7 +9,6 @@ import {
 } from "@/components/uis/file-preview-modal";
 import { StatusBadge } from "@/components/uis/status-badge";
 import {
-  getJenisSkLabel,
   getModeKegiatanLabel,
   getProgramShortLabel,
 } from "@/features/pendataans/components/program-mbkm-options";
@@ -130,76 +129,6 @@ export function PendataanLockedSummary({
           </div>
         ) : null}
       </div>
-
-      {isVerified ? (
-        <section className="rounded-[24px] border border-brand-border/75 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-          <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-heading text-[18px] font-medium text-brand-ink dark:text-slate-100">
-                Dokumen Surat Keputusan (SK) Resmi
-              </h2>
-              <p className="mt-0.5 text-[13px] text-brand-muted dark:text-slate-400">
-                SK yang telah disahkan oleh Kaprodi dapat diunduh langsung dalam
-                format PDF.
-              </p>
-            </div>
-            <StatusBadge tone={pendataan.dokumenSks.length > 0 ? "success" : "info"}>
-              {pendataan.dokumenSks.length > 0
-                ? `${pendataan.dokumenSks.length} SK Disahkan`
-                : "Menunggu Pengesahan Kaprodi"}
-            </StatusBadge>
-          </div>
-
-          {pendataan.dokumenSks.length === 0 ? (
-            <div className="rounded-[16px] bg-brand-soft p-4 text-[13px] text-brand-muted dark:bg-slate-800/70 dark:text-slate-400">
-              Belum ada dokumen SK yang disahkan oleh Ketua Program Studi.
-              Silakan cek kembali secara berkala setelah Admin Prodi menerbitkan
-              draf SK dan Kaprodi melakukan pengesahan.
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {pendataan.dokumenSks.map((sk) => (
-                <div
-                  key={sk.id}
-                  className="flex flex-col gap-3 rounded-[16px] border border-brand-border bg-brand-soft/60 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-800/60"
-                >
-                  <div>
-                    <p className="font-heading text-[14px] font-extrabold text-brand-ink dark:text-slate-100">
-                      {getJenisSkLabel(sk.jenisSk)}
-                    </p>
-                    <p className="mt-0.5 text-[12.5px] font-medium text-brand-muted dark:text-slate-400">
-                      Nomor: {sk.nomorSk}
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPreviewFile({
-                          url: `${sk.fileSkUrl}?download=0`,
-                          title: getJenisSkLabel(sk.jenisSk),
-                          fileName: `${sk.nomorSk}.pdf`,
-                          downloadUrl: `${sk.fileSkUrl}?download=1`,
-                        })
-                      }
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-4 py-2 text-[12.5px] font-bold text-brand-ink transition-colors hover:border-brand-royal hover:text-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
-                    >
-                      Pratinjau PDF
-                    </button>
-                    <a
-                      href={`${sk.fileSkUrl}?download=1`}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-5 py-2 text-[12.5px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95"
-                    >
-                      Unduh SK (PDF)
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      ) : null}
 
       <section className="space-y-4 rounded-[24px] border border-brand-border/75 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

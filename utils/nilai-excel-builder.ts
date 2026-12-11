@@ -1,5 +1,8 @@
 import ExcelJS from "exceljs";
-import { convertScoreToLetterGrade } from "@/utils/grade-converter";
+import {
+  UPI_GRADE_SCALE,
+  convertScoreToLetterGrade,
+} from "@/utils/grade-converter";
 
 export interface ExcelRubrikComponent {
   id: string;
@@ -28,24 +31,6 @@ export interface BuildNilaiKonversiExcelParams {
   issueDate?: Date;
 }
 
-const UPI_MAIN_SCALE: ReadonlyArray<{
-  min: number;
-  max: number;
-  code: number;
-  value: number;
-  grade: string;
-}> = [
-  { min: 92, max: 100.0, code: 1, value: 4.0, grade: "A" },
-  { min: 86, max: 91.9, code: 2, value: 3.7, grade: "A-" },
-  { min: 81, max: 85.9, code: 3, value: 3.3, grade: "B+" },
-  { min: 76, max: 80.9, code: 4, value: 3.0, grade: "B" },
-  { min: 71, max: 75.9, code: 5, value: 2.7, grade: "B-" },
-  { min: 66, max: 70.9, code: 6, value: 2.3, grade: "C+" },
-  { min: 60, max: 65.9, code: 7, value: 2.0, grade: "C" },
-  { min: 55, max: 59.9, code: 8, value: 1.0, grade: "D" },
-  { min: 0, max: 54.9, code: 9, value: 0.0, grade: "E" },
-];
-
 function colLetter(colNumber: number): string {
   let n = colNumber;
   let letter = "";
@@ -59,6 +44,22 @@ function colLetter(colNumber: number): string {
 
 function sanitizeFileSegment(value: string): string {
   return value.replace(/[<>:"/\\|?*]+/g, "").replace(/\s+/g, " ").trim();
+}
+
+function buildNestedGradeFormula(
+  scoreCellRef: string,
+  kind: "gp" | "grade",
+): string {
+  const lowest = UPI_GRADE_SCALE[UPI_GRADE_SCALE.length - 1];
+  let expr = kind === "gp" ? String(lowest.bobotMutu) : `"${lowest.nilaiHuruf}"`;
+
+  for (let i = UPI_GRADE_SCALE.length - 2; i >= 0; i--) {
+    const item = UPI_GRADE_SCALE[i];
+    const val = kind === "gp" ? String(item.bobotMutu) : `"${item.nilaiHuruf}"`;
+    expr = `IF(${scoreCellRef}>=${item.minScore},${val},${expr})`;
+  }
+
+  return `IF(${scoreCellRef}="","",${expr})`;
 }
 
 export function buildNilaiExcelFileName(params: {
@@ -84,14 +85,25 @@ export async function buildNilaiKonversiExcelBuffer(
       ? params.components
       : [{ id: "default-mbkm", namaKomponen: "Nilai MBKM", bobotPersen: 100 }];
 
-  const wsNa = workbook.addWorksheet("NA");
-  const wsMain = workbook.addWorksheet("Main");
+  const wsNa = workbook.addWorksheet("NA", {
+    views: [{ showGridLines: true }],
+    pageSetup: {
+      orientation: "landscape",
+      fitToPage: true,
+      fitToWidth: 1,
+      fitToHeight: 0,
+    },
+  });
 
+  const borderEdge: ExcelJS.Border = {
+    style: "thin",
+    color: { argb: "FF595959" },
+  };
   const thinBorder: Partial<ExcelJS.Borders> = {
-    top: { style: "thin", color: { argb: "FFBFBFBF" } },
-    left: { style: "thin", color: { argb: "FFBFBFBF" } },
-    bottom: { style: "thin", color: { argb: "FFBFBFBF" } },
-    right: { style: "thin", color: { argb: "FFBFBFBF" } },
+    top: borderEdge,
+    left: borderEdge,
+    bottom: borderEdge,
+    right: borderEdge,
   };
   const greenFill: ExcelJS.Fill = {
     type: "pattern",
@@ -103,156 +115,104 @@ export async function buildNilaiKonversiExcelBuffer(
     pattern: "solid",
     fgColor: { argb: "FFDEEAF6" },
   };
-  const yellowFill: ExcelJS.Fill = {
-    type: "pattern",
-    pattern: "solid",
-    fgColor: { argb: "FFFFFF00" },
-  };
 
-  // --- Sheet 2: Main (Skala Grade UPI) ---
-  wsMain.mergeCells("B2:D2");
-  wsMain.getCell("B2").value = "Range";
-  wsMain.getCell("E2").value = "Code";
-  wsMain.getCell("F2").value = "Value";
-  wsMain.getCell("G2").value = "Grade";
-
-  for (let c = 2; c <= 7; c++) {
-    const cell = wsMain.getCell(2, c);
-    cell.font = { name: "Calibri", size: 11, bold: true };
-    cell.alignment = { horizontal: "center", vertical: "middle" };
-    cell.fill = greenFill;
-    cell.border = thinBorder;
-  }
-
-  UPI_MAIN_SCALE.forEach((row, idx) => {
-    const r = 3 + idx;
-    wsMain.getCell(r, 2).value = row.min;
-    wsMain.getCell(r, 3).value = "-";
-    wsMain.getCell(r, 4).value = row.max;
-    wsMain.getCell(r, 4).numFmt = "0.0";
-    wsMain.getCell(r, 5).value = row.code;
-    wsMain.getCell(r, 6).value = row.value;
-    wsMain.getCell(r, 6).numFmt = "0.0";
-    wsMain.getCell(r, 7).value = row.grade;
-
-    for (let c = 2; c <= 7; c++) {
-      const cell = wsMain.getCell(r, c);
-      cell.font = { name: "Calibri", size: 11 };
-      cell.alignment = { horizontal: "center", vertical: "middle" };
-      cell.border = thinBorder;
-    }
-  });
-
-  wsMain.columns = [
-    { width: 4 },
-    { width: 8 },
-    { width: 4 },
-    { width: 8 },
-    { width: 8 },
-    { width: 10 },
-    { width: 10 },
-  ];
-
-  // --- Sheet 1: NA ---
-  const compStartCol = 5; // E
+  // Column indices (mulai dari Kolom A / 1 tanpa whitespace kiri)
+  const noCol = 1; // A
+  const nimCol = 2; // B
+  const nameCol = 3; // C
+  const compStartCol = 4; // D
   const compEndCol = compStartCol + components.length - 1;
   const totalCol = compEndCol + 1;
   const gpCol = totalCol + 1;
   const gradeCol = gpCol + 1;
   const statusCol = gradeCol + 1;
 
-  // Right-side Course Information block starts 2 columns after Status
-  const infoStartCol = statusCol + 2; // K when K=1
-  const infoLabelStartCol = infoStartCol + 1; // L
-  const infoLabelEndCol = infoLabelStartCol + 1; // M
-  const infoValStartCol = infoLabelEndCol + 1; // N
-  const distTotalCol = infoValStartCol + UPI_MAIN_SCALE.length; // Total column in distribution table
+  const compStartLetter = colLetter(compStartCol);
+  const compEndLetter = colLetter(compEndCol);
+  const totalColLetter = colLetter(totalCol);
 
   const prodiName = params.prodi?.trim() || "Rekayasa Perangkat Lunak";
 
-  // Title Row 1
-  wsNa.mergeCells(1, 2, 1, gradeCol);
-  wsNa.getCell(1, 2).value = "Course Result";
-  wsNa.getCell(1, 2).font = { name: "Calibri", size: 14, bold: true };
-  wsNa.getCell(1, 2).alignment = { horizontal: "center", vertical: "middle" };
-
-  wsNa.mergeCells(1, infoLabelStartCol, 1, distTotalCol);
-  wsNa.getCell(1, infoLabelStartCol).value =
-    "Course Information and Grades Distribution";
-  wsNa.getCell(1, infoLabelStartCol).font = {
+  // Row 1: Title
+  wsNa.mergeCells(1, noCol, 1, statusCol);
+  const titleCell = wsNa.getCell(1, noCol);
+  titleCell.value = "Course Result";
+  titleCell.font = {
     name: "Calibri",
     size: 14,
     bold: true,
+    color: { argb: "FF111827" },
   };
-  wsNa.getCell(1, infoLabelStartCol).alignment = {
-    horizontal: "center",
-    vertical: "middle",
-  };
+  titleCell.alignment = { horizontal: "center", vertical: "middle" };
+  wsNa.getRow(1).height = 28;
 
-  // Left Header Metadata (Rows 3-6) linked to Right Info Block
-  const infoStartLetter = colLetter(infoStartCol);
-  const infoValLetter = colLetter(infoValStartCol);
+  // Rows 2-5: Metadata Institusi & Periode (lebar penuh sejajar tabel)
+  const metaRows: ReadonlyArray<{ row: number; text: string; bold: boolean }> = [
+    { row: 2, text: "Universitas Pendidikan Indonesia", bold: true },
+    { row: 3, text: prodiName, bold: true },
+    { row: 4, text: `Academic Year: ${params.academicYear}`, bold: false },
+    { row: 5, text: `Semester: ${params.semesterLabel}`, bold: false },
+  ];
 
-  wsNa.mergeCells("A3:D3");
-  wsNa.getCell("A3").value = {
-    formula: `${infoStartLetter}3`,
-    result: "Universitas Pendidikan Indonesia",
-  };
-  wsNa.mergeCells("A4:D4");
-  wsNa.getCell("A4").value = {
-    formula: `${infoStartLetter}4`,
-    result: prodiName,
-  };
-  wsNa.mergeCells("A5:D5");
-  wsNa.getCell("A5").value = {
-    formula: `"Academic Year: "&${infoValLetter}14`,
-    result: `Academic Year: ${params.academicYear}`,
-  };
-  wsNa.mergeCells("A6:D6");
-  wsNa.getCell("A6").value = {
-    formula: `"Semester: "&${infoValLetter}13`,
-    result: `Semester: ${params.semesterLabel}`,
-  };
+  for (const meta of metaRows) {
+    wsNa.mergeCells(meta.row, noCol, meta.row, statusCol);
+    wsNa.getRow(meta.row).height = 20;
+    const cell = wsNa.getCell(meta.row, noCol);
+    cell.value = meta.text;
+    cell.font = {
+      name: "Calibri",
+      size: meta.bold ? 11 : 10.5,
+      bold: meta.bold,
+      color: { argb: "FF111827" },
+    };
+    cell.alignment = { horizontal: "left", vertical: "middle", indent: 1 };
 
-  for (let r = 3; r <= 6; r++) {
-    wsNa.mergeCells(r, compStartCol, r, gradeCol);
-    const leftCell = wsNa.getCell(r, 1);
-    leftCell.font = { name: "Calibri", size: 11, bold: r <= 4 };
-    leftCell.fill = greenFill;
-    wsNa.getCell(r, compStartCol).fill = greenFill;
+    for (let c = noCol; c <= statusCol; c++) {
+      const target = wsNa.getCell(meta.row, c);
+      target.fill = greenFill;
+      target.border = {
+        top: meta.row === 2 ? borderEdge : undefined,
+        bottom: meta.row === 5 ? borderEdge : undefined,
+        left: c === noCol ? borderEdge : undefined,
+        right: c === statusCol ? borderEdge : undefined,
+      };
+    }
   }
 
-  // Right Institution Header
-  wsNa.mergeCells(3, infoStartCol, 3, infoValStartCol + 3);
-  wsNa.getCell(3, infoStartCol).value = "Universitas Pendidikan Indonesia";
-  wsNa.getCell(3, infoStartCol).font = { name: "Calibri", size: 12, bold: true };
+  // Row 6: Baris pemisah antara blok metadata dan tabel utama
+  wsNa.getRow(6).height = 12;
 
-  wsNa.mergeCells(4, infoStartCol, 4, infoValStartCol + 3);
-  wsNa.getCell(4, infoStartCol).value = prodiName;
-  wsNa.getCell(4, infoStartCol).font = { name: "Calibri", size: 11, bold: true };
+  // Rows 7-9: Table Headers
+  const headerTopRow = 7;
+  const headerCompRow = 8;
+  const headerWeightRow = 9;
 
-  // Table Headers (Rows 8-10)
-  wsNa.mergeCells("B8:B10");
-  wsNa.getCell("B8").value = "No";
-  wsNa.mergeCells("C8:C10");
-  wsNa.getCell("C8").value = "Student ID";
-  wsNa.mergeCells("D8:D10");
-  wsNa.getCell("D8").value = "Student Name";
+  wsNa.mergeCells(headerTopRow, noCol, headerWeightRow, noCol);
+  wsNa.getCell(headerTopRow, noCol).value = "No";
 
-  wsNa.mergeCells(8, compStartCol, 8, totalCol);
-  wsNa.getCell(8, compStartCol).value = "Komponen Penilaian";
+  wsNa.mergeCells(headerTopRow, nimCol, headerWeightRow, nimCol);
+  wsNa.getCell(headerTopRow, nimCol).value = "Student ID";
 
-  wsNa.mergeCells(8, gpCol, 10, gpCol);
-  wsNa.getCell(8, gpCol).value = "Grade\nPoints";
-  wsNa.mergeCells(8, gradeCol, 10, gradeCol);
-  wsNa.getCell(8, gradeCol).value = "Grade";
-  wsNa.mergeCells(8, statusCol, 10, statusCol);
-  wsNa.getCell(8, statusCol).value = "Status (NF / NS)";
+  wsNa.mergeCells(headerTopRow, nameCol, headerWeightRow, nameCol);
+  wsNa.getCell(headerTopRow, nameCol).value = "Student Name";
 
-  // Dynamic Rubric Component Headers (Row 9) and Weights (Row 10)
+  wsNa.mergeCells(headerTopRow, compStartCol, headerTopRow, totalCol);
+  wsNa.getCell(headerTopRow, compStartCol).value = "Komponen Penilaian";
+
+  wsNa.mergeCells(headerTopRow, gpCol, headerWeightRow, gpCol);
+  wsNa.getCell(headerTopRow, gpCol).value = "Grade\nPoints";
+
+  wsNa.mergeCells(headerTopRow, gradeCol, headerWeightRow, gradeCol);
+  wsNa.getCell(headerTopRow, gradeCol).value = "Grade";
+
+  wsNa.mergeCells(headerTopRow, statusCol, headerWeightRow, statusCol);
+  wsNa.getCell(headerTopRow, statusCol).value = "Status (NF / NS)";
+
+  // Dynamic Rubric Component Headers (Row 7) & Weights (Row 8)
   components.forEach((comp, idx) => {
     const col = compStartCol + idx;
-    const nameCell = wsNa.getCell(9, col);
+
+    const nameCell = wsNa.getCell(headerCompRow, col);
     nameCell.value = comp.namaKomponen;
     nameCell.fill = greenFill;
     nameCell.font = { name: "Calibri", size: 10, bold: true };
@@ -263,7 +223,7 @@ export async function buildNilaiKonversiExcelBuffer(
     };
     nameCell.border = thinBorder;
 
-    const weightCell = wsNa.getCell(10, col);
+    const weightCell = wsNa.getCell(headerWeightRow, col);
     weightCell.value = Number(comp.bobotPersen);
     weightCell.fill = blueFill;
     weightCell.font = { name: "Calibri", size: 10, bold: true };
@@ -272,76 +232,87 @@ export async function buildNilaiKonversiExcelBuffer(
     weightCell.border = thinBorder;
   });
 
-  // Total Header (Row 9) & Total Weight Formula (Row 10)
-  const compStartLetter = colLetter(compStartCol);
-  const compEndLetter = colLetter(compEndCol);
-  const totalColLetter = colLetter(totalCol);
-  const gpColLetter = colLetter(gpCol);
-  const gradeColLetter = colLetter(gradeCol);
+  // Total Header (Row 7) & Total Weight Formula (Row 8)
+  const totalHeaderCell = wsNa.getCell(headerCompRow, totalCol);
+  totalHeaderCell.value = "Total";
+  totalHeaderCell.fill = greenFill;
+  totalHeaderCell.font = { name: "Calibri", size: 10, bold: true };
+  totalHeaderCell.alignment = { horizontal: "center", vertical: "middle" };
+  totalHeaderCell.border = thinBorder;
 
-  wsNa.getCell(9, totalCol).value = "Total";
-  wsNa.getCell(9, totalCol).fill = greenFill;
-  wsNa.getCell(9, totalCol).font = { name: "Calibri", size: 10, bold: true };
-  wsNa.getCell(9, totalCol).alignment = {
-    horizontal: "center",
-    vertical: "middle",
+  const totalWeightSum = components.reduce(
+    (sum, c) => sum + Number(c.bobotPersen),
+    0,
+  );
+  const totalWeightCell = wsNa.getCell(headerWeightRow, totalCol);
+  totalWeightCell.value = {
+    formula: `SUM(${compStartLetter}${headerWeightRow}:${compEndLetter}${headerWeightRow})`,
+    result: totalWeightSum,
   };
-  wsNa.getCell(9, totalCol).border = thinBorder;
+  totalWeightCell.fill = greenFill;
+  totalWeightCell.font = { name: "Calibri", size: 10, bold: true };
+  totalWeightCell.alignment = { horizontal: "center", vertical: "middle" };
+  totalWeightCell.numFmt = "0";
+  totalWeightCell.border = thinBorder;
 
-  wsNa.getCell(10, totalCol).value = {
-    formula: `SUM(${compStartLetter}10:${compEndLetter}10)`,
-    result: 100,
-  };
-  wsNa.getCell(10, totalCol).fill = greenFill;
-  wsNa.getCell(10, totalCol).font = { name: "Calibri", size: 10, bold: true };
-  wsNa.getCell(10, totalCol).alignment = {
-    horizontal: "center",
-    vertical: "middle",
-  };
-  wsNa.getCell(10, totalCol).numFmt = "0";
-  wsNa.getCell(10, totalCol).border = thinBorder;
-
-  // Style static header cells (B8:D10, compStartCol..totalCol row 8, gp/grade/status)
-  for (const col of [2, 3, 4, gpCol, gradeCol, statusCol]) {
-    const cell = wsNa.getCell(8, col);
-    cell.fill = greenFill;
-    cell.font = { name: "Calibri", size: 10, bold: true };
-    cell.alignment = {
+  // Style static merged header cells & full border on all header cells
+  for (const col of [noCol, nimCol, nameCol, gpCol, gradeCol, statusCol]) {
+    const topCell = wsNa.getCell(headerTopRow, col);
+    topCell.fill = greenFill;
+    topCell.font = { name: "Calibri", size: 10, bold: true };
+    topCell.alignment = {
       horizontal: "center",
       vertical: "middle",
       wrapText: true,
     };
-    for (let r = 8; r <= 10; r++) {
-      wsNa.getCell(r, col).border = thinBorder;
+    for (let r = headerTopRow; r <= headerWeightRow; r++) {
+      const cell = wsNa.getCell(r, col);
+      cell.fill = greenFill;
+      cell.border = thinBorder;
     }
   }
-  const compTitleCell = wsNa.getCell(8, compStartCol);
-  compTitleCell.fill = greenFill;
-  compTitleCell.font = { name: "Calibri", size: 10, bold: true };
-  compTitleCell.alignment = { horizontal: "center", vertical: "middle" };
+
+  const compGroupCell = wsNa.getCell(headerTopRow, compStartCol);
+  compGroupCell.fill = greenFill;
+  compGroupCell.font = { name: "Calibri", size: 10, bold: true };
+  compGroupCell.alignment = { horizontal: "center", vertical: "middle" };
   for (let c = compStartCol; c <= totalCol; c++) {
-    wsNa.getCell(8, c).border = thinBorder;
+    const cell = wsNa.getCell(headerTopRow, c);
+    cell.fill = greenFill;
+    cell.border = thinBorder;
   }
 
-  wsNa.getRow(8).height = 20;
-  wsNa.getRow(9).height = 26;
-  wsNa.getRow(10).height = 20;
+  // Row heights (dinamis untuk Row 7 agar teks komponen tidak terpotong)
+  const compColWidth = components.length === 1 ? 18 : 22;
+  const charsPerLine = Math.max(12, compColWidth - 3);
+  const maxCompLines = components.reduce((max, comp) => {
+    const lines = Math.max(1, Math.ceil(comp.namaKomponen.trim().length / charsPerLine));
+    return Math.max(max, lines);
+  }, 1);
 
-  // Student Rows (starting at Row 13)
-  const firstStudentRow = 13;
-  const gradeCounts: Record<string, number> = {};
-  for (const g of UPI_MAIN_SCALE) {
-    gradeCounts[g.grade] = 0;
-  }
+  wsNa.getRow(headerTopRow).height = 22;
+  wsNa.getRow(headerCompRow).height = Math.max(30, maxCompLines * 15 + 10);
+  wsNa.getRow(headerWeightRow).height = 22;
+
+  // Student Rows (langsung mulai di Row 9 tanpa baris kosong)
+  const firstStudentRow = headerWeightRow + 1;
 
   params.students.forEach((student, idx) => {
     const r = firstStudentRow + idx;
-    wsNa.getCell(r, 2).value = idx + 1;
-    wsNa.getCell(r, 2).alignment = { horizontal: "center", vertical: "middle" };
-    wsNa.getCell(r, 3).value = student.nim;
-    wsNa.getCell(r, 3).alignment = { horizontal: "center", vertical: "middle" };
-    wsNa.getCell(r, 4).value = student.nama.toUpperCase();
-    wsNa.getCell(r, 4).alignment = { horizontal: "left", vertical: "middle" };
+    wsNa.getRow(r).height = 22;
+
+    const noCell = wsNa.getCell(r, noCol);
+    noCell.value = idx + 1;
+    noCell.alignment = { horizontal: "center", vertical: "middle" };
+
+    const nimCell = wsNa.getCell(r, nimCol);
+    nimCell.value = student.nim;
+    nimCell.numFmt = "@";
+    nimCell.alignment = { horizontal: "center", vertical: "middle" };
+
+    const nameCell = wsNa.getCell(r, nameCol);
+    nameCell.value = student.nama.toUpperCase();
+    nameCell.alignment = { horizontal: "left", vertical: "middle", indent: 1 };
 
     let hasAnyScore = false;
     let weightedSum = 0;
@@ -378,15 +349,10 @@ export async function buildNilaiKonversiExcelBuffer(
         ? convertScoreToLetterGrade(Math.min(100, Math.max(0, computedRounded)))
         : null;
 
-    if (converted) {
-      gradeCounts[converted.nilaiHuruf] =
-        (gradeCounts[converted.nilaiHuruf] ?? 0) + 1;
-    }
-
     const totalFormula =
       components.length === 1
-        ? `IF(COUNT(${compStartLetter}${r})=0,"",ROUND(${compStartLetter}${r}*${compStartLetter}$10/100,0))`
-        : `IF(COUNT(${compStartLetter}${r}:${compEndLetter}${r})=0,"",ROUND(SUMPRODUCT(${compStartLetter}${r}:${compEndLetter}${r},${compStartLetter}$10:${compEndLetter}$10)/100,0))`;
+        ? `IF(COUNT(${compStartLetter}${r})=0,"",ROUND(${compStartLetter}${r}*${compStartLetter}$${headerWeightRow}/100,0))`
+        : `IF(COUNT(${compStartLetter}${r}:${compEndLetter}${r})=0,"",ROUND(SUMPRODUCT(${compStartLetter}${r}:${compEndLetter}${r},${compStartLetter}$${headerWeightRow}:${compEndLetter}$${headerWeightRow})/100,0))`;
 
     const totalCell = wsNa.getCell(r, totalCol);
     totalCell.value = {
@@ -396,9 +362,10 @@ export async function buildNilaiKonversiExcelBuffer(
     totalCell.numFmt = "0";
     totalCell.alignment = { horizontal: "center", vertical: "middle" };
 
+    const scoreRef = `${totalColLetter}${r}`;
     const gpCell = wsNa.getCell(r, gpCol);
     gpCell.value = {
-      formula: `IF(${totalColLetter}${r}="","",VLOOKUP(MATCH(${totalColLetter}${r},Main!$D$3:$D$11,-1),Main!$E$3:$F$11,2))`,
+      formula: buildNestedGradeFormula(scoreRef, "gp"),
       result: converted ? converted.bobotMutu : "",
     };
     gpCell.numFmt = "0.0";
@@ -406,7 +373,7 @@ export async function buildNilaiKonversiExcelBuffer(
 
     const gradeCell = wsNa.getCell(r, gradeCol);
     gradeCell.value = {
-      formula: `IF(${gpColLetter}${r}="","",VLOOKUP(${gpColLetter}${r},Main!$F$3:$G$11,2,FALSE))`,
+      formula: buildNestedGradeFormula(scoreRef, "grade"),
       result: converted ? converted.nilaiHuruf : "",
     };
     gradeCell.alignment = { horizontal: "center", vertical: "middle" };
@@ -415,32 +382,48 @@ export async function buildNilaiKonversiExcelBuffer(
     statusCell.value = student.status;
     statusCell.alignment = { horizontal: "center", vertical: "middle" };
 
-    for (const c of [2, 3, 4, totalCol, gpCol, gradeCol, statusCol]) {
-      wsNa.getCell(r, c).font = { name: "Calibri", size: 10 };
-      wsNa.getCell(r, c).border = thinBorder;
+    for (const c of [noCol, nimCol, nameCol, totalCol, gpCol, gradeCol, statusCol]) {
+      const cell = wsNa.getCell(r, c);
+      cell.font = {
+        name: "Calibri",
+        size: 10,
+        bold: c === totalCol || c === gradeCol,
+      };
+      cell.border = thinBorder;
     }
   });
 
-  const lastStudentRow = Math.max(
-    firstStudentRow,
-    firstStudentRow + params.students.length - 1,
-  );
+  const lastStudentRow =
+    params.students.length > 0
+      ? firstStudentRow + params.students.length - 1
+      : headerWeightRow;
 
-  // Legend & Footer under student table
-  const legendRow = lastStudentRow + 2;
-  wsNa.getCell(legendRow, 2).value = "NF";
-  wsNa.getCell(legendRow, 2).font = { name: "Calibri", size: 10, bold: true };
-  wsNa.getCell(legendRow, 3).value = "Nilai Final";
-  wsNa.getCell(legendRow, 3).font = { name: "Calibri", size: 10 };
+  // Footer (Legend + Issue Date + Reviewed by)
+  const spacerAfterTableRow = lastStudentRow + 1;
+  wsNa.getRow(spacerAfterTableRow).height = 10;
 
-  wsNa.getCell(legendRow + 1, 2).value = "NS";
-  wsNa.getCell(legendRow + 1, 2).font = {
-    name: "Calibri",
-    size: 10,
-    bold: true,
-  };
-  wsNa.getCell(legendRow + 1, 3).value = "Nilai Sementara";
-  wsNa.getCell(legendRow + 1, 3).font = { name: "Calibri", size: 10 };
+  const legendRow = spacerAfterTableRow + 1;
+  wsNa.getRow(legendRow).height = 19;
+  wsNa.getCell(legendRow, noCol).value = "NF";
+  wsNa.getCell(legendRow, noCol).font = { name: "Calibri", size: 10, bold: true };
+  wsNa.getCell(legendRow, noCol).alignment = { horizontal: "center", vertical: "middle" };
+  wsNa.mergeCells(legendRow, nimCol, legendRow, nameCol);
+  wsNa.getCell(legendRow, nimCol).value = "Nilai Final";
+  wsNa.getCell(legendRow, nimCol).font = { name: "Calibri", size: 10 };
+  wsNa.getCell(legendRow, nimCol).alignment = { horizontal: "left", vertical: "middle" };
+
+  const nsRow = legendRow + 1;
+  wsNa.getRow(nsRow).height = 19;
+  wsNa.getCell(nsRow, noCol).value = "NS";
+  wsNa.getCell(nsRow, noCol).font = { name: "Calibri", size: 10, bold: true };
+  wsNa.getCell(nsRow, noCol).alignment = { horizontal: "center", vertical: "middle" };
+  wsNa.mergeCells(nsRow, nimCol, nsRow, nameCol);
+  wsNa.getCell(nsRow, nimCol).value = "Nilai Sementara";
+  wsNa.getCell(nsRow, nimCol).font = { name: "Calibri", size: 10 };
+  wsNa.getCell(nsRow, nimCol).alignment = { horizontal: "left", vertical: "middle" };
+
+  const spacerBeforeIssueRow = nsRow + 1;
+  wsNa.getRow(spacerBeforeIssueRow).height = 8;
 
   const issueDateStr = (params.issueDate ?? new Date()).toLocaleDateString(
     "id-ID",
@@ -450,180 +433,50 @@ export async function buildNilaiKonversiExcelBuffer(
       year: "numeric",
     },
   );
-  wsNa.getCell(legendRow + 3, 2).value = "Issue Date:";
-  wsNa.getCell(legendRow + 3, 2).font = {
-    name: "Calibri",
-    size: 10,
-    bold: true,
+  const issueRow = spacerBeforeIssueRow + 1;
+  wsNa.getRow(issueRow).height = 19;
+  wsNa.mergeCells(issueRow, noCol, issueRow, nimCol);
+  wsNa.getCell(issueRow, noCol).value = "Issue Date:";
+  wsNa.getCell(issueRow, noCol).font = { name: "Calibri", size: 10, bold: true };
+  wsNa.getCell(issueRow, noCol).alignment = { horizontal: "left", vertical: "middle" };
+  wsNa.mergeCells(issueRow, nameCol, issueRow, Math.min(statusCol, nameCol + 1));
+  wsNa.getCell(issueRow, nameCol).value = issueDateStr;
+  wsNa.getCell(issueRow, nameCol).font = { name: "Calibri", size: 10 };
+  wsNa.getCell(issueRow, nameCol).alignment = { horizontal: "left", vertical: "middle" };
+
+  const reviewedLabelRow = issueRow + 1;
+  wsNa.getRow(reviewedLabelRow).height = 19;
+  wsNa.mergeCells(reviewedLabelRow, noCol, reviewedLabelRow, nimCol);
+  wsNa.getCell(reviewedLabelRow, noCol).value = "Reviewed by:";
+  wsNa.getCell(reviewedLabelRow, noCol).font = { name: "Calibri", size: 10, bold: true };
+  wsNa.getCell(reviewedLabelRow, noCol).alignment = { horizontal: "left", vertical: "middle" };
+
+  const reviewerNameRow = reviewedLabelRow + 1;
+  wsNa.getRow(reviewerNameRow).height = 19;
+  wsNa.mergeCells(reviewerNameRow, noCol, reviewerNameRow, Math.min(statusCol, nameCol + 1));
+  wsNa.getCell(reviewerNameRow, noCol).value = `1) ${params.instructorName}`;
+  wsNa.getCell(reviewerNameRow, noCol).font = { name: "Calibri", size: 10 };
+  wsNa.getCell(reviewerNameRow, noCol).alignment = {
+    horizontal: "left",
+    vertical: "middle",
+    indent: 1,
   };
-  wsNa.getCell(legendRow + 3, 3).value = issueDateStr;
-  wsNa.getCell(legendRow + 3, 3).font = { name: "Calibri", size: 10 };
-
-  wsNa.getCell(legendRow + 4, 2).value = "Reviewed by:";
-  wsNa.getCell(legendRow + 4, 2).font = {
-    name: "Calibri",
-    size: 10,
-    bold: true,
-  };
-  wsNa.getCell(legendRow + 5, 3).value = `1) ${params.instructorName}`;
-  wsNa.getCell(legendRow + 5, 3).font = { name: "Calibri", size: 10 };
-
-  // Right Side: Course Information (Rows 13-20)
-  const courseInfoRows: Array<{
-    row: number;
-    label: string;
-    value: string | number;
-    fill: ExcelJS.Fill;
-  }> = [
-    { row: 13, label: "Semester:", value: params.semesterLabel, fill: blueFill },
-    {
-      row: 14,
-      label: "Academic Year:",
-      value: params.academicYear,
-      fill: blueFill,
-    },
-    { row: 15, label: "Course Title:", value: params.namaMk, fill: yellowFill },
-    { row: 16, label: "Course ID:", value: params.kodeMk, fill: yellowFill },
-    { row: 17, label: "Course Cr.Hr.:", value: params.sks, fill: yellowFill },
-    {
-      row: 18,
-      label: "No. of Students:",
-      value: params.students.length,
-      fill: yellowFill,
-    },
-    { row: 19, label: "Group:", value: "MBKM", fill: blueFill },
-    {
-      row: 20,
-      label: "Instructor:",
-      value: params.instructorName,
-      fill: yellowFill,
-    },
-  ];
-
-  for (const item of courseInfoRows) {
-    wsNa.mergeCells(item.row, infoLabelStartCol, item.row, infoLabelEndCol);
-    wsNa.mergeCells(item.row, infoValStartCol, item.row, distTotalCol);
-
-    const lblCell = wsNa.getCell(item.row, infoLabelStartCol);
-    lblCell.value = item.label;
-    lblCell.font = { name: "Calibri", size: 10, bold: true };
-    lblCell.alignment = { horizontal: "left", vertical: "middle" };
-
-    const valCell = wsNa.getCell(item.row, infoValStartCol);
-    valCell.value = item.value;
-    valCell.font = { name: "Calibri", size: 10 };
-    valCell.fill = item.fill;
-    valCell.alignment = { horizontal: "left", vertical: "middle" };
-
-    for (let c = infoLabelStartCol; c <= distTotalCol; c++) {
-      wsNa.getCell(item.row, c).border = thinBorder;
-    }
-  }
-
-  // Right Side: Grades Distribution Table (Rows 25-28)
-  const distLabels = [
-    { row: 25, label: "Grade Points" },
-    { row: 26, label: "Grade" },
-    { row: 27, label: "No. of Students" },
-    { row: 28, label: "%" },
-  ];
-
-  for (const d of distLabels) {
-    wsNa.mergeCells(d.row, infoLabelStartCol, d.row, infoLabelEndCol);
-    const cell = wsNa.getCell(d.row, infoLabelStartCol);
-    cell.value = d.label;
-    cell.font = { name: "Calibri", size: 10, bold: true };
-    cell.fill = greenFill;
-    cell.alignment = { horizontal: "left", vertical: "middle" };
-    for (let c = infoLabelStartCol; c <= infoLabelEndCol; c++) {
-      wsNa.getCell(d.row, c).border = thinBorder;
-    }
-  }
-
-  const totalGradedCount = Object.values(gradeCounts).reduce(
-    (sum, n) => sum + n,
-    0,
-  );
-  const distStartLetter = colLetter(infoValStartCol);
-  const distLastGradeLetter = colLetter(distTotalCol - 1);
-  const distTotalLetter = colLetter(distTotalCol);
-
-  UPI_MAIN_SCALE.forEach((item, idx) => {
-    const col = infoValStartCol + idx;
-    const cLetter = colLetter(col);
-    const countVal = gradeCounts[item.grade] ?? 0;
-
-    const gpCell = wsNa.getCell(25, col);
-    gpCell.value = item.value;
-    gpCell.numFmt = "0.0";
-    gpCell.fill = greenFill;
-
-    const grCell = wsNa.getCell(26, col);
-    grCell.value = item.grade;
-    grCell.fill = greenFill;
-
-    const cntCell = wsNa.getCell(27, col);
-    cntCell.value = {
-      formula: `COUNTIF($${gradeColLetter}$${firstStudentRow}:$${gradeColLetter}$${lastStudentRow},${cLetter}26)`,
-      result: countVal,
-    };
-    cntCell.numFmt = "0";
-
-    const pctCell = wsNa.getCell(28, col);
-    pctCell.value = {
-      formula: `IF($${distTotalLetter}$27<>0,${cLetter}27/$${distTotalLetter}$27,0)`,
-      result: totalGradedCount > 0 ? countVal / totalGradedCount : 0,
-    };
-    pctCell.numFmt = "0.0%";
-
-    for (let r = 25; r <= 28; r++) {
-      const cell = wsNa.getCell(r, col);
-      cell.font = { name: "Calibri", size: 10, bold: r <= 26 };
-      cell.alignment = { horizontal: "center", vertical: "middle" };
-      cell.border = thinBorder;
-    }
-  });
-
-  // Total column for Grades Distribution
-  wsNa.getCell(26, distTotalCol).value = "Total";
-  wsNa.getCell(26, distTotalCol).fill = greenFill;
-  wsNa.getCell(27, distTotalCol).value = {
-    formula: `SUM(${distStartLetter}27:${distLastGradeLetter}27)`,
-    result: totalGradedCount,
-  };
-  wsNa.getCell(27, distTotalCol).numFmt = "0";
-  wsNa.getCell(28, distTotalCol).value = {
-    formula: `SUM(${distStartLetter}28:${distLastGradeLetter}28)`,
-    result: totalGradedCount > 0 ? 1 : 0,
-  };
-  wsNa.getCell(28, distTotalCol).numFmt = "0.0%";
-
-  for (let r = 26; r <= 28; r++) {
-    const cell = wsNa.getCell(r, distTotalCol);
-    cell.font = { name: "Calibri", size: 10, bold: true };
-    cell.alignment = { horizontal: "center", vertical: "middle" };
-    cell.border = thinBorder;
-  }
 
   // Column Widths
-  wsNa.getColumn(1).width = 3;
-  wsNa.getColumn(2).width = 6;
-  wsNa.getColumn(3).width = 14;
-  wsNa.getColumn(4).width = 32;
+  const maxStudentNameLen = params.students.reduce(
+    (max, s) => Math.max(max, s.nama.trim().length),
+    0,
+  );
+  wsNa.getColumn(noCol).width = 6;
+  wsNa.getColumn(nimCol).width = 16;
+  wsNa.getColumn(nameCol).width = Math.min(42, Math.max(28, maxStudentNameLen + 4));
   for (let c = compStartCol; c <= compEndCol; c++) {
-    wsNa.getColumn(c).width = components.length === 1 ? 14 : 18;
+    wsNa.getColumn(c).width = compColWidth;
   }
-  wsNa.getColumn(totalCol).width = 10;
-  wsNa.getColumn(gpCol).width = 10;
-  wsNa.getColumn(gradeCol).width = 9;
-  wsNa.getColumn(statusCol).width = 14;
-  wsNa.getColumn(statusCol + 1).width = 3;
-  wsNa.getColumn(infoStartCol).width = 3;
-  wsNa.getColumn(infoLabelStartCol).width = 10;
-  wsNa.getColumn(infoLabelEndCol).width = 10;
-  for (let c = infoValStartCol; c <= distTotalCol; c++) {
-    wsNa.getColumn(c).width = 7.5;
-  }
+  wsNa.getColumn(totalCol).width = 11;
+  wsNa.getColumn(gpCol).width = 13;
+  wsNa.getColumn(gradeCol).width = 10;
+  wsNa.getColumn(statusCol).width = 16;
 
   const arrayBuffer = await workbook.xlsx.writeBuffer();
   return Buffer.from(arrayBuffer);

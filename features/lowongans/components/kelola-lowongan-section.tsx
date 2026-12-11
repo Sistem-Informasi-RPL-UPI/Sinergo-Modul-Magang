@@ -5,6 +5,10 @@ import { Archive, Briefcase, Building2, ExternalLink, FileText, Image as ImageIc
 import { CompanyLogoBox } from "@/components/uis/company-logo-box";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
 import {
+  FilePreviewModal,
+  type FilePreviewData,
+} from "@/components/uis/file-preview-modal";
+import {
   EmptyStateCard,
   ErrorStateCard,
   LoadingStateCard,
@@ -71,6 +75,21 @@ export function KelolaLowonganSection({
   const [deletingTarget, setDeletingTarget] = useState<LowonganCardDto | null>(
     null,
   );
+  const [previewPoster, setPreviewPoster] = useState<FilePreviewData | null>(
+    null,
+  );
+
+  const handleOpenPosterPreview = (item: LowonganCardDto) => {
+    if (!item.posterUrl) {
+      return;
+    }
+    setPreviewPoster({
+      url: item.posterUrl,
+      title: `Poster ${item.judulLowongan}`,
+      fileName: item.namaInstansi,
+      previewType: "image",
+    });
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -274,15 +293,14 @@ export function KelolaLowonganSection({
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-700/70">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {item.posterUrl ? (
-                          <a
-                            href={item.posterUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-[#09198F] transition hover:bg-indigo-100 dark:bg-blue-950/60 dark:text-blue-300"
+                          <button
+                            type="button"
+                            onClick={() => handleOpenPosterPreview(item)}
+                            className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-[#09198F] transition hover:bg-indigo-100 dark:bg-blue-950/60 dark:text-blue-300"
                           >
                             <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Poster</span>
-                          </a>
+                          </button>
                         ) : null}
                         {item.tautanPendaftaran ? (
                           <a
@@ -374,15 +392,14 @@ export function KelolaLowonganSection({
                           {item.posterUrl || item.tautanPendaftaran ? (
                             <div className="flex flex-wrap items-center gap-1.5">
                               {item.posterUrl ? (
-                                <a
-                                  href={item.posterUrl}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-[#09198F] transition hover:bg-indigo-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenPosterPreview(item)}
+                                  className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-[#09198F] transition hover:bg-indigo-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
                                 >
                                   <ImageIcon className="h-3 w-3" aria-hidden="true" />
                                   <span>Poster</span>
-                                </a>
+                                </button>
                               ) : null}
                               {item.tautanPendaftaran ? (
                                 <a
@@ -511,6 +528,10 @@ export function KelolaLowonganSection({
           void handleConfirmDelete();
         }}
         onClose={() => setDeletingTarget(null)}
+      />
+      <FilePreviewModal
+        file={previewPoster}
+        onClose={() => setPreviewPoster(null)}
       />
     </section>
   );

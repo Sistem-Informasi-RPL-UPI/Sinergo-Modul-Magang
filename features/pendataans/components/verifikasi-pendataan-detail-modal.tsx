@@ -19,7 +19,6 @@ interface VerifikasiPendataanDetailModalProps {
   pendataanId: string | null;
   onClose: () => void;
   onSuccessMessage: (message: string) => void;
-  onOpenSkForStudent?: (pendataanId: string) => void;
 }
 
 const STATUS_BADGE_MAP = {
@@ -33,7 +32,6 @@ export function VerifikasiPendataanDetailModal({
   pendataanId,
   onClose,
   onSuccessMessage,
-  onOpenSkForStudent,
 }: VerifikasiPendataanDetailModalProps) {
   const { data, isLoading, isError, error, refetch } =
     useRekapPendataanDetailQuery(pendataanId);
@@ -126,7 +124,7 @@ export function VerifikasiPendataanDetailModal({
             </h2>
             <p className="mt-0.5 text-xs text-white/80">
               Tinjau data pengajuan magang, pembimbing lapangan, mata kuliah
-              konversi, LOA, dan status SK mahasiswa.
+              konversi, dan LOA mahasiswa.
             </p>
           </div>
           <button
@@ -245,56 +243,6 @@ export function VerifikasiPendataanDetailModal({
                 </div>
               </div>
 
-              {data.dokumenSks.length > 0 ? (
-                <div className="space-y-2">
-                  <h3 className="text-xs font-bold tracking-wide text-slate-600 uppercase dark:text-slate-400">
-                    Dokumen SK Terkait
-                  </h3>
-                  <div className="space-y-2">
-                    {data.dokumenSks.map((sk) => (
-                      <div
-                        key={sk.id}
-                        className="flex flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3 dark:border-slate-800 dark:bg-slate-800/60"
-                      >
-                        <div className="min-w-0 break-words">
-                          <span className="font-bold text-[#09198F] dark:text-blue-400">
-                            {sk.nomorSk}
-                          </span>{" "}
-                          <span className="text-slate-600 dark:text-slate-300">({sk.jenisSk})</span>
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
-                          <StatusBadge
-                            tone={
-                              sk.statusPengesahan === "DISAHKAN"
-                                ? "success"
-                                : "warning"
-                            }
-                          >
-                            {sk.statusPengesahan === "DISAHKAN"
-                              ? "Disahkan"
-                              : "Menunggu Pengesahan"}
-                          </StatusBadge>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setPreviewFile({
-                                url: `/api/sks/${sk.id}/unduh`,
-                                title: `Dokumen SK (${sk.jenisSk})`,
-                                fileName: `${sk.nomorSk}.pdf`,
-                                downloadUrl: `/api/sks/${sk.id}/unduh?download=1`,
-                              })
-                            }
-                            className="inline-flex min-h-[38px] items-center rounded-lg px-2.5 font-semibold text-[#09198F] hover:bg-blue-50 hover:underline sm:min-h-0 sm:px-1 dark:text-blue-400 dark:hover:bg-blue-950/50"
-                          >
-                            Lihat
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-
               {actionError ? (
                 <div
                   role="alert"
@@ -348,20 +296,6 @@ export function VerifikasiPendataanDetailModal({
                         : "Setujui & Verifikasi"}
                     </button>
                   </div>
-                </div>
-              ) : data.statusPendataan === "TERVERIFIKASI" &&
-                onOpenSkForStudent ? (
-                <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onOpenSkForStudent(pendataanId);
-                    }}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-[#09198F] px-5 text-xs font-semibold text-white transition hover:bg-[#071474]"
-                  >
-                    Catat / Unggah SK Mahasiswa Ini
-                  </button>
                 </div>
               ) : null}
             </>

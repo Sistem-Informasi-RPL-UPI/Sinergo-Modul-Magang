@@ -47,6 +47,9 @@ export interface PenilaianApplicantRowDto {
   sksKonversi: number;
   statusBerkasAkhir: StatusBerkasAkhir | null;
   progresBerkasPersen: number;
+  berkasWajibCount: number;
+  logbookTotal: number;
+  logbookMenungguCount: number;
   nilaiInstansiRef: number | null;
   nilaiDosen: number | null;
   nilaiAkhir: number | null;
@@ -90,6 +93,7 @@ export interface PenilaianEvaluationDetailDto {
   konversiId: string;
   pendataanId: string;
   canEvaluate: boolean;
+  canUnpublish: boolean;
   isLocked: boolean;
   matakuliah: {
     id: string;
