@@ -136,20 +136,23 @@ describe("berkasAkhirSchema", () => {
     }
   });
 
-  it("menerima DOCX/PDF untuk Draft PKS dan MP4 untuk Rekaman Presentasi pada updateBerkasAkhirDraftSchema", () => {
+  it("menerima DOCX/PDF untuk Draft PKS dan tautan URL untuk Rekaman Presentasi pada updateBerkasAkhirDraftSchema", () => {
     const validDraft = updateBerkasAkhirDraftSchema.safeParse({
       drafPksUrl:
         "/api/uploads/berkas-akhir/11111111-1111-4111-8111-111111111111.docx",
-      presentasiUrl:
-        "/api/uploads/berkas-akhir-video/22222222-2222-4222-8222-222222222222.mp4",
+      presentasiUrl: "https://drive.google.com/file/d/12345/view",
     });
     expect(validDraft.success).toBe(true);
 
     const invalidPresentasi = updateBerkasAkhirDraftSchema.safeParse({
-      presentasiUrl:
-        "/api/uploads/berkas-akhir/11111111-1111-4111-8111-111111111111.pdf",
+      presentasiUrl: "bukan-tautan-valid",
     });
     expect(invalidPresentasi.success).toBe(false);
+
+    const invalidProtocol = updateBerkasAkhirDraftSchema.safeParse({
+      presentasiUrl: "ftp://example.com/presentasi.mp4",
+    });
+    expect(invalidProtocol.success).toBe(false);
   });
 
   it("menghasilkan buffer PDF valid dan subject file sesuai format untuk Logbook Export", () => {
@@ -239,9 +242,9 @@ describe("berkasAkhirSchema", () => {
       buildBerkasSubjectFileName({
         slotKey: "presentasi",
         ...common,
-        fileUrl: "/api/uploads/berkas-akhir-video/abc.mp4",
+        fileUrl: "https://drive.google.com/file/d/abc/view",
       }),
-    ).toBe("presentasi_Budi Santoso.mp4");
+    ).toBe("https://drive.google.com/file/d/abc/view");
     expect(
       buildBerkasSubjectFileName({
         slotKey: "sertifikat",

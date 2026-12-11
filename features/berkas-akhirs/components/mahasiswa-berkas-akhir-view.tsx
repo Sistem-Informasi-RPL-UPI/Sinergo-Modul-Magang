@@ -26,8 +26,6 @@ import type { UploadCategoryType } from "@/types";
 import { cn } from "@/utils/cn";
 
 const MAX_DOC_BYTES = 10 * 1024 * 1024;
-const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
-const MAX_VIDEO_DURATION_SECONDS = 10 * 60;
 
 type SlotDraftField =
   | "loaUrl"
@@ -67,23 +65,6 @@ function formatSubmittedAt(raw: string | null): string {
   return dateTimeFormatter.format(parsed);
 }
 
-function readVideoDurationSeconds(file: File): Promise<number | null> {
-  return new Promise((resolve) => {
-    const objectUrl = URL.createObjectURL(file);
-    const video = document.createElement("video");
-    video.preload = "metadata";
-    video.onloadedmetadata = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve(Number.isFinite(video.duration) ? video.duration : null);
-    };
-    video.onerror = () => {
-      URL.revokeObjectURL(objectUrl);
-      resolve(null);
-    };
-    video.src = objectUrl;
-  });
-}
-
 export function MahasiswaBerkasAkhirView() {
   const { data, isLoading, isError, error, refetch } = useBerkasAkhirQuery();
   const uploadMutation = useUploadFileMutation();
@@ -111,37 +92,9 @@ export function MahasiswaBerkasAkhirView() {
     setFeedback(null);
 
     const lowerName = file.name.toLowerCase();
-    let uploadCategory: UploadCategoryType = "berkas-akhir";
+    const uploadCategory: UploadCategoryType = "berkas-akhir";
 
-    if (slotKey === "presentasi") {
-      const isMp4 = file.type === "video/mp4" || lowerName.endsWith(".mp4");
-      if (!isMp4) {
-        setFeedback({
-          tone: "error",
-          text: "Rekaman presentasi wajib berformat video MP4 (.mp4).",
-        });
-        return;
-      }
-      if (file.size > MAX_VIDEO_BYTES) {
-        setFeedback({
-          tone: "error",
-          text: "Ukuran video rekaman presentasi maksimal 50 MB.",
-        });
-        return;
-      }
-      const durationSeconds = await readVideoDurationSeconds(file);
-      if (
-        durationSeconds !== null &&
-        durationSeconds > MAX_VIDEO_DURATION_SECONDS
-      ) {
-        setFeedback({
-          tone: "error",
-          text: "Durasi video rekaman presentasi melebihi batas maksimum 10 menit.",
-        });
-        return;
-      }
-      uploadCategory = "berkas-akhir-video";
-    } else if (slotKey === "drafPks") {
+    if (slotKey === "drafPks") {
       const isPdfOrDocx =
         file.type === "application/pdf" ||
         file.type ===
@@ -203,6 +156,33 @@ export function MahasiswaBerkasAkhirView() {
         tone: "error",
         text: getApiErrorMessage(err, "Gagal mengunggah berkas."),
       });
+    } finally {
+      setUploadingSlot(null);
+    }
+  };
+
+  const handleSaveSlotLink = async (
+    slotKey: BerkasSlotKeyType,
+    url: string,
+  ): Promise<boolean> => {
+    setFeedback(null);
+    setUploadingSlot(slotKey);
+    try {
+      const fieldName = SLOT_FIELD_MAP[slotKey];
+      await saveDraftMutation.mutateAsync({
+        [fieldName]: url,
+      });
+      setFeedback({
+        tone: "success",
+        text: "Tautan rekaman presentasi berhasil disimpan ke draf.",
+      });
+      return true;
+    } catch (err) {
+      setFeedback({
+        tone: "error",
+        text: getApiErrorMessage(err, "Gagal menyimpan tautan presentasi."),
+      });
+      return false;
     } finally {
       setUploadingSlot(null);
     }
@@ -315,8 +295,8 @@ export function MahasiswaBerkasAkhirView() {
           </h2>
           <p className="mt-0.5 text-xs text-[#71809B] dark:text-slate-400">
             Ikuti format subject file pada tiap kartu: PDF (maks. 10 MB),
-            DOCX/PDF untuk Draft PKS, serta video MP4 (maks. 10 menit / 50 MB)
-            untuk rekaman presentasi.
+            DOCX/PDF untuk Draft PKS, serta tautan video (Google Drive, YouTube,
+            dll.) untuk rekaman presentasi.
           </p>
         </div>
       </section>
@@ -378,6 +358,7 @@ export function MahasiswaBerkasAkhirView() {
                 onSelectFile={(slotKey, file) => {
                   void handleSelectSlotFile(slotKey, file);
                 }}
+                onSaveLink={(slotKey, url) => handleSaveSlotLink(slotKey, url)}
                 onSyncLogbook={
                   slot.key === "logbook"
                     ? () => {

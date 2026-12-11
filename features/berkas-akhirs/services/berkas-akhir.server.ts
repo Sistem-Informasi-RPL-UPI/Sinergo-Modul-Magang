@@ -81,7 +81,7 @@ function evaluateBerkasCompleteness(snapshot: {
     [snapshot.laporanAkhirUrl, "03 Laporan Kegiatan MBKM (PDF)"],
     [snapshot.drafPksUrl, "04 Draft PKS (DOCX/PDF)"],
     [snapshot.transkripInstansiUrl, "05 Transkrip Nilai dari Instansi (PDF)"],
-    [snapshot.presentasiUrl, "06 Rekaman Presentasi Aplikasi/Kegiatan (MP4)"],
+    [snapshot.presentasiUrl, "06 Rekaman Presentasi Aplikasi/Kegiatan (Tautan)"],
   ];
 
   const missingRequirements: string[] = [];
@@ -221,10 +221,10 @@ function mapBerkasAkhirDetailDto(
       key: "presentasi",
       nomorSlot: "06",
       label: "Rekaman Presentasi Aplikasi / Kegiatan",
-      subjectFileFormat: "presentasi_Nama Mhs.mp4",
-      acceptedFormats: "MP4 (maks. 10 menit)",
+      subjectFileFormat: "https://drive.google.com/...",
+      acceptedFormats: "Tautan Video",
       helperNote:
-        "Video rekaman presentasi aplikasi yang dikerjakan atau kegiatan yang dilaksanakan, durasi maks. 10 menit.",
+        "Tautan video rekaman presentasi aplikasi/kegiatan (Google Drive, YouTube, dll.), durasi maks. 10 menit.",
       isRequired: true,
       fileUrl: snapshot.presentasiUrl,
       displayFileName: buildBerkasSubjectFileName({

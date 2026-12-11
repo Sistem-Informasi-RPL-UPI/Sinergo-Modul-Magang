@@ -201,7 +201,8 @@ export function PenilaianBuktiModal({
             namaInstansi: "",
             fileUrl: berkasAkhir.presentasiUrl,
           }),
-          actionLabel: "Putar Video",
+          actionLabel: "Buka Tautan",
+          isExternalLink: true,
         },
         {
           label: "07 · Sertifikat Kegiatan / Kompetensi",
@@ -412,19 +413,30 @@ export function PenilaianBuktiModal({
                   {row.label}
                 </span>
                 {row.url ? (
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setPreviewFile({
-                        url: row.url!,
-                        title: `${row.label} · ${mahasiswaNama}`,
-                        fileName: row.fileName ?? `${row.label}.pdf`,
-                      })
-                    }
-                    className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#09198F] px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] sm:w-auto dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-800"
-                  >
-                    {row.actionLabel}
-                  </button>
+                  "isExternalLink" in row && row.isExternalLink ? (
+                    <a
+                      href={row.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#09198F] px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] sm:w-auto dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-800"
+                    >
+                      {row.actionLabel}
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setPreviewFile({
+                          url: row.url!,
+                          title: `${row.label} · ${mahasiswaNama}`,
+                          fileName: row.fileName ?? `${row.label}.pdf`,
+                        })
+                      }
+                      className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#09198F] px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] sm:w-auto dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-800"
+                    >
+                      {row.actionLabel}
+                    </button>
+                  )
                 ) : (
                   <span className="text-xs font-medium text-slate-400">
                     Belum diunggah

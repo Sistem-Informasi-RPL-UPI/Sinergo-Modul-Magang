@@ -49,7 +49,7 @@ export function buildBerkasSubjectFileName(params: {
     case "transkripInstansi":
       return `Transkrip_Nilai_${mhs}.pdf`;
     case "presentasi":
-      return `presentasi_${mhs}.mp4`;
+      return params.fileUrl;
     case "sertifikat":
       return `Sertifikat_Kegiatan_${mhs}.pdf`;
   }

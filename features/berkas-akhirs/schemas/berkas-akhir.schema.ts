@@ -6,8 +6,14 @@ const BERKAS_PDF_URL_REGEX =
 const BERKAS_PKS_URL_REGEX =
   /^(https?:\/\/[^\s]+\.(pdf|docx)(\?[^\s#]*)?(#[^\s]*)?|\/api\/uploads\/berkas-akhir\/[0-9a-f-]{36}\.(pdf|docx))$/i;
 
-const BERKAS_VIDEO_URL_REGEX =
-  /^(https?:\/\/[^\s]+\.mp4(\?[^\s#]*)?(#[^\s]*)?|\/api\/uploads\/berkas-akhir-video\/[0-9a-f-]{36}\.mp4)$/i;
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
 
 const nullablePdfUrlSchema = z
   .union([z.string().trim().max(255), z.null()])
@@ -43,17 +49,20 @@ const nullablePksUrlSchema = z
     return val;
   });
 
-const nullableVideoUrlSchema = z
-  .union([z.string().trim().max(255), z.null()])
+const nullablePresentasiLinkSchema = z
+  .union([
+    z.string().trim().max(255, "Tautan maksimal 255 karakter."),
+    z.null(),
+  ])
   .transform((val, ctx) => {
     if (val === null || val === "") {
       return null;
     }
-    if (!BERKAS_VIDEO_URL_REGEX.test(val)) {
+    if (!isValidHttpUrl(val)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message:
-          "Rekaman presentasi wajib berformat MP4 (.mp4) dari /api/uploads/berkas-akhir-video atau tautan MP4 resmi.",
+          "Tautan rekaman presentasi wajib berupa URL yang valid (diawali http:// atau https://).",
       });
       return z.NEVER;
     }
@@ -83,7 +92,7 @@ const berkasSlotFieldsObject = {
   laporanAkhirUrl: nullablePdfUrlSchema.optional(),
   drafPksUrl: nullablePksUrlSchema.optional(),
   transkripInstansiUrl: nullablePdfUrlSchema.optional(),
-  presentasiUrl: nullableVideoUrlSchema.optional(),
+  presentasiUrl: nullablePresentasiLinkSchema.optional(),
   sertifikatUrl: nullablePdfUrlSchema.optional(),
   nilaiInstansi: nullableNilaiInstansiSchema.optional(),
 };
@@ -127,7 +136,7 @@ const REQUIRED_DOC_FIELDS = [
   { key: "laporanAkhirUrl", label: "Laporan Kegiatan MBKM" },
   { key: "drafPksUrl", label: "Draft PKS" },
   { key: "transkripInstansiUrl", label: "Transkrip Nilai dari Instansi" },
-  { key: "presentasiUrl", label: "Rekaman Presentasi (MP4)" },
+  { key: "presentasiUrl", label: "Rekaman Presentasi (Tautan)" },
 ] as const;
 
 /** Skema validasi pengumpulan berkas akhir (6 dokumen wajib + 1 sertifikat opsional). */

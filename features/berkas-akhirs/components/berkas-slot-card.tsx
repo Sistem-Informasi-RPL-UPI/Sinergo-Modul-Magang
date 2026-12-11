@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type ChangeEvent } from "react";
-import { FileDown, RefreshCw } from "lucide-react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { ExternalLink, FileDown, Link2, RefreshCw } from "lucide-react";
 import {
   FilePreviewModal,
   type FilePreviewData,
@@ -20,6 +20,7 @@ interface BerkasSlotCardProps {
   isUploading: boolean;
   isSyncingLogbook?: boolean;
   onSelectFile: (slotKey: BerkasSlotKeyType, file: File) => void;
+  onSaveLink?: (slotKey: BerkasSlotKeyType, url: string) => Promise<boolean>;
   onSyncLogbook?: () => void;
 }
 
@@ -51,9 +52,6 @@ function getInputAccept(slotKey: BerkasSlotKeyType): string {
   if (slotKey === "drafPks") {
     return ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
   }
-  if (slotKey === "presentasi") {
-    return ".mp4,video/mp4";
-  }
   return ".pdf,application/pdf";
 }
 
@@ -62,7 +60,7 @@ function getDefaultHint(slotKey: BerkasSlotKeyType): string {
     return "Format DOCX atau PDF, sudah ditandatangani mitra (lihat panduan).";
   }
   if (slotKey === "presentasi") {
-    return "Video rekaman presentasi aplikasi/kegiatan, format MP4 maks. 10 menit.";
+    return "Tautan video rekaman presentasi aplikasi/kegiatan (Google Drive, YouTube, dll.), maks. 10 menit.";
   }
   if (slotKey === "logbook") {
     return "Unggah PDF manual atau sinkronkan langsung dari Logbook.";
@@ -73,19 +71,60 @@ function getDefaultHint(slotKey: BerkasSlotKeyType): string {
   return "Klik pilih berkas untuk mengunggah dokumen PDF.";
 }
 
+function validateHttpUrl(raw: string): string | null {
+  const trimmed = raw.trim();
+  if (!trimmed) {
+    return "Tautan rekaman presentasi wajib diisi.";
+  }
+  if (trimmed.length > 255) {
+    return "Tautan maksimal 255 karakter.";
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return "Tautan wajib diawali http:// atau https://.";
+    }
+    return null;
+  } catch {
+    return "Masukkan URL yang valid (contoh: https://drive.google.com/...).";
+  }
+}
+
 export function BerkasSlotCard({
   slot,
   isEditable,
   isUploading,
   isSyncingLogbook = false,
   onSelectFile,
+  onSaveLink,
   onSyncLogbook,
 }: BerkasSlotCardProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [previewFile, setPreviewFile] = useState<FilePreviewData | null>(null);
+  const [isEditingLink, setIsEditingLink] = useState(false);
+  const [linkInput, setLinkInput] = useState(slot.fileUrl ?? "");
+  const [linkError, setLinkError] = useState<string | null>(null);
   const isUploaded = Boolean(slot.fileUrl);
+  const isLinkSlot = slot.key === "presentasi";
   const isLogbookSlot = slot.key === "logbook";
   const isBusy = isUploading || (isLogbookSlot && isSyncingLogbook);
+
+  const handleLinkSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!onSaveLink) {
+      return;
+    }
+    const validationError = validateHttpUrl(linkInput);
+    if (validationError) {
+      setLinkError(validationError);
+      return;
+    }
+    setLinkError(null);
+    const saved = await onSaveLink(slot.key, linkInput.trim());
+    if (saved) {
+      setIsEditingLink(false);
+    }
+  };
 
   const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -105,13 +144,15 @@ export function BerkasSlotCard({
           : "border border-dashed border-[#CBD2E4] bg-white/75 dark:border-slate-700 dark:bg-slate-900/70",
       )}
     >
-      <input
-        ref={inputRef}
-        type="file"
-        accept={getInputAccept(slot.key)}
-        onChange={handleFileChange}
-        className="sr-only"
-      />
+      {!isLinkSlot ? (
+        <input
+          ref={inputRef}
+          type="file"
+          accept={getInputAccept(slot.key)}
+          onChange={handleFileChange}
+          className="sr-only"
+        />
+      ) : null}
 
       {/* Baris atas: ikon, badge format/opsional, dan nomor slot */}
       <div className="flex items-start justify-between gap-3">
@@ -131,6 +172,11 @@ export function BerkasSlotCard({
               width={24}
               height={24}
               className="h-6 w-6 shrink-0"
+            />
+          ) : isLinkSlot ? (
+            <Link2
+              className="h-5 w-5 shrink-0 text-[#09198F] dark:text-blue-400"
+              aria-hidden="true"
             />
           ) : (
             <Image
@@ -173,17 +219,75 @@ export function BerkasSlotCard({
         </h3>
 
         <p
-          title={`Subject file: ${slot.subjectFileFormat}`}
+          title={
+            isLinkSlot
+              ? `Contoh tautan: ${slot.subjectFileFormat}`
+              : `Subject file: ${slot.subjectFileFormat}`
+          }
           className="inline-block max-w-full break-all whitespace-normal rounded-lg bg-[#F5F7FF] px-2.5 py-1 font-mono text-[11px] font-medium leading-snug text-[#3F4D6B] dark:bg-slate-800/90 dark:text-slate-300"
         >
           {slot.subjectFileFormat}
         </p>
 
-        <p className="line-clamp-2 text-[12px] leading-relaxed text-[#71809B] dark:text-slate-400">
-          {isUploaded
-            ? (slot.displayFileName ?? extractFileName(slot.fileUrl))
-            : getDefaultHint(slot.key)}
-        </p>
+        {isLinkSlot && isEditingLink ? (
+          <form onSubmit={handleLinkSubmit} className="space-y-2 pt-1">
+            <input
+              type="url"
+              value={linkInput}
+              onChange={(event) => {
+                setLinkInput(event.target.value);
+                if (linkError) {
+                  setLinkError(null);
+                }
+              }}
+              placeholder="https://drive.google.com/..."
+              maxLength={255}
+              autoFocus
+              disabled={isBusy}
+              aria-label="Tautan rekaman presentasi"
+              className="w-full rounded-xl border border-[#CBD2E4] bg-white px-3 py-2 text-xs text-[#14213D] outline-none transition focus:border-[#09198F] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
+            />
+            {linkError ? (
+              <p className="text-[11px] font-medium text-rose-600 dark:text-rose-400">
+                {linkError}
+              </p>
+            ) : null}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="submit"
+                disabled={isBusy}
+                className="inline-flex min-h-[34px] items-center justify-center rounded-lg bg-[#09198F] px-3 py-1 text-[11.5px] font-bold text-white transition hover:bg-[#071474] disabled:opacity-60"
+              >
+                {isUploading ? "Menyimpan..." : "Simpan tautan"}
+              </button>
+              <button
+                type="button"
+                disabled={isBusy}
+                onClick={() => {
+                  setIsEditingLink(false);
+                  setLinkError(null);
+                  setLinkInput(slot.fileUrl ?? "");
+                }}
+                className="inline-flex min-h-[34px] items-center justify-center rounded-lg border border-[#EAEEF8] bg-white px-3 py-1 text-[11.5px] font-semibold text-[#71809B] transition hover:text-[#14213D] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              >
+                Batal
+              </button>
+            </div>
+          </form>
+        ) : (
+          <p
+            className={cn(
+              "line-clamp-2 text-[12px] leading-relaxed text-[#71809B] dark:text-slate-400",
+              isLinkSlot && isUploaded && "break-all",
+            )}
+          >
+            {isUploaded
+              ? isLinkSlot
+                ? slot.fileUrl
+                : (slot.displayFileName ?? extractFileName(slot.fileUrl))
+              : getDefaultHint(slot.key)}
+          </p>
+        )}
       </div>
 
       {/* Aksi khusus slot Logbook */}
@@ -237,35 +341,65 @@ export function BerkasSlotCard({
                 height={13}
                 className="h-[13px] w-[13px] shrink-0"
               />
-              <span>Terunggah · {formatUploadedDate(slot.uploadedAt)}</span>
+              <span>
+                {isLinkSlot ? "Tersimpan" : "Terunggah"} ·{" "}
+                {formatUploadedDate(slot.uploadedAt)}
+              </span>
             </StatusBadge>
 
             <div className="flex items-center gap-1.5">
               {slot.fileUrl ? (
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPreviewFile({
-                      url: slot.fileUrl!,
-                      title: slot.label,
-                      fileName:
-                        slot.displayFileName ?? extractFileName(slot.fileUrl),
-                    })
-                  }
-                  className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-1 text-[12px] font-bold text-[#0300B7] hover:bg-brand-soft sm:min-h-[36px] sm:px-2.5 dark:text-blue-400 dark:hover:bg-slate-800"
-                >
-                  Lihat
-                </button>
+                isLinkSlot ? (
+                  <a
+                    href={slot.fileUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-3 py-1 text-[12px] font-bold text-[#0300B7] hover:bg-brand-soft sm:min-h-[36px] sm:px-2.5 dark:text-blue-400 dark:hover:bg-slate-800"
+                  >
+                    <span>Buka</span>
+                    <ExternalLink
+                      className="h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreviewFile({
+                        url: slot.fileUrl!,
+                        title: slot.label,
+                        fileName:
+                          slot.displayFileName ?? extractFileName(slot.fileUrl),
+                      })
+                    }
+                    className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-1 text-[12px] font-bold text-[#0300B7] hover:bg-brand-soft sm:min-h-[36px] sm:px-2.5 dark:text-blue-400 dark:hover:bg-slate-800"
+                  >
+                    Lihat
+                  </button>
+                )
               ) : null}
 
               {isEditable ? (
                 <button
                   type="button"
                   disabled={isBusy}
-                  onClick={() => inputRef.current?.click()}
+                  onClick={() => {
+                    if (isLinkSlot) {
+                      setLinkInput(slot.fileUrl ?? "");
+                      setLinkError(null);
+                      setIsEditingLink(true);
+                      return;
+                    }
+                    inputRef.current?.click();
+                  }}
                   className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-1 text-[12px] font-bold text-[#14213D] hover:bg-brand-soft disabled:opacity-60 sm:min-h-[36px] sm:px-2.5 dark:text-slate-100 dark:hover:bg-slate-800"
                 >
-                  {isUploading ? "Mengunggah..." : "Ganti"}
+                  {isUploading
+                    ? isLinkSlot
+                      ? "Menyimpan..."
+                      : "Mengunggah..."
+                    : "Ganti"}
                 </button>
               ) : null}
             </div>
@@ -274,14 +408,24 @@ export function BerkasSlotCard({
           <button
             type="button"
             disabled={!isEditable || isBusy}
-            onClick={() => inputRef.current?.click()}
+            onClick={() => {
+              if (isLinkSlot) {
+                setLinkInput("");
+                setLinkError(null);
+                setIsEditingLink(true);
+                return;
+              }
+              inputRef.current?.click();
+            }}
             className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2 py-1 -ml-2 text-[12.5px] font-bold text-[#0300B7] hover:underline disabled:opacity-50 sm:min-h-[36px] sm:px-1 sm:ml-0 dark:text-blue-400"
           >
             <span>
               {isUploading
-                ? "Mengunggah berkas..."
-                : slot.key === "presentasi"
-                  ? "Pilih video MP4"
+                ? isLinkSlot
+                  ? "Menyimpan tautan..."
+                  : "Mengunggah berkas..."
+                : isLinkSlot
+                  ? "Masukkan tautan"
                   : "Pilih berkas"}
             </span>
             <Image
