@@ -9,7 +9,8 @@ export type UploadCategoryType =
   | "berkas-akhir-video"
   | "logo-instansi"
   | "poster-lowongan"
-  | "dokumen-sk";
+  | "dokumen-sk"
+  | "panduan-berkas";
 
 export type GradeLetterType =
   | "A"

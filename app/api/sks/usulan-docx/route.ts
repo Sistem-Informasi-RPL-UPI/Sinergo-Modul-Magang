@@ -2,6 +2,7 @@ import {
   JenisDokumenSk,
   RoleUser,
   StatusPendataan,
+  type Prisma,
 } from "@prisma/client";
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
@@ -10,11 +11,18 @@ import { prisma } from "@/libs/prisma";
 import { ApiHttpError, handleApiError } from "@/utils/api-error";
 import { buildSkUsulanDocxBuffer } from "@/utils/sk-docx-builder";
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
 const usulanDocxQuerySchema = z.object({
-  jenisSk: z
-    .nativeEnum(JenisDokumenSk)
-    .default(JenisDokumenSk.SK_PENUGASAN),
-  pendataanId: z.string().uuid("ID pendataan tidak sah.").optional(),
+  semesterId: z.string().uuid("ID semester tidak sah.").optional(),
+  startDate: z
+    .string()
+    .regex(ISO_DATE_RE, "Format tanggal mulai harus YYYY-MM-DD.")
+    .optional(),
+  endDate: z
+    .string()
+    .regex(ISO_DATE_RE, "Format tanggal selesai harus YYYY-MM-DD.")
+    .optional(),
   nomorUsulan: z.string().trim().max(100).optional(),
 });
 
@@ -29,26 +37,56 @@ export async function GET(request: NextRequest) {
 
     const sp = request.nextUrl.searchParams;
     const query = usulanDocxQuerySchema.parse({
-      jenisSk: sp.get("jenisSk") ?? undefined,
-      pendataanId: sp.get("pendataanId") || undefined,
+      semesterId: sp.get("semesterId") || undefined,
+      startDate: sp.get("startDate") || undefined,
+      endDate: sp.get("endDate") || undefined,
       nomorUsulan: sp.get("nomorUsulan") || undefined,
     });
 
-    const activeSemester = await prisma.periodeSemester.findFirst({
-      where: { isAktif: true },
-      orderBy: { kodeSemester: "desc" },
-    });
+    if (query.startDate && query.endDate && query.startDate > query.endDate) {
+      throw new ApiHttpError(
+        400,
+        "Tanggal mulai rentang tidak boleh lebih besar dari tanggal selesai.",
+      );
+    }
+
+    const activeSemester = query.semesterId
+      ? await prisma.periodeSemester.findUnique({
+          where: { id: query.semesterId },
+        })
+      : await prisma.periodeSemester.findFirst({
+          where: { isAktif: true },
+          orderBy: { kodeSemester: "desc" },
+        });
+
+    const dateConditions: Prisma.PendataanMagangWhereInput[] = [];
+    if (query.startDate) {
+      const startBound = new Date(`${query.startDate}T00:00:00.000Z`);
+      dateConditions.push({
+        OR: [
+          { verifiedAt: { gte: startBound } },
+          { verifiedAt: null, createdAt: { gte: startBound } },
+        ],
+      });
+    }
+    if (query.endDate) {
+      const endBound = new Date(`${query.endDate}T23:59:59.999Z`);
+      dateConditions.push({
+        OR: [
+          { verifiedAt: { lte: endBound } },
+          { verifiedAt: null, createdAt: { lte: endBound } },
+        ],
+      });
+    }
+
+    const whereClause: Prisma.PendataanMagangWhereInput = {
+      statusPendataan: StatusPendataan.TERVERIFIKASI,
+      ...(activeSemester ? { semesterId: activeSemester.id } : {}),
+      ...(dateConditions.length > 0 ? { AND: dateConditions } : {}),
+    };
 
     const pendataans = await prisma.pendataanMagang.findMany({
-      where: query.pendataanId
-        ? {
-            id: query.pendataanId,
-            statusPendataan: StatusPendataan.TERVERIFIKASI,
-          }
-        : {
-            statusPendataan: StatusPendataan.TERVERIFIKASI,
-            ...(activeSemester ? { semesterId: activeSemester.id } : {}),
-          },
+      where: whereClause,
       include: {
         mahasiswa: {
           include: {
@@ -69,7 +107,7 @@ export async function GET(request: NextRequest) {
     if (pendataans.length === 0) {
       throw new ApiHttpError(
         404,
-        "Belum ada pendataan mahasiswa terverifikasi untuk digenerate menjadi usulan SK (.docx).",
+        "Belum ada pendataan mahasiswa terverifikasi pada rentang tanggal yang dipilih untuk digenerate menjadi SK Dosen Pembimbing UPI (.docx).",
       );
     }
 
@@ -79,14 +117,14 @@ export async function GET(request: NextRequest) {
     });
 
     const buffer = await buildSkUsulanDocxBuffer({
-      jenisSk: query.jenisSk,
+      jenisSk: JenisDokumenSk.SK_PEMBIMBING,
       nomorUsulan: query.nomorUsulan,
       namaSemester:
         pendataans[0]?.semester.namaSemester ??
         activeSemester?.namaSemester ??
         "Ganjil 2026/2027",
-      kaprodiNama: kaprodiUser?.nama ?? "Dr. Iqbal Al-Farisi, M.Kom.",
-      kaprodiNip: kaprodiUser?.nipNim ?? "198204152008121002",
+      kaprodiNama: kaprodiUser?.nama ?? "Mochamad Iqbal Ardimansyah",
+      kaprodiNip: kaprodiUser?.nipNim ?? "920190219910328101",
       students: pendataans.map((p) => ({
         nama: p.mahasiswa.user.nama,
         nim: p.mahasiswa.nim,
@@ -102,11 +140,11 @@ export async function GET(request: NextRequest) {
       })),
     });
 
-    const scopeSuffix =
-      pendataans.length === 1
-        ? pendataans[0].mahasiswa.nim
-        : "REKAP_TERVERIFIKASI";
-    const fileName = `Usulan_${query.jenisSk}_${scopeSuffix}.docx`;
+    const rangeSuffix =
+      query.startDate || query.endDate
+        ? `${query.startDate ?? "awal"}_sd_${query.endDate ?? "akhir"}`
+        : "BATCH_TERVERIFIKASI";
+    const fileName = `Nota_Dinas_SK_Pembimbing_UPI_${rangeSuffix}.docx`;
 
     return new NextResponse(new Uint8Array(buffer), {
       status: 200,

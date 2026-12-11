@@ -155,7 +155,7 @@ export const rekapPendataansQuerySchema = z.object({
     .optional(),
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(50).default(15),
+  limit: z.coerce.number().int().min(1).max(200).default(15),
 });
 
 export const kesesuaianMkItemSchema = z.object({

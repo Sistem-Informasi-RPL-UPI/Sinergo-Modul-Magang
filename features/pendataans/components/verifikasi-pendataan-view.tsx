@@ -59,16 +59,14 @@ const PROGRAM_LABEL_MAP: Record<
 };
 
 export function VerifikasiPendataanView({
-  canApproveSk = true,
+  canApproveSk: _canApproveSk = true,
 }: VerifikasiPendataanViewProps) {
+  void _canApproveSk;
   const [statusFilter, setStatusFilter] = useState<StatusFilter>("ALL");
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [page, setPage] = useState(1);
   const [skModalOpen, setSkModalOpen] = useState(false);
-  const [skTargetPendataanId, setSkTargetPendataanId] = useState<string | null>(
-    null,
-  );
   const [panduanModalOpen, setPanduanModalOpen] = useState(false);
   const { data: panduanData } = usePanduanBerkasQuery();
   const [detailPendataanId, setDetailPendataanId] = useState<string | null>(
@@ -109,15 +107,14 @@ export function VerifikasiPendataanView({
   const items = data?.items ?? [];
   const pagination = data?.pagination;
 
-  const handleOpenSkModal = (targetPendataanId: string | null = null) => {
-    setSkTargetPendataanId(targetPendataanId);
+  const handleOpenSkModal = () => {
     setSkModalOpen(true);
   };
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
+      <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+        <div className="min-w-0">
           <h1 className="font-heading text-[22px] font-medium tracking-tight text-slate-900 sm:text-[26px] md:text-[28px] dark:text-white">
             Verifikasi &amp; Penilaian
           </h1>
@@ -127,7 +124,7 @@ export function VerifikasiPendataanView({
           </p>
         </div>
 
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center xl:shrink-0">
           <button
             type="button"
             onClick={() => setPanduanModalOpen(true)}
@@ -139,7 +136,7 @@ export function VerifikasiPendataanView({
 
           <button
             type="button"
-            onClick={() => handleOpenSkModal(null)}
+            onClick={handleOpenSkModal}
             className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#09198F] px-5 text-xs font-semibold text-white shadow-nav-active transition hover:bg-[#071474]"
           >
             <img
@@ -220,7 +217,7 @@ export function VerifikasiPendataanView({
             />
           </section>
 
-          <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-[24px] border border-brand-border/75 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-col gap-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div>
@@ -356,7 +353,7 @@ export function VerifikasiPendataanView({
                 </ResponsiveTableScroll>
 
                 {pagination && pagination.totalPages > 1 ? (
-                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
+                  <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:text-slate-400">
                     <span>
                       Halaman {pagination.page} dari {pagination.totalPages} (
                       {pagination.totalItems} mahasiswa)
@@ -388,22 +385,15 @@ export function VerifikasiPendataanView({
       )}
 
       <SkAutomationModal
-        key={skTargetPendataanId ?? "sk-modal"}
         isOpen={skModalOpen}
         semesterId={data?.semester.id}
         semesterLabel={data?.semester.namaSemester}
-        initialPendataanId={skTargetPendataanId}
-        canApproveSk={canApproveSk}
-        onClose={() => {
-          setSkModalOpen(false);
-          setSkTargetPendataanId(null);
-        }}
+        onClose={() => setSkModalOpen(false)}
       />
 
       <VerifikasiPendataanDetailModal
         pendataanId={detailPendataanId}
         onClose={() => setDetailPendataanId(null)}
-        onOpenSkForStudent={(targetId) => handleOpenSkModal(targetId)}
         onSuccessMessage={(text) =>
           setFeedback({
             tone: "success",

@@ -2,25 +2,36 @@ import { JenisDokumenSk } from "@prisma/client";
 import { describe, expect, it } from "vitest";
 import { buildSkUsulanDocxBuffer } from "@/utils/sk-docx-builder";
 
-describe("buildSkUsulanDocxBuffer (Unit Test · Generator DOCX Usulan SK)", () => {
-  it("menghasilkan buffer file .docx valid (ZIP signature PK) untuk usulan SK mahasiswa", async () => {
+describe("buildSkUsulanDocxBuffer (Unit Test · Generator DOCX SK Dosen Pembimbing UPI)", () => {
+  it("menghasilkan buffer file .docx valid (ZIP signature PK) untuk Nota Dinas SK Dosen Pembimbing UPI", async () => {
     const buffer = await buildSkUsulanDocxBuffer({
-      jenisSk: JenisDokumenSk.SK_PENUGASAN,
-      nomorUsulan: "120/UN40.C10/PK.01/2026",
+      jenisSk: JenisDokumenSk.SK_PEMBIMBING,
+      nomorUsulan: "B-285/UN40.C1.4.4/KM.07.05/2026",
       namaSemester: "Ganjil 2026/2027",
-      kaprodiNama: "Dr. Iqbal Al-Farisi, M.Kom.",
-      kaprodiNip: "198204152008121002",
+      kaprodiNama: "Mochamad Iqbal Ardimansyah",
+      kaprodiNip: "920190219910328101",
       students: [
         {
-          nama: "Mahasiswa RPL",
-          nim: "2105001",
-          namaInstansi: "PT Telkom Indonesia",
+          nama: "Mahasiswa Pertama",
+          nim: "2308165",
+          namaInstansi: "PT Tri Adi Bersama",
           posisi: "Software Engineer Intern",
           tanggalMulai: "2026-09-01",
           tanggalSelesai: "2026-12-31",
-          dosenPembimbing: "Raditya Muhammad, S.T., M.T.",
+          dosenPembimbing: "Asyifa Imanda Septiana, S.Pd., M.Eng.",
           pembimbingLapangan: "Bapak Arif Budiman",
-          mkKonversiList: ["RL510 (4 SKS)", "KA593 (6 SKS)"],
+          mkKonversiList: ["RL510 (4 SKS)"],
+        },
+        {
+          nama: "Mahasiswa Kedua",
+          nim: "2307519",
+          namaInstansi: "Urbansolv",
+          posisi: "Frontend Intern",
+          tanggalMulai: "2026-09-01",
+          tanggalSelesai: "2026-12-31",
+          dosenPembimbing: "Asyifa Imanda Septiana, S.Pd., M.Eng.",
+          pembimbingLapangan: null,
+          mkKonversiList: [],
         },
       ],
     });

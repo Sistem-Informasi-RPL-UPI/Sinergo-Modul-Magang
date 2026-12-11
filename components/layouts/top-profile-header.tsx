@@ -119,7 +119,7 @@ export function TopProfileHeader({
         <HamburgerMenuIcon />
       </button>
 
-      <div className="ml-auto flex items-center gap-2 md:gap-4">
+      <div className="ml-auto flex min-w-0 items-center gap-2 md:gap-4">
         <button
           type="button"
           onClick={() => setTheme(isDark ? "light" : "dark")}
@@ -151,7 +151,7 @@ export function TopProfileHeader({
           </span>
         </div>
 
-        <div className="flex items-center gap-2 py-0.5 pl-0.5 pr-1 sm:gap-3 sm:pl-1 sm:pr-1.5">
+        <div className="flex min-w-0 items-center gap-2 py-0.5 pl-0.5 pr-1 sm:gap-3 sm:pl-1 sm:pr-1.5">
           <div
             aria-hidden="true"
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-brand-royal to-brand-bright text-[12px] font-bold text-white sm:h-[42px] sm:w-[42px] sm:text-[14px]"
@@ -159,7 +159,7 @@ export function TopProfileHeader({
             {initials}
           </div>
           <div className="hidden min-w-0 text-left sm:block">
-            <span className="block max-w-[190px] truncate text-[13.5px] font-bold leading-tight text-slate-900 dark:text-slate-100 sm:max-w-[280px]">
+            <span className="block max-w-[160px] truncate text-[13.5px] font-bold leading-tight text-slate-900 dark:text-slate-100 md:max-w-[220px] lg:max-w-[280px]">
               {displayName}
             </span>
             <span className="mt-0.5 block text-[11px] font-medium leading-tight text-brand-muted dark:text-slate-400">

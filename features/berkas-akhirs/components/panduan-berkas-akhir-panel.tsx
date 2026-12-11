@@ -19,14 +19,14 @@ import { PanduanCatatanEditModal } from "@/features/berkas-akhirs/components/pan
 import { usePanduanBerkasQuery } from "@/features/berkas-akhirs/hooks/use-berkas-akhirs";
 import { DEFAULT_PANDUAN_BERKAS } from "@/features/berkas-akhirs/schemas/panduan-berkas.schema";
 
-const PEDOMAN_PDF_PATH =
-  "/documents/Versi%20ke-6%20Pedoman%20Laporan%20MBKM%20atau%20P3NK.pdf";
-const PEDOMAN_PDF_NAME = "Versi ke-6 Pedoman Laporan MBKM atau P3NK.pdf";
-
-const CONTOH_PKS_DOCX_PATH = "/documents/Cth.%20PKS%20atau%20MoU.docx";
-const CONTOH_PKS_DOCX_NAME = "Cth. PKS atau MoU.docx";
-
 const URL_SPLIT_REGEX = /(https?:\/\/[^\s)]+)/g;
+
+function isPdfDocument(url: string, fileName: string): boolean {
+  return (
+    url.toLowerCase().includes(".pdf") ||
+    fileName.toLowerCase().endsWith(".pdf")
+  );
+}
 
 function renderNoteWithLinks(text: string) {
   const parts = text.split(URL_SPLIT_REGEX);
@@ -122,150 +122,253 @@ export function PanduanBerkasAkhirPanel({
               Lampiran Dokumen &amp; Template Resmi
             </p>
             <div className="mt-2.5 grid grid-cols-1 gap-4 md:grid-cols-2">
-              {/* Kartu 1: PDF dengan half-preview dokumen */}
-              <div className="group flex flex-col overflow-hidden rounded-2xl border border-[#EAEEF8] bg-white shadow-[0_4px_14px_rgba(20,33,61,0.04)] transition-all hover:border-[#09198F]/30 hover:shadow-[0_10px_24px_rgba(9,25,143,0.08)] dark:border-slate-800 dark:bg-slate-900">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPreviewFile({
-                      url: PEDOMAN_PDF_PATH,
-                      title: PEDOMAN_PDF_NAME,
-                      fileName: PEDOMAN_PDF_NAME,
-                    })
-                  }
-                  aria-label={`Pratinjau ${PEDOMAN_PDF_NAME}`}
-                  className="relative h-[148px] w-full overflow-hidden border-b border-[#EAEEF8] bg-[#F1F5FB] text-left focus:outline-none sm:h-[164px] dark:border-slate-800 dark:bg-slate-800/70"
-                >
-                  <div className="mx-auto mt-3 h-[220px] w-[86%] overflow-hidden rounded-t-xl border border-[#DCE4F5] bg-white shadow-sm transition-transform duration-300 group-hover:-translate-y-1 dark:border-slate-700 dark:bg-slate-950">
-                    <iframe
-                      src={`${PEDOMAN_PDF_PATH}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
-                      title={PEDOMAN_PDF_NAME}
-                      tabIndex={-1}
-                      aria-hidden="true"
-                      className="pointer-events-none h-[280px] w-full border-0 bg-white"
-                    />
-                  </div>
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#F1F5FB] via-[#F1F5FB]/70 to-transparent dark:from-slate-900 dark:via-slate-900/70"
-                  />
-                  <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-rose-200/80 bg-white/95 px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide text-rose-600 shadow-sm backdrop-blur-sm dark:border-rose-900/60 dark:bg-slate-900/90 dark:text-rose-400">
-                    <FileText className="h-3 w-3" aria-hidden="true" />
-                    PDF
-                  </span>
-                </button>
+              {/* Kartu 1: Dokumen Pedoman */}
+              {(() => {
+                const isPedomanPdf = isPdfDocument(
+                  panduan.pedomanUrl,
+                  panduan.pedomanNama,
+                );
+                return (
+                  <div className="group flex flex-col overflow-hidden rounded-2xl border border-[#EAEEF8] bg-white shadow-[0_4px_14px_rgba(20,33,61,0.04)] transition-all hover:border-[#09198F]/30 hover:shadow-[0_10px_24px_rgba(9,25,143,0.08)] dark:border-slate-800 dark:bg-slate-900">
+                    {isPedomanPdf ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewFile({
+                            url: panduan.pedomanUrl,
+                            title: panduan.pedomanNama,
+                            fileName: panduan.pedomanNama,
+                          })
+                        }
+                        aria-label={`Pratinjau ${panduan.pedomanNama}`}
+                        className="relative h-[148px] w-full overflow-hidden border-b border-[#EAEEF8] bg-[#F1F5FB] text-left focus:outline-none sm:h-[164px] dark:border-slate-800 dark:bg-slate-800/70"
+                      >
+                        <div className="mx-auto mt-3 h-[220px] w-[86%] overflow-hidden rounded-t-xl border border-[#DCE4F5] bg-white shadow-sm transition-transform duration-300 group-hover:-translate-y-1 dark:border-slate-700 dark:bg-slate-950">
+                          <iframe
+                            src={`${panduan.pedomanUrl}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+                            title={panduan.pedomanNama}
+                            tabIndex={-1}
+                            aria-hidden="true"
+                            className="pointer-events-none h-[280px] w-full border-0 bg-white"
+                          />
+                        </div>
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#F1F5FB] via-[#F1F5FB]/70 to-transparent dark:from-slate-900 dark:via-slate-900/70"
+                        />
+                        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-rose-200/80 bg-white/95 px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide text-rose-600 shadow-sm backdrop-blur-sm dark:border-rose-900/60 dark:bg-slate-900/90 dark:text-rose-400">
+                          <FileText className="h-3 w-3" aria-hidden="true" />
+                          PDF
+                        </span>
+                      </button>
+                    ) : (
+                      <div className="relative h-[148px] w-full overflow-hidden border-b border-[#EAEEF8] bg-[#EFF3FC] sm:h-[164px] dark:border-slate-800 dark:bg-slate-800/70">
+                        <div
+                          aria-hidden="true"
+                          className="mx-auto mt-3 flex h-[210px] w-[86%] flex-col items-center justify-start rounded-t-xl border border-[#DCE4F5] bg-white px-5 pt-6 text-center shadow-sm transition-transform duration-300 group-hover:-translate-y-1 dark:border-slate-700 dark:bg-slate-950"
+                        >
+                          <FileText className="h-7 w-7 text-[#09198F] dark:text-blue-400" />
+                          <p className="mt-2 line-clamp-2 text-[10px] font-bold text-[#14213D] dark:text-slate-200">
+                            {panduan.pedomanNama}
+                          </p>
+                        </div>
+                        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-blue-200/80 bg-white/95 px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide text-[#09198F] shadow-sm backdrop-blur-sm dark:border-blue-900/60 dark:bg-slate-900/90 dark:text-blue-400">
+                          <FileSpreadsheet className="h-3 w-3" aria-hidden="true" />
+                          DOCX
+                        </span>
+                      </div>
+                    )}
 
-                <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-                  <div className="min-w-0">
-                    <p className="text-[13.5px] font-semibold leading-snug text-[#14213D] dark:text-slate-100">
-                      {PEDOMAN_PDF_NAME}
-                    </p>
-                    <p className="mt-1 text-[12px] text-[#71809B] dark:text-slate-400">
-                      Pedoman Pelaporan MBKM / P3NK · Versi 6.0
-                    </p>
-                  </div>
+                    <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+                      <div className="min-w-0">
+                        <p className="text-[13.5px] font-semibold leading-snug text-[#14213D] dark:text-slate-100">
+                          {panduan.pedomanNama}
+                        </p>
+                        <p className="mt-1 text-[12px] text-[#71809B] dark:text-slate-400">
+                          {panduan.pedomanDeskripsi}
+                        </p>
+                      </div>
 
-                  <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setPreviewFile({
-                          url: PEDOMAN_PDF_PATH,
-                          title: PEDOMAN_PDF_NAME,
-                          fileName: PEDOMAN_PDF_NAME,
-                        })
-                      }
-                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-[#EAEEF8] bg-[#F8FAFF] px-3.5 py-1.5 text-xs font-semibold text-[#14213D] transition hover:border-[#09198F] hover:bg-[#EEF2FF] hover:text-[#09198F] sm:min-h-[36px] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
-                    >
-                      <Eye
-                        className="h-3.5 w-3.5 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>Lihat</span>
-                    </button>
-                    <a
-                      href={PEDOMAN_PDF_PATH}
-                      download={PEDOMAN_PDF_NAME}
-                      className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full bg-[#09198F] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#071474] sm:min-h-[36px]"
-                    >
-                      <Download
-                        className="h-3.5 w-3.5 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>Unduh</span>
-                    </a>
-                  </div>
-                </div>
-              </div>
-
-              {/* Kartu 2: DOCX dengan half-preview lembar dokumen PKS */}
-              <div className="group flex flex-col overflow-hidden rounded-2xl border border-[#EAEEF8] bg-white shadow-[0_4px_14px_rgba(20,33,61,0.04)] transition-all hover:border-[#09198F]/30 hover:shadow-[0_10px_24px_rgba(9,25,143,0.08)] dark:border-slate-800 dark:bg-slate-900">
-                <div className="relative h-[148px] w-full overflow-hidden border-b border-[#EAEEF8] bg-[#EFF3FC] sm:h-[164px] dark:border-slate-800 dark:bg-slate-800/70">
-                  <div
-                    aria-hidden="true"
-                    className="mx-auto mt-3 h-[210px] w-[86%] rounded-t-xl border border-[#DCE4F5] bg-white px-5 pt-4 text-center shadow-sm transition-transform duration-300 group-hover:-translate-y-1 dark:border-slate-700 dark:bg-slate-950"
-                  >
-                    <p className="text-[9.5px] font-bold tracking-wider text-[#14213D] dark:text-slate-200">
-                      PERJANJIAN KERJA SAMA
-                    </p>
-                    <p className="mt-0.5 text-[7.5px] font-semibold uppercase tracking-wide text-[#52607A] dark:text-slate-400">
-                      Program Studi Rekayasa Perangkat Lunak · UPI Cibiru
-                    </p>
-                    <div className="mx-auto my-2 h-px w-16 bg-[#DCE4F5] dark:bg-slate-800" />
-                    <div className="space-y-1.5 text-left text-[7.5px] leading-relaxed text-[#71809B] dark:text-slate-400">
-                      <p>
-                        <span className="font-semibold text-[#14213D] dark:text-slate-300">
-                          PIHAK KESATU:
-                        </span>{" "}
-                        Direktur Kampus UPI di Cibiru
-                      </p>
-                      <p>
-                        <span className="font-semibold text-[#14213D] dark:text-slate-300">
-                          PIHAK KEDUA:
-                        </span>{" "}
-                        [Nama Pimpinan &amp; Instansi Mitra]
-                      </p>
-                      <p className="pt-0.5 text-[7px] text-[#94A3B8]">
-                        Pasal 1 Maksud &amp; Tujuan · Pasal 2 Ruang Lingkup ·
-                        Pasal 3 Jangka Waktu...
-                      </p>
+                      <div
+                        className={
+                          isPedomanPdf
+                            ? "grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end"
+                            : "flex sm:justify-end"
+                        }
+                      >
+                        {isPedomanPdf ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewFile({
+                                url: panduan.pedomanUrl,
+                                title: panduan.pedomanNama,
+                                fileName: panduan.pedomanNama,
+                              })
+                            }
+                            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-[#EAEEF8] bg-[#F8FAFF] px-3.5 py-1.5 text-xs font-semibold text-[#14213D] transition hover:border-[#09198F] hover:bg-[#EEF2FF] hover:text-[#09198F] sm:min-h-[36px] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                          >
+                            <Eye
+                              className="h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>Lihat</span>
+                          </button>
+                        ) : null}
+                        <a
+                          href={panduan.pedomanUrl}
+                          download={panduan.pedomanNama}
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full bg-[#09198F] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#071474] sm:min-h-[36px]"
+                        >
+                          <Download
+                            className="h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>Unduh</span>
+                        </a>
+                      </div>
                     </div>
                   </div>
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#EFF3FC] via-[#EFF3FC]/75 to-transparent dark:from-slate-900 dark:via-slate-900/75"
-                  />
-                  <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-blue-200/80 bg-white/95 px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide text-[#09198F] shadow-sm backdrop-blur-sm dark:border-blue-900/60 dark:bg-slate-900/90 dark:text-blue-400">
-                    <FileSpreadsheet className="h-3 w-3" aria-hidden="true" />
-                    DOCX
-                  </span>
-                </div>
+                );
+              })()}
 
-                <div className="flex flex-1 flex-col justify-between gap-3 p-4">
-                  <div className="min-w-0">
-                    <p className="text-[13.5px] font-semibold leading-snug text-[#14213D] dark:text-slate-100">
-                      {CONTOH_PKS_DOCX_NAME}
-                    </p>
-                    <p className="mt-1 text-[12px] text-[#71809B] dark:text-slate-400">
-                      Contoh Template Perjanjian Kerja Sama / MoU
-                    </p>
-                  </div>
+              {/* Kartu 2: Contoh Template PKS / MoU (DOCX atau PDF) */}
+              {(() => {
+                const isContohPksPdf = isPdfDocument(
+                  panduan.contohPksUrl,
+                  panduan.contohPksNama,
+                );
+                return (
+                  <div className="group flex flex-col overflow-hidden rounded-2xl border border-[#EAEEF8] bg-white shadow-[0_4px_14px_rgba(20,33,61,0.04)] transition-all hover:border-[#09198F]/30 hover:shadow-[0_10px_24px_rgba(9,25,143,0.08)] dark:border-slate-800 dark:bg-slate-900">
+                    {isContohPksPdf ? (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setPreviewFile({
+                            url: panduan.contohPksUrl,
+                            title: panduan.contohPksNama,
+                            fileName: panduan.contohPksNama,
+                          })
+                        }
+                        aria-label={`Pratinjau ${panduan.contohPksNama}`}
+                        className="relative h-[148px] w-full overflow-hidden border-b border-[#EAEEF8] bg-[#F1F5FB] text-left focus:outline-none sm:h-[164px] dark:border-slate-800 dark:bg-slate-800/70"
+                      >
+                        <div className="mx-auto mt-3 h-[220px] w-[86%] overflow-hidden rounded-t-xl border border-[#DCE4F5] bg-white shadow-sm transition-transform duration-300 group-hover:-translate-y-1 dark:border-slate-700 dark:bg-slate-950">
+                          <iframe
+                            src={`${panduan.contohPksUrl}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
+                            title={panduan.contohPksNama}
+                            tabIndex={-1}
+                            aria-hidden="true"
+                            className="pointer-events-none h-[280px] w-full border-0 bg-white"
+                          />
+                        </div>
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#F1F5FB] via-[#F1F5FB]/70 to-transparent dark:from-slate-900 dark:via-slate-900/70"
+                        />
+                        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-rose-200/80 bg-white/95 px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide text-rose-600 shadow-sm backdrop-blur-sm dark:border-rose-900/60 dark:bg-slate-900/90 dark:text-rose-400">
+                          <FileText className="h-3 w-3" aria-hidden="true" />
+                          PDF
+                        </span>
+                      </button>
+                    ) : (
+                      <div className="relative h-[148px] w-full overflow-hidden border-b border-[#EAEEF8] bg-[#EFF3FC] sm:h-[164px] dark:border-slate-800 dark:bg-slate-800/70">
+                        <div
+                          aria-hidden="true"
+                          className="mx-auto mt-3 h-[210px] w-[86%] rounded-t-xl border border-[#DCE4F5] bg-white px-5 pt-4 text-center shadow-sm transition-transform duration-300 group-hover:-translate-y-1 dark:border-slate-700 dark:bg-slate-950"
+                        >
+                          <p className="text-[9.5px] font-bold tracking-wider text-[#14213D] dark:text-slate-200">
+                            PERJANJIAN KERJA SAMA
+                          </p>
+                          <p className="mt-0.5 text-[7.5px] font-semibold uppercase tracking-wide text-[#52607A] dark:text-slate-400">
+                            Program Studi Rekayasa Perangkat Lunak · UPI Cibiru
+                          </p>
+                          <div className="mx-auto my-2 h-px w-16 bg-[#DCE4F5] dark:bg-slate-800" />
+                          <div className="space-y-1.5 text-left text-[7.5px] leading-relaxed text-[#71809B] dark:text-slate-400">
+                            <p>
+                              <span className="font-semibold text-[#14213D] dark:text-slate-300">
+                                PIHAK KESATU:
+                              </span>{" "}
+                              Direktur Kampus UPI di Cibiru
+                            </p>
+                            <p>
+                              <span className="font-semibold text-[#14213D] dark:text-slate-300">
+                                PIHAK KEDUA:
+                              </span>{" "}
+                              [Nama Pimpinan &amp; Instansi Mitra]
+                            </p>
+                            <p className="pt-0.5 text-[7px] text-[#94A3B8]">
+                              Pasal 1 Maksud &amp; Tujuan · Pasal 2 Ruang
+                              Lingkup · Pasal 3 Jangka Waktu...
+                            </p>
+                          </div>
+                        </div>
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#EFF3FC] via-[#EFF3FC]/75 to-transparent dark:from-slate-900 dark:via-slate-900/75"
+                        />
+                        <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full border border-blue-200/80 bg-white/95 px-2.5 py-0.5 text-[10.5px] font-bold tracking-wide text-[#09198F] shadow-sm backdrop-blur-sm dark:border-blue-900/60 dark:bg-slate-900/90 dark:text-blue-400">
+                          <FileSpreadsheet
+                            className="h-3 w-3"
+                            aria-hidden="true"
+                          />
+                          DOCX
+                        </span>
+                      </div>
+                    )}
 
-                  <div className="flex sm:justify-end">
-                    <a
-                      href={CONTOH_PKS_DOCX_PATH}
-                      download={CONTOH_PKS_DOCX_NAME}
-                      className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full bg-[#09198F] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#071474] sm:min-h-[36px] sm:w-auto"
-                    >
-                      <Download
-                        className="h-3.5 w-3.5 shrink-0"
-                        aria-hidden="true"
-                      />
-                      <span>Unduh</span>
-                    </a>
+                    <div className="flex flex-1 flex-col justify-between gap-3 p-4">
+                      <div className="min-w-0">
+                        <p className="text-[13.5px] font-semibold leading-snug text-[#14213D] dark:text-slate-100">
+                          {panduan.contohPksNama}
+                        </p>
+                        <p className="mt-1 text-[12px] text-[#71809B] dark:text-slate-400">
+                          {panduan.contohPksDeskripsi}
+                        </p>
+                      </div>
+
+                      <div
+                        className={
+                          isContohPksPdf
+                            ? "grid grid-cols-2 gap-2 sm:flex sm:items-center sm:justify-end"
+                            : "flex sm:justify-end"
+                        }
+                      >
+                        {isContohPksPdf ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setPreviewFile({
+                                url: panduan.contohPksUrl,
+                                title: panduan.contohPksNama,
+                                fileName: panduan.contohPksNama,
+                              })
+                            }
+                            className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-[#EAEEF8] bg-[#F8FAFF] px-3.5 py-1.5 text-xs font-semibold text-[#14213D] transition hover:border-[#09198F] hover:bg-[#EEF2FF] hover:text-[#09198F] sm:min-h-[36px] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                          >
+                            <Eye
+                              className="h-3.5 w-3.5 shrink-0"
+                              aria-hidden="true"
+                            />
+                            <span>Lihat</span>
+                          </button>
+                        ) : null}
+                        <a
+                          href={panduan.contohPksUrl}
+                          download={panduan.contohPksNama}
+                          className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full bg-[#09198F] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#071474] sm:min-h-[36px] sm:w-auto"
+                        >
+                          <Download
+                            className="h-3.5 w-3.5 shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span>Unduh</span>
+                        </a>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
+                );
+              })()}
             </div>
           </div>
 

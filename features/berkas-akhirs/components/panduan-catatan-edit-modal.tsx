@@ -1,12 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { FileText, Plus, RotateCcw, Trash2, Upload } from "lucide-react";
 import { CloseCrossIcon } from "@/components/layouts/nav-icons";
 import { ModalPortal } from "@/components/uis/modal-portal";
 import { useUpdatePanduanBerkasMutation } from "@/features/berkas-akhirs/hooks/use-berkas-akhirs";
-import type { PanduanBerkasDto } from "@/features/berkas-akhirs/schemas/panduan-berkas.schema";
+import {
+  DEFAULT_PANDUAN_BERKAS,
+  type PanduanBerkasDto,
+} from "@/features/berkas-akhirs/schemas/panduan-berkas.schema";
+import { useUploadFileMutation } from "@/features/uploads/hooks/use-upload-file";
 import { getApiErrorMessage } from "@/libs/axios";
+
+const MAX_PANDUAN_BYTES = 15 * 1024 * 1024;
 
 interface PanduanCatatanEditModalProps {
   isOpen: boolean;
@@ -22,6 +28,9 @@ export function PanduanCatatanEditModal({
   onSaved,
 }: PanduanCatatanEditModalProps) {
   const updateMutation = useUpdatePanduanBerkasMutation();
+  const uploadMutation = useUploadFileMutation();
+  const pedomanInputRef = useRef<HTMLInputElement | null>(null);
+  const contohPksInputRef = useRef<HTMLInputElement | null>(null);
 
   const [judulTranskrip, setJudulTranskrip] = useState(
     initialData.judulTranskrip,
@@ -33,6 +42,19 @@ export function PanduanCatatanEditModal({
   const [catatanPks, setCatatanPks] = useState<string[]>(
     initialData.catatanPks,
   );
+  const [pedomanUrl, setPedomanUrl] = useState(initialData.pedomanUrl);
+  const [pedomanNama, setPedomanNama] = useState(initialData.pedomanNama);
+  const [pedomanDeskripsi, setPedomanDeskripsi] = useState(
+    initialData.pedomanDeskripsi,
+  );
+  const [contohPksUrl, setContohPksUrl] = useState(initialData.contohPksUrl);
+  const [contohPksNama, setContohPksNama] = useState(initialData.contohPksNama);
+  const [contohPksDeskripsi, setContohPksDeskripsi] = useState(
+    initialData.contohPksDeskripsi,
+  );
+  const [uploadingSlot, setUploadingSlot] = useState<
+    "pedoman" | "contohPks" | null
+  >(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
@@ -52,6 +74,56 @@ export function PanduanCatatanEditModal({
     return null;
   }
 
+  const handleUploadPanduanFile = async (
+    slot: "pedoman" | "contohPks",
+    event: ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+    setErrorMsg(null);
+
+    const lower = file.name.toLowerCase();
+    const isAllowedExt = lower.endsWith(".pdf") || lower.endsWith(".docx");
+    const isAllowedMime =
+      file.type === "application/pdf" ||
+      file.type ===
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+      isAllowedExt;
+
+    if (!isAllowedExt || !isAllowedMime) {
+      setErrorMsg("File panduan wajib berformat PDF (.pdf) atau Word (.docx).");
+      return;
+    }
+    if (file.size > MAX_PANDUAN_BYTES) {
+      setErrorMsg("Ukuran file panduan maksimal 15 MB.");
+      return;
+    }
+
+    setUploadingSlot(slot);
+    try {
+      const uploaded = await uploadMutation.mutateAsync({
+        file,
+        category: "panduan-berkas",
+      });
+      if (slot === "pedoman") {
+        setPedomanUrl(uploaded.fileUrl);
+        setPedomanNama(uploaded.originalName);
+      } else {
+        setContohPksUrl(uploaded.fileUrl);
+        setContohPksNama(uploaded.originalName);
+      }
+    } catch (err) {
+      setErrorMsg(
+        getApiErrorMessage(err, "Gagal mengunggah file panduan berkas akhir."),
+      );
+    } finally {
+      setUploadingSlot(null);
+    }
+  };
+
   const handleSave = async () => {
     setErrorMsg(null);
     const cleanedTranskrip = catatanTranskrip
@@ -67,6 +139,19 @@ export function PanduanCatatanEditModal({
       setErrorMsg("Masing-masing kartu wajib memiliki minimal 1 poin catatan.");
       return;
     }
+    if (pedomanNama.trim().length < 3 || contohPksNama.trim().length < 3) {
+      setErrorMsg("Nama kedua dokumen lampiran panduan minimal 3 karakter.");
+      return;
+    }
+    if (
+      pedomanDeskripsi.trim().length < 3 ||
+      contohPksDeskripsi.trim().length < 3
+    ) {
+      setErrorMsg(
+        "Deskripsi kedua dokumen lampiran panduan minimal 3 karakter.",
+      );
+      return;
+    }
 
     try {
       await updateMutation.mutateAsync({
@@ -74,6 +159,12 @@ export function PanduanCatatanEditModal({
         catatanTranskrip: cleanedTranskrip,
         judulPks: judulPks.trim(),
         catatanPks: cleanedPks,
+        pedomanUrl,
+        pedomanNama: pedomanNama.trim(),
+        pedomanDeskripsi: pedomanDeskripsi.trim(),
+        contohPksUrl,
+        contohPksNama: contohPksNama.trim(),
+        contohPksDeskripsi: contohPksDeskripsi.trim(),
       });
       onSaved?.();
       onClose();
@@ -132,6 +223,189 @@ export function PanduanCatatanEditModal({
                 {errorMsg}
               </div>
             ) : null}
+
+            {/* Lampiran 2 File Panduan Resmi */}
+            <div className="space-y-3 rounded-2xl border border-[#EAEEF8] bg-[#F8FAFF]/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
+              <div>
+                <h3 className="text-xs font-bold text-[#14213D] dark:text-slate-100">
+                  Lampiran 2 Dokumen Panduan (PDF / DOCX, maks. 15 MB)
+                </h3>
+                <p className="mt-0.5 text-[11px] text-[#71809B] dark:text-slate-400">
+                  Unggah file baru untuk mengganti dokumen pedoman atau contoh
+                  template yang tampil di halaman mahasiswa.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {/* Dokumen 1: Pedoman */}
+                <div className="space-y-2.5 rounded-xl border border-[#EAEEF8] bg-white p-3.5 dark:border-slate-700/80 dark:bg-slate-900">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#14213D] dark:text-slate-100">
+                      <FileText
+                        className="h-3.5 w-3.5 text-[#09198F] dark:text-blue-400"
+                        aria-hidden="true"
+                      />
+                      Dokumen Panduan 1
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPedomanUrl(DEFAULT_PANDUAN_BERKAS.pedomanUrl);
+                        setPedomanNama(DEFAULT_PANDUAN_BERKAS.pedomanNama);
+                        setPedomanDeskripsi(
+                          DEFAULT_PANDUAN_BERKAS.pedomanDeskripsi,
+                        );
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#09198F] dark:text-slate-400 dark:hover:text-blue-400"
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      <span>Bawaan</span>
+                    </button>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="pedoman-nama-input"
+                      className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300"
+                    >
+                      Nama Dokumen
+                    </label>
+                    <input
+                      id="pedoman-nama-input"
+                      type="text"
+                      value={pedomanNama}
+                      onChange={(e) => setPedomanNama(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-[#EAEEF8] bg-white px-3 py-1.5 text-xs text-[#14213D] outline-none focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="pedoman-desc-input"
+                      className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300"
+                    >
+                      Deskripsi Singkat
+                    </label>
+                    <input
+                      id="pedoman-desc-input"
+                      type="text"
+                      value={pedomanDeskripsi}
+                      onChange={(e) => setPedomanDeskripsi(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-[#EAEEF8] bg-white px-3 py-1.5 text-xs text-[#14213D] outline-none focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    />
+                  </div>
+
+                  <div className="pt-1">
+                    <input
+                      ref={pedomanInputRef}
+                      type="file"
+                      accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      onChange={(e) => {
+                        void handleUploadPanduanFile("pedoman", e);
+                      }}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingSlot !== null}
+                      onClick={() => pedomanInputRef.current?.click()}
+                      className="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-full border border-[#09198F] bg-[#EEF2FF]/60 px-3 text-xs font-semibold text-[#09198F] transition hover:bg-[#DFE6FF] disabled:opacity-60 dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300"
+                    >
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {uploadingSlot === "pedoman"
+                          ? "Mengunggah..."
+                          : "Ganti File Panduan 1"}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Dokumen 2: Contoh PKS */}
+                <div className="space-y-2.5 rounded-xl border border-[#EAEEF8] bg-white p-3.5 dark:border-slate-700/80 dark:bg-slate-900">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#14213D] dark:text-slate-100">
+                      <FileText
+                        className="h-3.5 w-3.5 text-[#09198F] dark:text-blue-400"
+                        aria-hidden="true"
+                      />
+                      Dokumen Panduan 2
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setContohPksUrl(DEFAULT_PANDUAN_BERKAS.contohPksUrl);
+                        setContohPksNama(DEFAULT_PANDUAN_BERKAS.contohPksNama);
+                        setContohPksDeskripsi(
+                          DEFAULT_PANDUAN_BERKAS.contohPksDeskripsi,
+                        );
+                      }}
+                      className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 hover:text-[#09198F] dark:text-slate-400 dark:hover:text-blue-400"
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      <span>Bawaan</span>
+                    </button>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contoh-pks-nama-input"
+                      className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300"
+                    >
+                      Nama Dokumen
+                    </label>
+                    <input
+                      id="contoh-pks-nama-input"
+                      type="text"
+                      value={contohPksNama}
+                      onChange={(e) => setContohPksNama(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-[#EAEEF8] bg-white px-3 py-1.5 text-xs text-[#14213D] outline-none focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="contoh-pks-desc-input"
+                      className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300"
+                    >
+                      Deskripsi Singkat
+                    </label>
+                    <input
+                      id="contoh-pks-desc-input"
+                      type="text"
+                      value={contohPksDeskripsi}
+                      onChange={(e) => setContohPksDeskripsi(e.target.value)}
+                      className="mt-1 w-full rounded-lg border border-[#EAEEF8] bg-white px-3 py-1.5 text-xs text-[#14213D] outline-none focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
+                    />
+                  </div>
+
+                  <div className="pt-1">
+                    <input
+                      ref={contohPksInputRef}
+                      type="file"
+                      accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                      onChange={(e) => {
+                        void handleUploadPanduanFile("contohPks", e);
+                      }}
+                      className="hidden"
+                    />
+                    <button
+                      type="button"
+                      disabled={uploadingSlot !== null}
+                      onClick={() => contohPksInputRef.current?.click()}
+                      className="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-full border border-[#09198F] bg-[#EEF2FF]/60 px-3 text-xs font-semibold text-[#09198F] transition hover:bg-[#DFE6FF] disabled:opacity-60 dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300"
+                    >
+                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>
+                        {uploadingSlot === "contohPks"
+                          ? "Mengunggah..."
+                          : "Ganti File Panduan 2"}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
 
             {/* Kartu 1: Transkrip Nilai */}
             <div className="space-y-3 rounded-2xl border border-[#EAEEF8] bg-[#F8FAFF]/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
@@ -278,7 +552,7 @@ export function PanduanCatatanEditModal({
             </button>
             <button
               type="button"
-              disabled={updateMutation.isPending}
+              disabled={updateMutation.isPending || uploadingSlot !== null}
               onClick={() => {
                 void handleSave();
               }}

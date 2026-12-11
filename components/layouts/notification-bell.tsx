@@ -13,7 +13,15 @@ import {
   X,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+} from "react";
 import type { NotificationItemDto } from "@/app/api/notifications/route";
 import { ModalPortal } from "@/components/uis/modal-portal";
 import { apiClient } from "@/libs/axios";
@@ -144,6 +152,23 @@ export function NotificationBell() {
     getReadIdsServerSnapshot,
   );
   const containerRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  const [popoverPos, setPopoverPos] = useState<{ top: number; right: number }>({
+    top: 64,
+    right: 16,
+  });
+
+  const updatePopoverPosition = useCallback(() => {
+    const rect = buttonRef.current?.getBoundingClientRect();
+    if (!rect) {
+      return;
+    }
+    setPopoverPos({
+      top: Math.round(rect.bottom + 10),
+      right: Math.max(12, Math.round(window.innerWidth - rect.right)),
+    });
+  }, []);
 
   const persistReadIds = (nextIds: string[]) => {
     saveReadIds(nextIds);
@@ -166,10 +191,14 @@ export function NotificationBell() {
     if (!open) {
       return;
     }
+    updatePopoverPosition();
+
     const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as Node;
       if (
         containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
+        !containerRef.current.contains(target) &&
+        (!popoverRef.current || !popoverRef.current.contains(target))
       ) {
         setOpen(false);
       }
@@ -179,13 +208,22 @@ export function NotificationBell() {
         setOpen(false);
       }
     };
+    window.addEventListener("resize", updatePopoverPosition, { passive: true });
+    window.addEventListener("scroll", updatePopoverPosition, {
+      passive: true,
+      capture: true,
+    });
     document.addEventListener("mousedown", handleClickOutside);
     window.addEventListener("keydown", handleKeyDown);
     return () => {
+      window.removeEventListener("resize", updatePopoverPosition);
+      window.removeEventListener("scroll", updatePopoverPosition, {
+        capture: true,
+      });
       document.removeEventListener("mousedown", handleClickOutside);
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [open]);
+  }, [open, updatePopoverPosition]);
 
   const items = useMemo(() => data?.items ?? [], [data?.items]);
   const readIdSet = useMemo(() => new Set(readIds), [readIds]);
@@ -267,8 +305,14 @@ export function NotificationBell() {
   return (
     <div ref={containerRef} className="sm:relative">
       <button
+        ref={buttonRef}
         type="button"
-        onClick={() => setOpen((prev) => !prev)}
+        onClick={() => {
+          if (!open) {
+            updatePopoverPosition();
+          }
+          setOpen((prev) => !prev);
+        }}
         aria-label={
           badgeCount > 0
             ? `Notifikasi, ${badgeCount} belum dibaca`
@@ -302,17 +346,20 @@ export function NotificationBell() {
           <div
             aria-hidden="true"
             onClick={() => setOpen(false)}
-            className="fixed inset-0 z-30 bg-slate-950/35 backdrop-blur-[2px] transition-opacity duration-200 sm:hidden"
+            className="fixed inset-0 z-[65] bg-slate-950/35 backdrop-blur-[2px] transition-opacity duration-200 sm:hidden"
           />
-        </ModalPortal>
-      ) : null}
-
-      {open ? (
-        <div
-          role="dialog"
-          aria-label="Panel notifikasi"
-          className="popover-enter absolute inset-x-0 top-full z-50 mt-2 flex max-h-[calc(100dvh-5.5rem)] w-auto flex-col overflow-hidden rounded-[22px] border border-slate-200/90 bg-white shadow-[0_24px_56px_rgba(15,23,42,0.22)] dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-slate-950/80 sm:inset-x-auto sm:right-0 sm:top-auto sm:mt-3 sm:max-h-none sm:w-[400px] sm:max-w-[calc(100vw-2rem)] sm:border-slate-200/80 sm:shadow-[0_20px_50px_rgba(15,23,42,0.14)]"
-        >
+          <div
+            ref={popoverRef}
+            role="dialog"
+            aria-label="Panel notifikasi"
+            style={
+              {
+                top: `${popoverPos.top}px`,
+                "--notif-right": `${popoverPos.right}px`,
+              } as CSSProperties
+            }
+            className="popover-enter fixed left-3 right-3 z-[70] flex max-h-[calc(100dvh-5.5rem)] w-auto flex-col overflow-hidden rounded-[22px] border border-slate-200/90 bg-white shadow-[0_24px_56px_rgba(15,23,42,0.22)] dark:border-slate-700/80 dark:bg-slate-900 dark:shadow-slate-950/80 sm:left-auto sm:right-[var(--notif-right)] sm:max-h-[calc(100dvh-6rem)] sm:w-[400px] sm:max-w-[calc(100vw-2rem)] sm:border-slate-200/80 sm:shadow-[0_20px_50px_rgba(15,23,42,0.14)]"
+          >
           <div className="shrink-0 border-b border-slate-100 bg-slate-50/60 px-3.5 pb-3 pt-3.5 dark:border-slate-800 dark:bg-slate-900/80 sm:px-4 sm:pt-4">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
@@ -515,6 +562,7 @@ export function NotificationBell() {
             </div>
           ) : null}
         </div>
+        </ModalPortal>
       ) : null}
     </div>
   );

@@ -68,6 +68,15 @@ const CATEGORY_RULES: Record<UploadCategoryType, CategoryRule> = {
     allowedRoles: ["ADMIN", "KAPRODI"],
     label: "Dokumen Surat Keputusan (SK) Kampus",
   },
+  "panduan-berkas": {
+    maxBytes: 15 * 1024 * 1024,
+    allowedMimes: [
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ],
+    allowedRoles: ["ADMIN", "KAPRODI"],
+    label: "Dokumen Panduan Berkas Akhir",
+  },
 };
 
 const MIME_TO_EXT: Record<SupportedMimeType, string> = {

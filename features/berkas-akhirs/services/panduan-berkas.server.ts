@@ -1,5 +1,6 @@
 import {
   DEFAULT_PANDUAN_BERKAS,
+  isSafePanduanFileUrl,
   type PanduanBerkasDto,
   type UpdatePanduanBerkasInput,
 } from "@/features/berkas-akhirs/schemas/panduan-berkas.schema";
@@ -47,6 +48,23 @@ export async function getPanduanBerkasConfig(): Promise<PanduanBerkasDto> {
       row.catatanPksJson,
       DEFAULT_PANDUAN_BERKAS.catatanPks,
     ),
+    pedomanUrl:
+      row.pedomanUrl && isSafePanduanFileUrl(row.pedomanUrl)
+        ? row.pedomanUrl
+        : DEFAULT_PANDUAN_BERKAS.pedomanUrl,
+    pedomanNama:
+      row.pedomanNama?.trim() || DEFAULT_PANDUAN_BERKAS.pedomanNama,
+    pedomanDeskripsi:
+      row.pedomanDeskripsi?.trim() || DEFAULT_PANDUAN_BERKAS.pedomanDeskripsi,
+    contohPksUrl:
+      row.contohPksUrl && isSafePanduanFileUrl(row.contohPksUrl)
+        ? row.contohPksUrl
+        : DEFAULT_PANDUAN_BERKAS.contohPksUrl,
+    contohPksNama:
+      row.contohPksNama?.trim() || DEFAULT_PANDUAN_BERKAS.contohPksNama,
+    contohPksDeskripsi:
+      row.contohPksDeskripsi?.trim() ||
+      DEFAULT_PANDUAN_BERKAS.contohPksDeskripsi,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -62,6 +80,31 @@ export async function updatePanduanBerkasConfig(
     );
   }
 
+  const nextPedomanUrl =
+    input.pedomanUrl ?? DEFAULT_PANDUAN_BERKAS.pedomanUrl;
+  const nextContohPksUrl =
+    input.contohPksUrl ?? DEFAULT_PANDUAN_BERKAS.contohPksUrl;
+
+  if (
+    !isSafePanduanFileUrl(nextPedomanUrl) ||
+    !isSafePanduanFileUrl(nextContohPksUrl)
+  ) {
+    throw new ApiHttpError(
+      400,
+      "URL berkas panduan tidak valid atau tidak diizinkan.",
+    );
+  }
+
+  const nextPedomanNama =
+    input.pedomanNama?.trim() || DEFAULT_PANDUAN_BERKAS.pedomanNama;
+  const nextPedomanDeskripsi =
+    input.pedomanDeskripsi?.trim() || DEFAULT_PANDUAN_BERKAS.pedomanDeskripsi;
+  const nextContohPksNama =
+    input.contohPksNama?.trim() || DEFAULT_PANDUAN_BERKAS.contohPksNama;
+  const nextContohPksDeskripsi =
+    input.contohPksDeskripsi?.trim() ||
+    DEFAULT_PANDUAN_BERKAS.contohPksDeskripsi;
+
   const saved = await prisma.panduanBerkasConfig.upsert({
     where: { kode: PANDUAN_CONFIG_KODE },
     update: {
@@ -69,6 +112,12 @@ export async function updatePanduanBerkasConfig(
       catatanTranskripJson: JSON.stringify(input.catatanTranskrip),
       judulPks: input.judulPks,
       catatanPksJson: JSON.stringify(input.catatanPks),
+      pedomanUrl: nextPedomanUrl,
+      pedomanNama: nextPedomanNama,
+      pedomanDeskripsi: nextPedomanDeskripsi,
+      contohPksUrl: nextContohPksUrl,
+      contohPksNama: nextContohPksNama,
+      contohPksDeskripsi: nextContohPksDeskripsi,
       updatedByUserId: context.user.id,
     },
     create: {
@@ -77,6 +126,12 @@ export async function updatePanduanBerkasConfig(
       catatanTranskripJson: JSON.stringify(input.catatanTranskrip),
       judulPks: input.judulPks,
       catatanPksJson: JSON.stringify(input.catatanPks),
+      pedomanUrl: nextPedomanUrl,
+      pedomanNama: nextPedomanNama,
+      pedomanDeskripsi: nextPedomanDeskripsi,
+      contohPksUrl: nextContohPksUrl,
+      contohPksNama: nextContohPksNama,
+      contohPksDeskripsi: nextContohPksDeskripsi,
       updatedByUserId: context.user.id,
     },
   });
@@ -89,6 +144,12 @@ export async function updatePanduanBerkasConfig(
     ),
     judulPks: saved.judulPks,
     catatanPks: parseNotesJson(saved.catatanPksJson, input.catatanPks),
+    pedomanUrl: saved.pedomanUrl ?? nextPedomanUrl,
+    pedomanNama: saved.pedomanNama ?? nextPedomanNama,
+    pedomanDeskripsi: saved.pedomanDeskripsi ?? nextPedomanDeskripsi,
+    contohPksUrl: saved.contohPksUrl ?? nextContohPksUrl,
+    contohPksNama: saved.contohPksNama ?? nextContohPksNama,
+    contohPksDeskripsi: saved.contohPksDeskripsi ?? nextContohPksDeskripsi,
     updatedAt: saved.updatedAt.toISOString(),
   };
 }

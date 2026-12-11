@@ -435,6 +435,12 @@ model PanduanBerkasConfig {
   catatanTranskripJson String   @map("catatan_transkrip_json") @db.Text
   judulPks             String   @map("judul_pks") @db.VarChar(200)
   catatanPksJson       String   @map("catatan_pks_json") @db.Text
+  pedomanUrl           String?  @map("pedoman_url") @db.VarChar(500)
+  pedomanNama          String?  @map("pedoman_nama") @db.VarChar(200)
+  pedomanDeskripsi     String?  @map("pedoman_deskripsi") @db.VarChar(300)
+  contohPksUrl         String?  @map("contoh_pks_url") @db.VarChar(500)
+  contohPksNama        String?  @map("contoh_pks_nama") @db.VarChar(200)
+  contohPksDeskripsi   String?  @map("contoh_pks_deskripsi") @db.VarChar(300)
   updatedByUserId      String?  @map("updated_by_user_id") @db.Char(36)
   createdAt            DateTime @default(now()) @map("created_at")
   updatedAt            DateTime @updatedAt @map("updated_at")
