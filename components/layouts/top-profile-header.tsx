@@ -91,16 +91,24 @@ export function TopProfileHeader({
   const formattedIdentity = formatRoleIdentity(role, rawIdentity);
 
   return (
-    <header
-      className={cn(
-        "sticky top-2 z-40 mx-5 mt-2 flex items-center justify-between rounded-2xl border py-2 transition-all duration-300 md:top-4 md:mx-6 md:mt-4 md:py-3",
-        isScrolled
-          ? isDark
-            ? "border-slate-800/70 bg-slate-900/80 px-3 shadow-sm backdrop-blur-md md:px-5"
-            : "border-slate-200/50 bg-white/80 px-3 shadow-sm backdrop-blur-md md:px-5"
-          : "border-transparent bg-transparent px-0 shadow-none",
-      )}
-    >
+    <div className="sticky top-0 z-40 px-5 pt-2 md:px-6 md:pt-4">
+      <div
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-x-0 -bottom-3 top-0 bg-gradient-to-b from-slate-50 from-35% via-slate-50/85 via-65% to-transparent transition-opacity duration-300 dark:from-slate-950 dark:via-slate-950/85",
+          isScrolled ? "opacity-100" : "opacity-0",
+        )}
+      />
+      <header
+        className={cn(
+          "relative flex items-center justify-between rounded-2xl border py-2 transition-all duration-300 md:py-3",
+          isScrolled
+            ? isDark
+              ? "border-slate-800/70 bg-slate-900/85 px-3 shadow-sm backdrop-blur-md md:px-5"
+              : "border-slate-200/70 bg-white/85 px-3 shadow-sm backdrop-blur-md md:px-5"
+            : "border-transparent bg-transparent px-0 shadow-none",
+        )}
+      >
       <button
         type="button"
         onClick={onToggleMobileSidebar}
@@ -160,6 +168,7 @@ export function TopProfileHeader({
           </div>
         </div>
       </div>
-    </header>
+      </header>
+    </div>
   );
 }
