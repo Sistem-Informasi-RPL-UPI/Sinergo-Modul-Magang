@@ -138,16 +138,27 @@ function wrapTextLines(text: string, maxChars: number): string[] {
 
 // Merakit dokumen multi-halaman PDF 1.4 standar (A4) secara deterministik tanpa dependensi eksternal.
 export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
+  // Margin A4 (595.28 x 841.89 pt) -> 4:3:3:3 cm (kiri 4cm, atas/kanan/bawah 3cm)
+  const PAGE_WIDTH = 595.28;
+  const PAGE_HEIGHT = 841.89;
+  const MARGIN_LEFT = 113.39; // 4 cm
+  const MARGIN_TOP = 85.04; // 3 cm
+  const MARGIN_RIGHT = 85.04; // 3 cm
+  const MARGIN_BOTTOM = 85.04; // 3 cm
+  const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_LEFT - MARGIN_RIGHT; // 396.85 pt
+  const TOP_Y = PAGE_HEIGHT - MARGIN_TOP; // 756.85 pt
+  const lineHeight = 18; // Spasi 1.5 untuk font 12pt
+
   const pages: string[][] = [];
   let currentCommands: string[] = [];
-  let cursorY = 790;
+  let cursorY = TOP_Y - 14;
 
   const startNewPage = (withTableHeader: boolean) => {
     if (currentCommands.length > 0) {
       pages.push(currentCommands);
     }
     currentCommands = [];
-    cursorY = 790;
+    cursorY = withTableHeader ? TOP_Y : TOP_Y - 12;
     if (withTableHeader) {
       drawTableHeader();
     }
@@ -165,111 +176,92 @@ export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
     );
   };
 
+  const estimateTextWidth = (
+    text: string,
+    size: number,
+    isBold: boolean,
+  ): number => {
+    let units = 0;
+    for (const ch of text) {
+      if (ch === " ") {
+        units += 0.25;
+      } else if (/[A-Z]/.test(ch)) {
+        units += isBold ? 0.65 : 0.61;
+      } else if (/[0-9]/.test(ch)) {
+        units += 0.5;
+      } else if (/[iljtfr.,:|/()-]/.test(ch)) {
+        units += 0.3;
+      } else if (/[mwMW]/.test(ch)) {
+        units += 0.72;
+      } else {
+        units += isBold ? 0.48 : 0.45;
+      }
+    }
+    return units * size;
+  };
+
   const drawCenteredText = (
     text: string,
     y: number,
     font: "F1" | "F2",
     size: number,
   ) => {
-    const approxWidth = text.length * size * 0.48;
-    const startX = Math.max(44, (595.28 - approxWidth) / 2);
+    const approxWidth = estimateTextWidth(text, size, font === "F2");
+    const startX = Math.max(
+      MARGIN_LEFT,
+      MARGIN_LEFT + (CONTENT_WIDTH - approxWidth) / 2,
+    );
     drawText(text, startX, y, font, size);
   };
 
   const drawRect = (x: number, y: number, w: number, h: number) => {
     currentCommands.push(
-      `0.2 0.25 0.35 RG 0.5 w ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`,
+      `0 0 0 RG 0.5 w ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re S`,
     );
   };
 
-  const drawFilledRect = (
-    x: number,
-    y: number,
-    w: number,
-    h: number,
-    r: number,
-    g: number,
-    b: number,
-  ) => {
-    currentCommands.push(
-      `${r} ${g} ${b} rg ${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re f 0 0 0 rg`,
-    );
-  };
-
-  // Kolom tabel: x=44..551 (total lebar 507)
-  const colNo = { x: 44, w: 28 };
-  const colPeriode = { x: 72, w: 80 };
-  const colTanggal = { x: 152, w: 66 };
-  const colUraian = { x: 218, w: 255 };
-  const colStatus = { x: 473, w: 78 };
+  // Kolom tabel: x=113.39..510.24 (total lebar 396.85)
+  const colNo = { x: MARGIN_LEFT, w: 28 };
+  const colPeriode = { x: MARGIN_LEFT + 28, w: 82 };
+  const colTanggal = { x: MARGIN_LEFT + 110, w: 70 };
+  const colUraian = { x: MARGIN_LEFT + 180, w: 136.85 };
+  const colStatus = { x: MARGIN_LEFT + 316.85, w: 80 };
 
   const drawTableHeader = () => {
-    const headerHeight = 22;
+    const headerHeight = 26;
     const bottomY = cursorY - headerHeight;
-    drawFilledRect(44, bottomY, 507, headerHeight, 0.92, 0.94, 0.99);
     drawRect(colNo.x, bottomY, colNo.w, headerHeight);
     drawRect(colPeriode.x, bottomY, colPeriode.w, headerHeight);
     drawRect(colTanggal.x, bottomY, colTanggal.w, headerHeight);
     drawRect(colUraian.x, bottomY, colUraian.w, headerHeight);
     drawRect(colStatus.x, bottomY, colStatus.w, headerHeight);
 
-    const textY = bottomY + 7;
-    drawText("No", colNo.x + 8, textY, "F2", 8.5);
-    drawText("Periode", colPeriode.x + 6, textY, "F2", 8.5);
-    drawText("Tanggal", colTanggal.x + 6, textY, "F2", 8.5);
-    drawText("Uraian Aktivitas Kegiatan", colUraian.x + 6, textY, "F2", 8.5);
-    drawText("Status / Paraf", colStatus.x + 6, textY, "F2", 8.5);
+    const textY = bottomY + 9;
+    drawText("No", colNo.x + 7, textY, "F2", 12);
+    drawText("Periode", colPeriode.x + 6, textY, "F2", 12);
+    drawText("Tanggal", colTanggal.x + 6, textY, "F2", 12);
+    drawText("Uraian Aktivitas", colUraian.x + 6, textY, "F2", 12);
+    drawText("Status / Paraf", colStatus.x + 6, textY, "F2", 12);
 
     cursorY = bottomY;
   };
 
-  // Kop Dokumen
-  drawCenteredText(
-    "UNIVERSITAS PENDIDIKAN INDONESIA - KAMPUS UPI DI CIBIRU",
-    cursorY,
-    "F2",
-    10.5,
-  );
-  cursorY -= 14;
-  drawCenteredText(
-    "PROGRAM STUDI S1 REKAYASA PERANGKAT LUNAK",
-    cursorY,
-    "F2",
-    11.5,
-  );
-  cursorY -= 12;
-  drawCenteredText(
-    "Jl. Raya Cibiru KM 15, Bandung 40264 | Email: rpl_cibiru@upi.edu",
-    cursorY,
-    "F1",
-    8.5,
-  );
-
-  cursorY -= 8;
-  currentCommands.push(
-    `0.04 0.1 0.56 RG 1.4 w 44 ${cursorY.toFixed(2)} m 551 ${cursorY.toFixed(2)} l S`,
-  );
-  cursorY -= 3;
-  currentCommands.push(
-    `0 0 0 RG 0.5 w 44 ${cursorY.toFixed(2)} m 551 ${cursorY.toFixed(2)} l S`,
-  );
-
-  cursorY -= 20;
+  // Judul Dokumen (Header 14pt, spasi 1.5)
   drawCenteredText(
     "LOGBOOK KEGIATAN MBKM (WEEKLY / BIWEEKLY)",
     cursorY,
     "F2",
-    11,
+    14,
   );
-  cursorY -= 13;
+  cursorY -= 21;
   drawCenteredText(
-    "CATATAN HARIAN & KEHADIRAN PESERTA PROGRAM MSIB / P3NK (MAGANG MANDIRI)",
+    "CATATAN HARIAN & KEHADIRAN PESERTA PROGRAM MAGANG",
     cursorY,
     "F1",
-    8.5,
+    12,
   );
 
-  cursorY -= 20;
+  cursorY -= lineHeight * 1.5;
   const metaPairs: ReadonlyArray<[string, string]> = [
     ["Nama Mahasiswa", `${data.mahasiswa.nama} (${data.mahasiswa.nim})`],
     ["Program Studi", `${data.mahasiswa.prodi} - Angkatan ${data.mahasiswa.angkatan}`],
@@ -280,41 +272,43 @@ export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
       `${formatIndonesianDate(data.pendataan.tanggalMulai)} s.d. ${formatIndonesianDate(data.pendataan.tanggalSelesai)}`,
     ],
     [
-      "Penyelia Mitra",
-      data.pendataan.pembimbingLapangan?.trim() || "____________________________",
-    ],
-    [
       "Dosen Pembimbing",
       `${data.dosenPembimbing.namaBergelar} (NIP. ${data.dosenPembimbing.nip})`,
     ],
   ];
 
   for (const [label, value] of metaPairs) {
-    drawText(label, 46, cursorY, "F1", 8.5);
-    drawText(":", 148, cursorY, "F1", 8.5);
-    const wrapped = wrapTextLines(value, 68);
+    drawText(label, MARGIN_LEFT, cursorY, "F1", 12);
+    drawText(":", MARGIN_LEFT + 115, cursorY, "F1", 12);
+    const wrapped = wrapTextLines(value, 45);
     for (let idx = 0; idx < wrapped.length; idx += 1) {
-      drawText(wrapped[idx] ?? "", 156, cursorY, idx === 0 ? "F2" : "F1", 8.5);
+      drawText(
+        wrapped[idx] ?? "",
+        MARGIN_LEFT + 125,
+        cursorY,
+        idx === 0 ? "F2" : "F1",
+        12,
+      );
       if (idx < wrapped.length - 1) {
-        cursorY -= 11;
+        cursorY -= lineHeight;
       }
     }
-    cursorY -= 12.5;
+    cursorY -= lineHeight;
   }
 
-  cursorY -= 6;
+  cursorY -= 9;
   drawTableHeader();
 
   if (data.entries.length === 0) {
-    const emptyHeight = 28;
+    const emptyHeight = 36;
     const bottomY = cursorY - emptyHeight;
-    drawRect(44, bottomY, 507, emptyHeight);
+    drawRect(MARGIN_LEFT, bottomY, CONTENT_WIDTH, emptyHeight);
     drawText(
       "Belum ada entri logbook kegiatan yang tercatat pada periode ini.",
-      54,
-      bottomY + 10,
+      MARGIN_LEFT + 10,
+      bottomY + 13,
       "F1",
-      8.5,
+      12,
     );
     cursorY = bottomY;
   } else {
@@ -323,20 +317,20 @@ export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
         entry.jenisCatatan === "REKAP_BULANAN"
           ? `Bulan ke-${entry.mingguKe}`
           : `Minggu ke-${entry.mingguKe}`;
-      const descLines = wrapTextLines(entry.deskripsiKegiatan, 48);
+      const descLines = wrapTextLines(entry.deskripsiKegiatan, 21);
       if (entry.catatanPembimbing && entry.catatanPembimbing.trim()) {
         descLines.push(
           ...wrapTextLines(
             `Catatan Pembimbing: ${entry.catatanPembimbing.trim()}`,
-            48,
+            21,
           ),
         );
       }
 
-      const lineHeight = 11;
-      const rowHeight = Math.max(24, descLines.length * lineHeight + 10);
+      const effectiveLines = Math.max(2, descLines.length);
+      const rowHeight = effectiveLines * lineHeight + 8;
 
-      if (cursorY - rowHeight < 68) {
+      if (cursorY - rowHeight < MARGIN_BOTTOM) {
         startNewPage(true);
       }
 
@@ -347,27 +341,27 @@ export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
       drawRect(colUraian.x, bottomY, colUraian.w, rowHeight);
       drawRect(colStatus.x, bottomY, colStatus.w, rowHeight);
 
-      const topTextY = cursorY - 13;
-      drawText(String(index + 1), colNo.x + 8, topTextY, "F1", 8.5);
-      drawText(periodeLabel, colPeriode.x + 6, topTextY, "F2", 8);
+      const topTextY = cursorY - 16;
+      drawText(String(index + 1), colNo.x + 8, topTextY, "F1", 12);
+      drawText(periodeLabel, colPeriode.x + 6, topTextY, "F2", 12);
       drawText(
         entry.jenisCatatan === "REKAP_BULANAN" ? "(Rekap)" : "(Weekly)",
         colPeriode.x + 6,
-        topTextY - 10,
+        topTextY - lineHeight,
         "F1",
-        7.5,
+        12,
       );
       drawText(
         formatShortDate(entry.tanggal),
         colTanggal.x + 6,
         topTextY,
         "F1",
-        8,
+        12,
       );
 
       let descY = topTextY;
       for (const line of descLines) {
-        drawText(line, colUraian.x + 6, descY, "F1", 8);
+        drawText(line, colUraian.x + 6, descY, "F1", 12);
         descY -= lineHeight;
       }
 
@@ -376,7 +370,7 @@ export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
         colStatus.x + 6,
         topTextY,
         "F2",
-        8,
+        12,
       );
 
       cursorY = bottomY;
@@ -384,59 +378,52 @@ export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
   }
 
   // Blok tanda tangan
-  if (cursorY < 155) {
+  if (cursorY < MARGIN_BOTTOM + 126) {
     startNewPage(false);
   }
 
-  cursorY -= 26;
+  cursorY -= lineHeight;
   drawText(
     `Diekspor melalui Portal Magang RPL UPI pada ${formatIndonesianDate(data.generatedAt)}`,
-    44,
+    MARGIN_LEFT,
     cursorY,
     "F1",
-    8,
+    12,
   );
 
-  cursorY -= 22;
-  drawText("Peserta,", 70, cursorY, "F1", 9);
-  drawText("Penyelia / Pembimbing Mitra,", 355, cursorY, "F1", 9);
+  const signX = MARGIN_LEFT + 225;
+  cursorY -= lineHeight * 1.5;
+  drawText("Peserta,", signX, cursorY, "F1", 12);
 
-  cursorY -= 50;
-  drawText("____________________________", 70, cursorY, "F1", 9);
-  drawText("____________________________", 355, cursorY, "F1", 9);
+  cursorY -= lineHeight * 3;
+  drawText("____________________________", signX, cursorY, "F1", 12);
 
-  cursorY -= 13;
-  drawText(data.mahasiswa.nama, 70, cursorY, "F2", 8.5);
-  drawText(
-    data.pendataan.pembimbingLapangan?.trim() || "Tandatangan & Nama Jelas",
-    355,
-    cursorY,
-    "F2",
-    8.5,
-  );
-  cursorY -= 11;
-  drawText(`NIM. ${data.mahasiswa.nim}`, 70, cursorY, "F1", 8);
+  cursorY -= lineHeight;
+  drawText(data.mahasiswa.nama, signX, cursorY, "F2", 12);
+  cursorY -= lineHeight;
+  drawText(`NIM. ${data.mahasiswa.nim}`, signX, cursorY, "F1", 12);
 
   pages.push(currentCommands);
 
   // Tambahkan nomor halaman di footer setiap halaman
   const totalPages = pages.length;
+  const footerX = PAGE_WIDTH - MARGIN_RIGHT - 95;
   pages.forEach((cmds, idx) => {
     const footerText = `Halaman ${idx + 1} dari ${totalPages}`;
     cmds.push(
-      `BT /F1 8 Tf 1 0 0 1 485.00 28.00 Tm (${sanitizePdfText(footerText)}) Tj ET`,
+      `BT /F1 12 Tf 1 0 0 1 ${footerX.toFixed(2)} 45.00 Tm (${sanitizePdfText(footerText)}) Tj ET`,
     );
   });
 
   // Rakit struktur objek PDF multi-halaman
-  // 1: Catalog, 2: Pages, 3: Font Helvetica (F1), 4: Font Helvetica-Bold (F2)
+  // 1: Catalog, 2: Pages, 3: Font Times-Roman (F1), 4: Font Times-Bold (F2)
   // Setiap halaman i: Page obj = 5 + i*2, Content obj = 6 + i*2
   const pageObjIds = pages.map((_, i) => 5 + i * 2);
   const objects: string[] = [
     "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",
     `2 0 obj\n<< /Type /Pages /Kids [${pageObjIds.map((id) => `${id} 0 R`).join(" ")}] /Count ${pages.length} >>\nendobj\n`,
-    "3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n",
-    "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
+    "3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>\nendobj\n",
+    "4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>\nendobj\n",
   ];
 
   pages.forEach((cmds, i) => {
