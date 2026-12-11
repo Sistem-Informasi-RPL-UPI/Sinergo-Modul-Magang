@@ -390,6 +390,7 @@ export async function getPenilaianEvaluationDetail(
         berkas.laporanAkhirUrl,
         berkas.drafPksUrl,
         berkas.transkripInstansiUrl,
+        berkas.presentasiUrl,
       ].filter((u) => Boolean(u && u.trim())).length
     : 0;
   const effectiveNilaiInstansi =
@@ -477,6 +478,7 @@ export async function getPenilaianEvaluationDetail(
             laporanAkhirUrl: berkas.laporanAkhirUrl,
             drafPksUrl: berkas.drafPksUrl,
             transkripInstansiUrl: berkas.transkripInstansiUrl,
+            presentasiUrl: berkas.presentasiUrl,
             sertifikatUrl: berkas.sertifikatUrl,
             submittedAt: berkas.submittedAt
               ? berkas.submittedAt.toISOString()

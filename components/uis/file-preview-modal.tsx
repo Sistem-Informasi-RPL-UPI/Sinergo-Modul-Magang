@@ -28,6 +28,9 @@ const IMAGE_EXTENSIONS = new Set([
   "avif",
 ]);
 
+const VIDEO_EXTENSIONS = new Set(["mp4", "webm", "ogg"]);
+const OFFICE_DOC_EXTENSIONS = new Set(["docx", "doc", "xlsx", "xls", "pptx", "ppt"]);
+
 function getExtension(value: string): string {
   const clean = value.split("?")[0]?.split("#")[0] ?? "";
   const dotIndex = clean.lastIndexOf(".");
@@ -37,18 +40,30 @@ function getExtension(value: string): string {
   return clean.slice(dotIndex + 1).toLowerCase();
 }
 
-function isImageFile(url: string, fileName?: string): boolean {
-  const urlExt = getExtension(url);
-  if (IMAGE_EXTENSIONS.has(urlExt)) {
+function matchesExtensionSet(
+  set: ReadonlySet<string>,
+  url: string,
+  fileName?: string,
+): boolean {
+  if (set.has(getExtension(url))) {
     return true;
   }
-  if (fileName) {
-    const nameExt = getExtension(fileName);
-    if (IMAGE_EXTENSIONS.has(nameExt)) {
-      return true;
-    }
+  if (fileName && set.has(getExtension(fileName))) {
+    return true;
   }
   return false;
+}
+
+function isImageFile(url: string, fileName?: string): boolean {
+  return matchesExtensionSet(IMAGE_EXTENSIONS, url, fileName);
+}
+
+function isVideoFile(url: string, fileName?: string): boolean {
+  return matchesExtensionSet(VIDEO_EXTENSIONS, url, fileName);
+}
+
+function isOfficeDocFile(url: string, fileName?: string): boolean {
+  return matchesExtensionSet(OFFICE_DOC_EXTENSIONS, url, fileName);
 }
 
 export function FilePreviewModal({ file, onClose }: FilePreviewModalProps) {
@@ -78,6 +93,8 @@ export function FilePreviewModal({ file, onClose }: FilePreviewModalProps) {
   }
 
   const isImage = isImageFile(file.url, file.fileName);
+  const isVideo = isVideoFile(file.url, file.fileName);
+  const isOfficeDoc = isOfficeDocFile(file.url, file.fileName);
   const downloadHref = file.downloadUrl ?? file.url;
 
   return (
@@ -148,6 +165,42 @@ export function FilePreviewModal({ file, onClose }: FilePreviewModalProps) {
                   className="max-h-full max-w-full rounded-xl object-contain shadow-sm"
                 />
               </div>
+            ) : isVideo ? (
+              <div className="flex h-full w-full items-center justify-center">
+                <video
+                  src={file.url}
+                  controls
+                  playsInline
+                  preload="metadata"
+                  className="max-h-full w-full max-w-4xl rounded-xl bg-black shadow-sm"
+                >
+                  Browser Anda tidak mendukung pemutaran video MP4 secara
+                  langsung.
+                </video>
+              </div>
+            ) : isOfficeDoc ? (
+              <div className="flex h-full w-full flex-col items-center justify-center gap-4 rounded-xl border border-slate-200 bg-white p-6 text-center dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#0300B7] dark:bg-blue-950/60 dark:text-blue-400">
+                  <FileText className="h-7 w-7" aria-hidden="true" />
+                </div>
+                <div className="max-w-md space-y-1">
+                  <p className="font-heading text-base font-bold text-brand-ink dark:text-slate-100">
+                    Pratinjau langsung tidak tersedia untuk dokumen Word (.docx)
+                  </p>
+                  <p className="text-xs text-brand-muted dark:text-slate-400">
+                    Silakan unduh berkas ini untuk membukanya di Microsoft Word,
+                    LibreOffice, atau Google Docs.
+                  </p>
+                </div>
+                <a
+                  href={downloadHref}
+                  download={file.fileName || true}
+                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-[#09198F] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#071474]"
+                >
+                  <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>Unduh Dokumen</span>
+                </a>
+              </div>
             ) : (
               <iframe
                 src={file.url}
@@ -157,7 +210,7 @@ export function FilePreviewModal({ file, onClose }: FilePreviewModalProps) {
             )}
           </div>
 
-          {!isImage ? (
+          {!isImage && !isVideo && !isOfficeDoc ? (
             <div className="shrink-0 border-t border-slate-100 px-4 py-2.5 pb-[calc(0.625rem+env(safe-area-inset-bottom))] text-center sm:px-6 sm:pb-2.5 sm:text-left dark:border-slate-800">
               <p className="text-[11.5px] text-brand-muted dark:text-slate-400">
                 Jika dokumen tidak tampil di browser seluler, gunakan tombol

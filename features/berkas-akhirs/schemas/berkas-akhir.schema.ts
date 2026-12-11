@@ -3,6 +3,12 @@ import { z } from "zod";
 const BERKAS_PDF_URL_REGEX =
   /^(https?:\/\/[^\s]+\.pdf(\?[^\s#]*)?(#[^\s]*)?|\/api\/uploads\/(berkas-akhir|loa-awal)\/[0-9a-f-]{36}\.pdf)$/i;
 
+const BERKAS_PKS_URL_REGEX =
+  /^(https?:\/\/[^\s]+\.(pdf|docx)(\?[^\s#]*)?(#[^\s]*)?|\/api\/uploads\/berkas-akhir\/[0-9a-f-]{36}\.(pdf|docx))$/i;
+
+const BERKAS_VIDEO_URL_REGEX =
+  /^(https?:\/\/[^\s]+\.mp4(\?[^\s#]*)?(#[^\s]*)?|\/api\/uploads\/berkas-akhir-video\/[0-9a-f-]{36}\.mp4)$/i;
+
 const nullablePdfUrlSchema = z
   .union([z.string().trim().max(255), z.null()])
   .transform((val, ctx) => {
@@ -13,7 +19,41 @@ const nullablePdfUrlSchema = z
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message:
-          "Berkas akhir wajib berformat PDF (.pdf) dari /api/uploads/berkas-akhir atau tautan PDF resmi.",
+          "Dokumen ini wajib berformat PDF (.pdf) dari /api/uploads/berkas-akhir atau tautan PDF resmi.",
+      });
+      return z.NEVER;
+    }
+    return val;
+  });
+
+const nullablePksUrlSchema = z
+  .union([z.string().trim().max(255), z.null()])
+  .transform((val, ctx) => {
+    if (val === null || val === "") {
+      return null;
+    }
+    if (!BERKAS_PKS_URL_REGEX.test(val)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          "Draft PKS wajib berformat DOCX (.docx) atau PDF (.pdf) dari /api/uploads/berkas-akhir atau tautan resmi.",
+      });
+      return z.NEVER;
+    }
+    return val;
+  });
+
+const nullableVideoUrlSchema = z
+  .union([z.string().trim().max(255), z.null()])
+  .transform((val, ctx) => {
+    if (val === null || val === "") {
+      return null;
+    }
+    if (!BERKAS_VIDEO_URL_REGEX.test(val)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message:
+          "Rekaman presentasi wajib berformat MP4 (.mp4) dari /api/uploads/berkas-akhir-video atau tautan MP4 resmi.",
       });
       return z.NEVER;
     }
@@ -41,8 +81,9 @@ const berkasSlotFieldsObject = {
   loaUrl: nullablePdfUrlSchema.optional(),
   rubrikKonversiUrl: nullablePdfUrlSchema.optional(),
   laporanAkhirUrl: nullablePdfUrlSchema.optional(),
-  drafPksUrl: nullablePdfUrlSchema.optional(),
+  drafPksUrl: nullablePksUrlSchema.optional(),
   transkripInstansiUrl: nullablePdfUrlSchema.optional(),
+  presentasiUrl: nullableVideoUrlSchema.optional(),
   sertifikatUrl: nullablePdfUrlSchema.optional(),
   nilaiInstansi: nullableNilaiInstansiSchema.optional(),
 };
@@ -81,14 +122,15 @@ const optionalFileUrlSchema = z
   .nullable();
 
 const REQUIRED_DOC_FIELDS = [
-  { key: "loaUrl", label: "LOA akhir" },
-  { key: "rubrikKonversiUrl", label: "Rubrik konversi" },
-  { key: "laporanAkhirUrl", label: "Laporan akhir" },
-  { key: "drafPksUrl", label: "Draf PKS" },
-  { key: "transkripInstansiUrl", label: "Transkrip instansi" },
+  { key: "loaUrl", label: "Letter of Acceptance (LoA)" },
+  { key: "rubrikKonversiUrl", label: "Logbook Kegiatan Weekly/Biweekly" },
+  { key: "laporanAkhirUrl", label: "Laporan Kegiatan MBKM" },
+  { key: "drafPksUrl", label: "Draft PKS" },
+  { key: "transkripInstansiUrl", label: "Transkrip Nilai dari Instansi" },
+  { key: "presentasiUrl", label: "Rekaman Presentasi (MP4)" },
 ] as const;
 
-/** Skema validasi pengumpulan berkas akhir (5 dokumen wajib + 1 sertifikat opsional). */
+/** Skema validasi pengumpulan berkas akhir (6 dokumen wajib + 1 sertifikat opsional). */
 export const berkasAkhirSchema = z
   .object({
     pendataanId: z.string().uuid("ID pendataan magang tidak valid."),
@@ -97,6 +139,7 @@ export const berkasAkhirSchema = z
     laporanAkhirUrl: optionalFileUrlSchema,
     drafPksUrl: optionalFileUrlSchema,
     transkripInstansiUrl: optionalFileUrlSchema,
+    presentasiUrl: optionalFileUrlSchema,
     sertifikatUrl: optionalFileUrlSchema,
     nilaiInstansi: z.coerce
       .number({

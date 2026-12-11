@@ -17,8 +17,16 @@ import type {
 } from "@/features/berkas-akhirs/types/berkas-akhir.type";
 import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
-import { deleteStoredFilesByUrls } from "@/libs/storage";
+import {
+  deleteStoredFilesByUrls,
+  saveGeneratedFileBuffer,
+} from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
+import {
+  buildLogbookPdfBuffer,
+  buildLogbookPdfFileName,
+} from "@/utils/logbook-pdf-builder";
+import { buildBerkasSubjectFileName } from "@/utils/berkas-subject-name";
 
 interface RawBerkasSnapshot {
   id: string | null;
@@ -33,6 +41,8 @@ interface RawBerkasSnapshot {
   pksUploadedAt: Date | null;
   transkripInstansiUrl: string | null;
   transkripUploadedAt: Date | null;
+  presentasiUrl: string | null;
+  presentasiUploadedAt: Date | null;
   sertifikatUrl: string | null;
   sertifikatUploadedAt: Date | null;
   nilaiInstansi: number | null;
@@ -52,22 +62,25 @@ function evaluateBerkasCompleteness(snapshot: {
   laporanAkhirUrl: string | null;
   drafPksUrl: string | null;
   transkripInstansiUrl: string | null;
+  presentasiUrl: string | null;
   sertifikatUrl: string | null;
   nilaiInstansi: number | null;
   statusBerkas: StatusBerkasAkhir;
 }): {
   jumlahTerunggah: number;
   wajibTerunggahCount: number;
+  totalWajibCount: number;
   progresPersen: number;
   isReadyToSubmit: boolean;
   missingRequirements: string[];
 } {
   const requiredChecks: ReadonlyArray<[string | null, string]> = [
-    [snapshot.loaUrl, "01 Letter of Acceptance (PDF)"],
-    [snapshot.rubrikKonversiUrl, "02 Rubrik Konversi MK (PDF)"],
-    [snapshot.laporanAkhirUrl, "03 Laporan Akhir Magang (PDF)"],
-    [snapshot.drafPksUrl, "04 Draf PKS Instansi (PDF)"],
-    [snapshot.transkripInstansiUrl, "05 Transkrip Nilai Instansi (PDF)"],
+    [snapshot.loaUrl, "01 Letter of Acceptance / LoA (PDF)"],
+    [snapshot.rubrikKonversiUrl, "02 Logbook Kegiatan Weekly/Biweekly (PDF)"],
+    [snapshot.laporanAkhirUrl, "03 Laporan Kegiatan MBKM (PDF)"],
+    [snapshot.drafPksUrl, "04 Draft PKS (DOCX/PDF)"],
+    [snapshot.transkripInstansiUrl, "05 Transkrip Nilai dari Instansi (PDF)"],
+    [snapshot.presentasiUrl, "06 Rekaman Presentasi Aplikasi/Kegiatan (MP4)"],
   ];
 
   const missingRequirements: string[] = [];
@@ -84,15 +97,17 @@ function evaluateBerkasCompleteness(snapshot: {
   const optionalCount =
     snapshot.sertifikatUrl && snapshot.sertifikatUrl.trim() ? 1 : 0;
   const jumlahTerunggah = wajibTerunggahCount + optionalCount;
+  const totalWajibCount = requiredChecks.length;
 
   const progresPersen =
     snapshot.statusBerkas === StatusBerkasAkhir.LENGKAP_DIKIRIM
       ? 100
-      : Math.round((jumlahTerunggah / 6) * 100);
+      : Math.round((jumlahTerunggah / 7) * 100);
 
   return {
     jumlahTerunggah,
     wajibTerunggahCount,
+    totalWajibCount,
     progresPersen,
     isReadyToSubmit: missingRequirements.length === 0,
     missingRequirements,
@@ -102,6 +117,10 @@ function evaluateBerkasCompleteness(snapshot: {
 function mapBerkasAkhirDetailDto(
   snapshot: RawBerkasSnapshot,
   statusPendataan: StatusPendataan,
+  subjectContext: {
+    namaMahasiswa: string;
+    namaInstansi: string;
+  },
 ): BerkasAkhirDetailDto {
   const completeness = evaluateBerkasCompleteness(snapshot);
 
@@ -109,29 +128,52 @@ function mapBerkasAkhirDetailDto(
     {
       key: "loa",
       nomorSlot: "01",
-      label: "Letter of Acceptance",
+      label: "Letter of Acceptance (LoA)",
+      subjectFileFormat: "LoA_Nama Mhs.pdf",
+      acceptedFormats: "PDF",
       isRequired: true,
       fileUrl: snapshot.loaUrl,
+      displayFileName: buildBerkasSubjectFileName({
+        slotKey: "loa",
+        ...subjectContext,
+        fileUrl: snapshot.loaUrl,
+      }),
       uploadedAt: snapshot.loaUploadedAt
         ? snapshot.loaUploadedAt.toISOString()
         : null,
     },
     {
-      key: "rubrikKonversi",
+      key: "logbook",
       nomorSlot: "02",
-      label: "Rubrik Konversi MK",
+      label: "Logbook Kegiatan Weekly/Biweekly",
+      subjectFileFormat: "Logbook_Nama Mhs.pdf",
+      acceptedFormats: "PDF",
+      helperNote:
+        "Bisa diunggah manual atau diekspor/sinkron otomatis dari fitur Logbook.",
       isRequired: true,
       fileUrl: snapshot.rubrikKonversiUrl,
+      displayFileName: buildBerkasSubjectFileName({
+        slotKey: "logbook",
+        ...subjectContext,
+        fileUrl: snapshot.rubrikKonversiUrl,
+      }),
       uploadedAt: snapshot.rubrikUploadedAt
         ? snapshot.rubrikUploadedAt.toISOString()
         : null,
     },
     {
-      key: "laporanAkhir",
+      key: "laporanMbkm",
       nomorSlot: "03",
-      label: "Laporan Akhir Magang",
+      label: "Laporan Kegiatan MBKM",
+      subjectFileFormat: "Laporan_MBKM_Nama Mhs.pdf",
+      acceptedFormats: "PDF",
       isRequired: true,
       fileUrl: snapshot.laporanAkhirUrl,
+      displayFileName: buildBerkasSubjectFileName({
+        slotKey: "laporanMbkm",
+        ...subjectContext,
+        fileUrl: snapshot.laporanAkhirUrl,
+      }),
       uploadedAt: snapshot.laporanUploadedAt
         ? snapshot.laporanUploadedAt.toISOString()
         : null,
@@ -139,9 +181,18 @@ function mapBerkasAkhirDetailDto(
     {
       key: "drafPks",
       nomorSlot: "04",
-      label: "Draf PKS Instansi",
+      label: "Draft PKS",
+      subjectFileFormat: "PKS_NamaPerusahaan.docx/pdf",
+      acceptedFormats: "DOCX / PDF",
+      helperNote:
+        "Sudah ditandatangani mitra (lihat catatan pengecualian di panduan).",
       isRequired: true,
       fileUrl: snapshot.drafPksUrl,
+      displayFileName: buildBerkasSubjectFileName({
+        slotKey: "drafPks",
+        ...subjectContext,
+        fileUrl: snapshot.drafPksUrl,
+      }),
       uploadedAt: snapshot.pksUploadedAt
         ? snapshot.pksUploadedAt.toISOString()
         : null,
@@ -149,19 +200,54 @@ function mapBerkasAkhirDetailDto(
     {
       key: "transkripInstansi",
       nomorSlot: "05",
-      label: "Transkrip Nilai Instansi",
+      label: "Transkrip Nilai dari Instansi",
+      subjectFileFormat: "Transkrip_Nilai_Nama Mhs.pdf",
+      acceptedFormats: "PDF",
+      helperNote:
+        "Gunakan transkrip dari tempat MBKM atau format Panduan P3NK.",
       isRequired: true,
       fileUrl: snapshot.transkripInstansiUrl,
+      displayFileName: buildBerkasSubjectFileName({
+        slotKey: "transkripInstansi",
+        ...subjectContext,
+        fileUrl: snapshot.transkripInstansiUrl,
+      }),
       uploadedAt: snapshot.transkripUploadedAt
         ? snapshot.transkripUploadedAt.toISOString()
         : null,
     },
     {
-      key: "sertifikat",
+      key: "presentasi",
       nomorSlot: "06",
-      label: "Sertifikat Kegiatan",
+      label: "Rekaman Presentasi Aplikasi / Kegiatan",
+      subjectFileFormat: "presentasi_Nama Mhs.mp4",
+      acceptedFormats: "MP4 (maks. 10 menit)",
+      helperNote:
+        "Video rekaman presentasi aplikasi yang dikerjakan atau kegiatan yang dilaksanakan, durasi maks. 10 menit.",
+      isRequired: true,
+      fileUrl: snapshot.presentasiUrl,
+      displayFileName: buildBerkasSubjectFileName({
+        slotKey: "presentasi",
+        ...subjectContext,
+        fileUrl: snapshot.presentasiUrl,
+      }),
+      uploadedAt: snapshot.presentasiUploadedAt
+        ? snapshot.presentasiUploadedAt.toISOString()
+        : null,
+    },
+    {
+      key: "sertifikat",
+      nomorSlot: "07",
+      label: "Sertifikat Kegiatan / Kompetensi",
+      subjectFileFormat: "Sertifikat_NamaKegiatan/NamaKompetensi_Nama Mhs.pdf",
+      acceptedFormats: "PDF",
       isRequired: false,
       fileUrl: snapshot.sertifikatUrl,
+      displayFileName: buildBerkasSubjectFileName({
+        slotKey: "sertifikat",
+        ...subjectContext,
+        fileUrl: snapshot.sertifikatUrl,
+      }),
       uploadedAt: snapshot.sertifikatUploadedAt
         ? snapshot.sertifikatUploadedAt.toISOString()
         : null,
@@ -191,6 +277,10 @@ function mapBerkasAkhirDetailDto(
     transkripUploadedAt: snapshot.transkripUploadedAt
       ? snapshot.transkripUploadedAt.toISOString()
       : null,
+    presentasiUrl: snapshot.presentasiUrl,
+    presentasiUploadedAt: snapshot.presentasiUploadedAt
+      ? snapshot.presentasiUploadedAt.toISOString()
+      : null,
     sertifikatUrl: snapshot.sertifikatUrl,
     sertifikatUploadedAt: snapshot.sertifikatUploadedAt
       ? snapshot.sertifikatUploadedAt.toISOString()
@@ -199,6 +289,7 @@ function mapBerkasAkhirDetailDto(
     nilaiInstansi: snapshot.nilaiInstansi,
     jumlahTerunggah: completeness.jumlahTerunggah,
     wajibTerunggahCount: completeness.wajibTerunggahCount,
+    totalWajibCount: completeness.totalWajibCount,
     progresPersen: completeness.progresPersen,
     statusBerkas: snapshot.statusBerkas,
     isEditable:
@@ -227,6 +318,8 @@ function rowToSnapshot(row: BerkasAkhir): RawBerkasSnapshot {
     pksUploadedAt: row.pksUploadedAt,
     transkripInstansiUrl: row.transkripInstansiUrl,
     transkripUploadedAt: row.transkripUploadedAt,
+    presentasiUrl: row.presentasiUrl,
+    presentasiUploadedAt: row.presentasiUploadedAt,
     sertifikatUrl: row.sertifikatUrl,
     sertifikatUploadedAt: row.sertifikatUploadedAt,
     nilaiInstansi:
@@ -255,6 +348,8 @@ function buildEmptySnapshot(
     pksUploadedAt: null,
     transkripInstansiUrl: null,
     transkripUploadedAt: null,
+    presentasiUrl: null,
+    presentasiUploadedAt: null,
     sertifikatUrl: null,
     sertifikatUploadedAt: null,
     nilaiInstansi: null,
@@ -382,7 +477,7 @@ export async function getBerkasAkhirData(
           loaUrl: prefillLoa,
           loaUploadedAt: ownPendataan.submittedAt ?? ownPendataan.createdAt,
           jumlahTerunggah: 1,
-          progresPersen: 17,
+          progresPersen: 14,
           statusBerkas: StatusBerkasAkhir.DRAF,
         },
       });
@@ -417,6 +512,10 @@ export async function getBerkasAkhirData(
       berkasAkhir: mapBerkasAkhirDetailDto(
         snapshot,
         ownPendataan.statusPendataan,
+        {
+          namaMahasiswa: ownPendataan.mahasiswa.user.nama,
+          namaInstansi: ownPendataan.namaInstansi,
+        },
       ),
     };
   }
@@ -505,6 +604,10 @@ export async function getBerkasAkhirData(
     berkasAkhir: mapBerkasAkhirDetailDto(
       snapshot,
       targetPendataan.statusPendataan,
+      {
+        namaMahasiswa: targetPendataan.mahasiswa.user.nama,
+        namaInstansi: targetPendataan.namaInstansi,
+      },
     ),
   };
 }
@@ -556,6 +659,11 @@ function mergeBerkasDraftFields(
     base.transkripUploadedAt,
     patch.transkripInstansiUrl,
   );
+  const [presentasiUrl, presentasiUploadedAt] = resolveUrlAndTime(
+    base.presentasiUrl,
+    base.presentasiUploadedAt,
+    patch.presentasiUrl,
+  );
   const [sertifikatUrl, sertifikatUploadedAt] = resolveUrlAndTime(
     base.sertifikatUrl,
     base.sertifikatUploadedAt,
@@ -577,6 +685,8 @@ function mergeBerkasDraftFields(
     pksUploadedAt,
     transkripInstansiUrl,
     transkripUploadedAt,
+    presentasiUrl,
+    presentasiUploadedAt,
     sertifikatUrl,
     sertifikatUploadedAt,
     nilaiInstansi,
@@ -594,6 +704,7 @@ function collectReplacedBerkasUrls(
     [previous.laporanAkhirUrl, next.laporanAkhirUrl],
     [previous.drafPksUrl, next.drafPksUrl],
     [previous.transkripInstansiUrl, next.transkripInstansiUrl],
+    [previous.presentasiUrl, next.presentasiUrl],
     [previous.sertifikatUrl, next.sertifikatUrl],
   ];
 
@@ -672,6 +783,8 @@ export async function saveMahasiswaBerkasAkhirDraft(
       pksUploadedAt: merged.pksUploadedAt,
       transkripInstansiUrl: merged.transkripInstansiUrl,
       transkripUploadedAt: merged.transkripUploadedAt,
+      presentasiUrl: merged.presentasiUrl,
+      presentasiUploadedAt: merged.presentasiUploadedAt,
       sertifikatUrl: merged.sertifikatUrl,
       sertifikatUploadedAt: merged.sertifikatUploadedAt,
       nilaiInstansi: decimalNilai,
@@ -691,6 +804,8 @@ export async function saveMahasiswaBerkasAkhirDraft(
       pksUploadedAt: merged.pksUploadedAt,
       transkripInstansiUrl: merged.transkripInstansiUrl,
       transkripUploadedAt: merged.transkripUploadedAt,
+      presentasiUrl: merged.presentasiUrl,
+      presentasiUploadedAt: merged.presentasiUploadedAt,
       sertifikatUrl: merged.sertifikatUrl,
       sertifikatUploadedAt: merged.sertifikatUploadedAt,
       nilaiInstansi: decimalNilai,
@@ -728,6 +843,10 @@ export async function saveMahasiswaBerkasAkhirDraft(
     berkasAkhir: mapBerkasAkhirDetailDto(
       rowToSnapshot(saved),
       pendataan.statusPendataan,
+      {
+        namaMahasiswa: pendataan.mahasiswa.user.nama,
+        namaInstansi: pendataan.namaInstansi,
+      },
     ),
   };
 }
@@ -784,7 +903,7 @@ export async function submitMahasiswaBerkasAkhir(
     if (!completeness.isReadyToSubmit) {
       throw new ApiHttpError(
         400,
-        "Pengiriman ditolak karena masih terdapat berkas wajib (Slot 01 - 05) yang belum dilengkapi.",
+        "Pengiriman ditolak karena masih terdapat berkas wajib (Slot 01 - 06) yang belum dilengkapi.",
         {
           missingRequirements: completeness.missingRequirements,
         },
@@ -809,6 +928,8 @@ export async function submitMahasiswaBerkasAkhir(
         pksUploadedAt: merged.pksUploadedAt,
         transkripInstansiUrl: merged.transkripInstansiUrl,
         transkripUploadedAt: merged.transkripUploadedAt,
+        presentasiUrl: merged.presentasiUrl,
+        presentasiUploadedAt: merged.presentasiUploadedAt,
         sertifikatUrl: merged.sertifikatUrl,
         sertifikatUploadedAt: merged.sertifikatUploadedAt,
         nilaiInstansi: decimalNilai,
@@ -829,6 +950,8 @@ export async function submitMahasiswaBerkasAkhir(
         pksUploadedAt: merged.pksUploadedAt,
         transkripInstansiUrl: merged.transkripInstansiUrl,
         transkripUploadedAt: merged.transkripUploadedAt,
+        presentasiUrl: merged.presentasiUrl,
+        presentasiUploadedAt: merged.presentasiUploadedAt,
         sertifikatUrl: merged.sertifikatUrl,
         sertifikatUploadedAt: merged.sertifikatUploadedAt,
         nilaiInstansi: decimalNilai,
@@ -881,6 +1004,108 @@ export async function submitMahasiswaBerkasAkhir(
     berkasAkhir: mapBerkasAkhirDetailDto(
       rowToSnapshot(saved),
       pendataan.statusPendataan,
+      {
+        namaMahasiswa: pendataan.mahasiswa.user.nama,
+        namaInstansi: pendataan.namaInstansi,
+      },
     ),
   };
+}
+
+export async function syncMahasiswaLogbookToBerkasAkhir(
+  context: ApiAuthContext,
+): Promise<BerkasAkhirResponseDto> {
+  if (!context.mahasiswa || !context.mahasiswa.statusAktif) {
+    throw new ApiHttpError(
+      403,
+      "Hanya mahasiswa berstatus aktif yang dapat menyinkronkan logbook ke berkas akhir.",
+    );
+  }
+
+  const pendataan = await resolveActiveMahasiswaVerifiedPendataan(
+    context.mahasiswa.id,
+  );
+
+  if (
+    pendataan.berkasAkhir &&
+    pendataan.berkasAkhir.statusBerkas === StatusBerkasAkhir.LENGKAP_DIKIRIM
+  ) {
+    throw new ApiHttpError(
+      409,
+      "Seluruh berkas akhir telah dikirimkan secara final sehingga tidak dapat disinkronkan ulang.",
+    );
+  }
+
+  const fullPendataan = await prisma.pendataanMagang.findUnique({
+    where: { id: pendataan.id },
+    include: {
+      mahasiswa: {
+        include: {
+          user: { select: { nama: true } },
+        },
+      },
+      semester: {
+        select: { namaSemester: true, kodeSemester: true },
+      },
+      dosenPembimbing: {
+        select: { namaBergelar: true, nip: true },
+      },
+      logbooks: {
+        orderBy: [{ tanggal: "asc" }, { mingguKe: "asc" }, { createdAt: "asc" }],
+      },
+    },
+  });
+
+  if (!fullPendataan || fullPendataan.logbooks.length === 0) {
+    throw new ApiHttpError(
+      400,
+      "Belum ada catatan logbook kegiatan yang dapat disinkronkan. Isi logbook kegiatan terlebih dahulu.",
+    );
+  }
+
+  const pdfBuffer = buildLogbookPdfBuffer({
+    mahasiswa: {
+      nama: fullPendataan.mahasiswa.user.nama,
+      nim: fullPendataan.mahasiswa.nim,
+      prodi: fullPendataan.mahasiswa.prodi,
+      angkatan: fullPendataan.mahasiswa.angkatan,
+    },
+    semester: {
+      namaSemester: fullPendataan.semester.namaSemester,
+      kodeSemester: fullPendataan.semester.kodeSemester,
+    },
+    pendataan: {
+      namaInstansi: fullPendataan.namaInstansi,
+      posisi: fullPendataan.posisi,
+      jenisProgram: fullPendataan.jenisProgram,
+      pembimbingLapangan: fullPendataan.pembimbingLapangan,
+      tanggalMulai: fullPendataan.tanggalMulai,
+      tanggalSelesai: fullPendataan.tanggalSelesai,
+    },
+    dosenPembimbing: {
+      namaBergelar: fullPendataan.dosenPembimbing.namaBergelar,
+      nip: fullPendataan.dosenPembimbing.nip,
+    },
+    entries: fullPendataan.logbooks.map((lb) => ({
+      mingguKe: lb.mingguKe,
+      tanggal: lb.tanggal,
+      jenisCatatan: lb.jenisCatatan,
+      deskripsiKegiatan: lb.deskripsiKegiatan,
+      statusValidasi: lb.statusValidasi,
+      catatanPembimbing: lb.catatanPembimbing,
+    })),
+    generatedAt: new Date(),
+  });
+
+  const fileName = buildLogbookPdfFileName(fullPendataan.mahasiswa.user.nama);
+  const uploaded = await saveGeneratedFileBuffer({
+    buffer: pdfBuffer,
+    originalName: fileName,
+    category: "berkas-akhir",
+    mimeType: "application/pdf",
+  });
+
+  return saveMahasiswaBerkasAkhirDraft(context, {
+    rubrikKonversiUrl: uploaded.fileUrl,
+  });
 }

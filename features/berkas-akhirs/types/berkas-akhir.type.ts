@@ -6,18 +6,23 @@ import type {
 
 export type BerkasSlotKeyType =
   | "loa"
-  | "rubrikKonversi"
-  | "laporanAkhir"
+  | "logbook"
+  | "laporanMbkm"
   | "drafPks"
   | "transkripInstansi"
+  | "presentasi"
   | "sertifikat";
 
 export interface BerkasSlotItemDto {
   key: BerkasSlotKeyType;
   nomorSlot: string;
   label: string;
+  subjectFileFormat: string;
+  acceptedFormats: string;
+  helperNote?: string;
   isRequired: boolean;
   fileUrl: string | null;
+  displayFileName: string | null;
   uploadedAt: string | null;
 }
 
@@ -34,12 +39,15 @@ export interface BerkasAkhirDetailDto {
   pksUploadedAt: string | null;
   transkripInstansiUrl: string | null;
   transkripUploadedAt: string | null;
+  presentasiUrl: string | null;
+  presentasiUploadedAt: string | null;
   sertifikatUrl: string | null;
   sertifikatUploadedAt: string | null;
   slots: BerkasSlotItemDto[];
   nilaiInstansi: number | null;
   jumlahTerunggah: number;
   wajibTerunggahCount: number;
+  totalWajibCount: number;
   progresPersen: number;
   statusBerkas: StatusBerkasAkhir;
   isEditable: boolean;

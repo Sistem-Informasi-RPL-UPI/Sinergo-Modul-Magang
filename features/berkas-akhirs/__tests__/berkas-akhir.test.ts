@@ -1,22 +1,36 @@
 import { describe, expect, it } from "vitest";
-import { berkasAkhirSchema } from "@/features/berkas-akhirs/schemas/berkas-akhir.schema";
+import {
+  berkasAkhirSchema,
+  updateBerkasAkhirDraftSchema,
+} from "@/features/berkas-akhirs/schemas/berkas-akhir.schema";
 import { prisma } from "@/libs/prisma";
 import { prismaMock } from "@/tests/mocks/prisma-mock";
+import {
+  buildLogbookPdfBuffer,
+  buildLogbookPdfFileName,
+} from "@/utils/logbook-pdf-builder";
+import { buildBerkasSubjectFileName } from "@/utils/berkas-subject-name";
+import {
+  DEFAULT_PANDUAN_BERKAS,
+  updatePanduanBerkasSchema,
+} from "@/features/berkas-akhirs/schemas/panduan-berkas.schema";
 
 const validLengkapPayload = {
   pendataanId: "11111111-1111-4111-8111-111111111111",
-  loaUrl: "https://storage.example.com/berkas/loa-akhir.pdf",
-  rubrikKonversiUrl: "https://storage.example.com/berkas/rubrik-konversi.pdf",
-  laporanAkhirUrl: "https://storage.example.com/berkas/laporan-akhir.pdf",
-  drafPksUrl: "https://storage.example.com/berkas/draf-pks.pdf",
-  transkripInstansiUrl: "https://storage.example.com/berkas/transkrip.pdf",
+  loaUrl: "https://storage.example.com/berkas/LoA_Budi.pdf",
+  rubrikKonversiUrl: "https://storage.example.com/berkas/Logbook_Budi.pdf",
+  laporanAkhirUrl: "https://storage.example.com/berkas/Laporan_MBKM_Budi.pdf",
+  drafPksUrl: "https://storage.example.com/berkas/PKS_Mitra.docx",
+  transkripInstansiUrl:
+    "https://storage.example.com/berkas/Transkrip_Nilai_Budi.pdf",
+  presentasiUrl: "https://storage.example.com/berkas/presentasi_Budi.mp4",
   sertifikatUrl: null,
   nilaiInstansi: 92.5,
   statusBerkas: "LENGKAP_DIKIRIM" as const,
 };
 
 describe("berkasAkhirSchema", () => {
-  it("menerima payload LENGKAP_DIKIRIM jika 5 dokumen wajib terisi tanpa sertifikat opsional", () => {
+  it("menerima payload LENGKAP_DIKIRIM jika 6 dokumen wajib terisi tanpa sertifikat opsional", () => {
     const result = berkasAkhirSchema.safeParse(validLengkapPayload);
 
     expect(result.success).toBe(true);
@@ -120,6 +134,144 @@ describe("berkasAkhirSchema", () => {
       expect(errors.drafPksUrl).toBeDefined();
       expect(errors.sertifikatUrl).toBeDefined();
     }
+  });
+
+  it("menerima DOCX/PDF untuk Draft PKS dan MP4 untuk Rekaman Presentasi pada updateBerkasAkhirDraftSchema", () => {
+    const validDraft = updateBerkasAkhirDraftSchema.safeParse({
+      drafPksUrl:
+        "/api/uploads/berkas-akhir/11111111-1111-4111-8111-111111111111.docx",
+      presentasiUrl:
+        "/api/uploads/berkas-akhir-video/22222222-2222-4222-8222-222222222222.mp4",
+    });
+    expect(validDraft.success).toBe(true);
+
+    const invalidPresentasi = updateBerkasAkhirDraftSchema.safeParse({
+      presentasiUrl:
+        "/api/uploads/berkas-akhir/11111111-1111-4111-8111-111111111111.pdf",
+    });
+    expect(invalidPresentasi.success).toBe(false);
+  });
+
+  it("menghasilkan buffer PDF valid dan subject file sesuai format untuk Logbook Export", () => {
+    expect(buildLogbookPdfFileName("Budi Santoso")).toBe(
+      "Logbook_Budi Santoso.pdf",
+    );
+    const buf = buildLogbookPdfBuffer({
+      mahasiswa: {
+        nama: "Budi Santoso",
+        nim: "2201234",
+        prodi: "Rekayasa Perangkat Lunak",
+        angkatan: 2022,
+      },
+      semester: {
+        namaSemester: "Semester Ganjil 2026/2027",
+        kodeSemester: "20261",
+      },
+      pendataan: {
+        namaInstansi: "PT Teknologi Nusantara",
+        posisi: "Software Engineer Intern",
+        jenisProgram: "MSIB",
+        pembimbingLapangan: "Andi Wijaya",
+        tanggalMulai: new Date("2026-08-01"),
+        tanggalSelesai: new Date("2026-12-01"),
+      },
+      dosenPembimbing: {
+        namaBergelar: "Dr. Rina Kartika, M.T.",
+        nip: "198501012010122001",
+      },
+      entries: [
+        {
+          mingguKe: 1,
+          tanggal: new Date("2026-08-07"),
+          jenisCatatan: "MINGGUAN",
+          deskripsiKegiatan: "Onboarding tim engineering dan setup repositori.",
+          statusValidasi: "TERVALIDASI",
+          catatanPembimbing: "Bagus, lanjutkan.",
+        },
+      ],
+      generatedAt: new Date("2026-12-11"),
+    });
+    expect(buf.subarray(0, 5).toString("ascii")).toBe("%PDF-");
+    expect(buf.toString("ascii")).toContain("LOGBOOK KEGIATAN MBKM");
+  });
+
+  it("mengonversi subject file otomatis sesuai format brief untuk seluruh 7 slot", () => {
+    const common = {
+      namaMahasiswa: "Budi Santoso",
+      namaInstansi: "PT Teknologi Nusantara",
+    };
+    expect(
+      buildBerkasSubjectFileName({
+        slotKey: "loa",
+        ...common,
+        fileUrl: "/api/uploads/berkas-akhir/abc.pdf",
+      }),
+    ).toBe("LoA_Budi Santoso.pdf");
+    expect(
+      buildBerkasSubjectFileName({
+        slotKey: "logbook",
+        ...common,
+        fileUrl: "/api/uploads/berkas-akhir/abc.pdf",
+      }),
+    ).toBe("Logbook_Budi Santoso.pdf");
+    expect(
+      buildBerkasSubjectFileName({
+        slotKey: "laporanMbkm",
+        ...common,
+        fileUrl: "/api/uploads/berkas-akhir/abc.pdf",
+      }),
+    ).toBe("Laporan_MBKM_Budi Santoso.pdf");
+    expect(
+      buildBerkasSubjectFileName({
+        slotKey: "drafPks",
+        ...common,
+        fileUrl: "/api/uploads/berkas-akhir/abc.docx",
+      }),
+    ).toBe("PKS_PT Teknologi Nusantara.docx");
+    expect(
+      buildBerkasSubjectFileName({
+        slotKey: "transkripInstansi",
+        ...common,
+        fileUrl: "/api/uploads/berkas-akhir/abc.pdf",
+      }),
+    ).toBe("Transkrip_Nilai_Budi Santoso.pdf");
+    expect(
+      buildBerkasSubjectFileName({
+        slotKey: "presentasi",
+        ...common,
+        fileUrl: "/api/uploads/berkas-akhir-video/abc.mp4",
+      }),
+    ).toBe("presentasi_Budi Santoso.mp4");
+    expect(
+      buildBerkasSubjectFileName({
+        slotKey: "sertifikat",
+        ...common,
+        fileUrl: "/api/uploads/berkas-akhir/abc.pdf",
+      }),
+    ).toBe("Sertifikat_Kegiatan_Budi Santoso.pdf");
+  });
+
+  it("memvalidasi DEFAULT_PANDUAN_BERKAS dan updatePanduanBerkasSchema termasuk poin PKS ke-4", () => {
+    expect(DEFAULT_PANDUAN_BERKAS.catatanPks).toHaveLength(4);
+    expect(DEFAULT_PANDUAN_BERKAS.catatanPks[3]).toContain(
+      "https://drive.google.com/drive/folders/1gVKEzZ6DY2hhym7tmpCNDo3WKx7oRWAd?usp=sharing",
+    );
+
+    const valid = updatePanduanBerkasSchema.safeParse({
+      judulTranskrip: DEFAULT_PANDUAN_BERKAS.judulTranskrip,
+      catatanTranskrip: DEFAULT_PANDUAN_BERKAS.catatanTranskrip,
+      judulPks: DEFAULT_PANDUAN_BERKAS.judulPks,
+      catatanPks: DEFAULT_PANDUAN_BERKAS.catatanPks,
+    });
+    expect(valid.success).toBe(true);
+
+    const invalid = updatePanduanBerkasSchema.safeParse({
+      judulTranskrip: "AB",
+      catatanTranskrip: [],
+      judulPks: DEFAULT_PANDUAN_BERKAS.judulPks,
+      catatanPks: DEFAULT_PANDUAN_BERKAS.catatanPks,
+    });
+    expect(invalid.success).toBe(false);
   });
 });
 

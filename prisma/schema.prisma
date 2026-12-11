@@ -351,6 +351,8 @@ model BerkasAkhir {
   pksUploadedAt        DateTime?         @map("pks_uploaded_at")
   transkripInstansiUrl String?           @map("transkrip_instansi_url") @db.VarChar(255)
   transkripUploadedAt  DateTime?         @map("transkrip_uploaded_at")
+  presentasiUrl        String?           @map("presentasi_url") @db.VarChar(255)
+  presentasiUploadedAt DateTime?         @map("presentasi_uploaded_at")
   sertifikatUrl        String?           @map("sertifikat_url") @db.VarChar(255)
   sertifikatUploadedAt DateTime?         @map("sertifikat_uploaded_at")
   nilaiInstansi        Decimal?          @map("nilai_instansi") @db.Decimal(5, 2)
@@ -424,4 +426,18 @@ model StoredFile {
 
   @@unique([category, fileName])
   @@map("stored_files")
+}
+
+model PanduanBerkasConfig {
+  id                   String   @id @default(uuid()) @db.Char(36)
+  kode                 String   @unique @db.VarChar(50)
+  judulTranskrip       String   @map("judul_transkrip") @db.VarChar(200)
+  catatanTranskripJson String   @map("catatan_transkrip_json") @db.Text
+  judulPks             String   @map("judul_pks") @db.VarChar(200)
+  catatanPksJson       String   @map("catatan_pks_json") @db.Text
+  updatedByUserId      String?  @map("updated_by_user_id") @db.Char(36)
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  @@map("panduan_berkas_config")
 }

@@ -6,6 +6,7 @@ export type UploadCategoryType =
   | "loa-awal"
   | "logbook-bukti"
   | "berkas-akhir"
+  | "berkas-akhir-video"
   | "logo-instansi"
   | "poster-lowongan"
   | "dokumen-sk";

@@ -6,6 +6,7 @@ import {
   Calendar,
   CheckCircle2,
   Clock,
+  FileDown,
   Image as ImageIcon,
   Layers,
   MessageSquareText,
@@ -733,19 +734,29 @@ export function MahasiswaLogbooksView() {
         </div>
 
         {isVerifiedPendataan ? (
-          <button
-            type="button"
-            onClick={() => startNewLogbook({ highlight: true })}
-            className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-5 py-2.5 text-[13px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95 sm:w-auto"
-          >
-            <img
-              src="/assets/icons/lowongan/plus.svg"
-              alt=""
-              className="h-4 w-4 object-contain"
-              aria-hidden="true"
-            />
-            <span>Tambah logbook</span>
-          </button>
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+            <a
+              href="/api/logbooks/export-pdf"
+              download
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-brand-border bg-white px-4 py-2.5 text-[13px] font-bold text-brand-ink transition-colors hover:border-brand-royal hover:text-brand-royal sm:w-auto dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
+            >
+              <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Export PDF</span>
+            </a>
+            <button
+              type="button"
+              onClick={() => startNewLogbook({ highlight: true })}
+              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-5 py-2.5 text-[13px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95 sm:w-auto"
+            >
+              <img
+                src="/assets/icons/lowongan/plus.svg"
+                alt=""
+                className="h-4 w-4 object-contain"
+                aria-hidden="true"
+              />
+              <span>Tambah logbook</span>
+            </button>
+          </div>
         ) : null}
       </div>
 

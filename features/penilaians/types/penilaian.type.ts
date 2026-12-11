@@ -146,6 +146,7 @@ export interface PenilaianEvaluationDetailDto {
       laporanAkhirUrl: string | null;
       drafPksUrl: string | null;
       transkripInstansiUrl: string | null;
+      presentasiUrl: string | null;
       sertifikatUrl: string | null;
       submittedAt: string | null;
     } | null;

@@ -9,6 +9,8 @@ import type { UploadedFileDto } from "@/features/uploads/types/upload.type";
 
 type SupportedMimeType =
   | "application/pdf"
+  | "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+  | "video/mp4"
   | "image/jpeg"
   | "image/png"
   | "image/webp";
@@ -34,10 +36,19 @@ const CATEGORY_RULES: Record<UploadCategoryType, CategoryRule> = {
     label: "Foto Bukti Logbook",
   },
   "berkas-akhir": {
-    maxBytes: 4 * 1024 * 1024,
-    allowedMimes: ["application/pdf"],
+    maxBytes: 10 * 1024 * 1024,
+    allowedMimes: [
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ],
     allowedRoles: ["MAHASISWA", "ADMIN", "KAPRODI"],
     label: "Dokumen Berkas Akhir",
+  },
+  "berkas-akhir-video": {
+    maxBytes: 50 * 1024 * 1024,
+    allowedMimes: ["video/mp4"],
+    allowedRoles: ["MAHASISWA", "ADMIN", "KAPRODI"],
+    label: "Video Rekaman Presentasi",
   },
   "logo-instansi": {
     maxBytes: 2 * 1024 * 1024,
@@ -61,6 +72,8 @@ const CATEGORY_RULES: Record<UploadCategoryType, CategoryRule> = {
 
 const MIME_TO_EXT: Record<SupportedMimeType, string> = {
   "application/pdf": "pdf",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+  "video/mp4": "mp4",
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
@@ -68,14 +81,17 @@ const MIME_TO_EXT: Record<SupportedMimeType, string> = {
 
 const EXT_TO_MIME: Record<string, SupportedMimeType> = {
   pdf: "application/pdf",
+  docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  mp4: "video/mp4",
   jpg: "image/jpeg",
   png: "image/png",
   webp: "image/webp",
 };
 
-const SAFE_STORED_FILENAME_REGEX = /^[0-9a-f-]{36}\.(pdf|jpg|png|webp)$/;
+const SAFE_STORED_FILENAME_REGEX =
+  /^[0-9a-f-]{36}\.(pdf|docx|mp4|jpg|png|webp)$/;
 const LEGACY_UPLOAD_URL_REGEX =
-  /^\/api\/uploads\/([a-z-]+)\/([0-9a-f-]{36}\.(pdf|jpg|png|webp))$/i;
+  /^\/api\/uploads\/([a-z-]+)\/([0-9a-f-]{36}\.(pdf|docx|mp4|jpg|png|webp))$/i;
 
 function getVercelBlobToken(): string | null {
   const token = process.env.BLOB_READ_WRITE_TOKEN?.trim();
@@ -136,6 +152,31 @@ function detectMimeFromSignature(buffer: Buffer): SupportedMimeType | null {
     buffer.subarray(8, 12).toString("ascii") === "WEBP"
   ) {
     return "image/webp";
+  }
+
+  // DOCX adalah kontainer OOXML (ZIP) yang memuat [Content_Types].xml atau folder word/.
+  if (
+    buffer.length >= 30 &&
+    buffer[0] === 0x50 &&
+    buffer[1] === 0x4b &&
+    buffer[2] === 0x03 &&
+    buffer[3] === 0x04
+  ) {
+    const asciiPreview = buffer.subarray(0, Math.min(buffer.length, 65536)).toString("latin1");
+    if (
+      asciiPreview.includes("word/") ||
+      asciiPreview.includes("[Content_Types].xml")
+    ) {
+      return "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    }
+  }
+
+  // MP4 menggunakan ISO Base Media File Format dengan signature 'ftyp' pada offset 4..8.
+  if (
+    buffer.length >= 12 &&
+    buffer.subarray(4, 8).toString("ascii") === "ftyp"
+  ) {
+    return "video/mp4";
   }
 
   return null;
@@ -236,6 +277,57 @@ export async function saveUploadedFile(params: {
     fileName: storedFileName,
     originalName,
     mimeType: detectedMime,
+    sizeBytes: buffer.byteLength,
+    category,
+  };
+}
+
+export async function saveGeneratedFileBuffer(params: {
+  buffer: Buffer;
+  originalName: string;
+  category: UploadCategoryType;
+  mimeType: SupportedMimeType;
+}): Promise<UploadedFileDto> {
+  const { buffer, originalName, category, mimeType } = params;
+  const ext = MIME_TO_EXT[mimeType];
+  const storedFileName = `${randomUUID()}.${ext}`;
+  const safeOriginalName = sanitizeOriginalFilename(originalName);
+  const blobToken = getVercelBlobToken();
+
+  if (blobToken) {
+    const uploaded = await put(`${category}/${storedFileName}`, buffer, {
+      access: "public",
+      contentType: mimeType,
+      addRandomSuffix: false,
+      token: blobToken,
+    });
+
+    return {
+      fileUrl: uploaded.url,
+      fileName: storedFileName,
+      originalName: safeOriginalName,
+      mimeType,
+      sizeBytes: buffer.byteLength,
+      category,
+    };
+  }
+
+  await prisma.storedFile.create({
+    data: {
+      category,
+      fileName: storedFileName,
+      originalName: safeOriginalName,
+      mimeType,
+      sizeBytes: buffer.byteLength,
+      data: Uint8Array.from(buffer),
+    },
+  });
+
+  return {
+    fileUrl: `/api/uploads/${category}/${storedFileName}`,
+    fileName: storedFileName,
+    originalName: safeOriginalName,
+    mimeType,
     sizeBytes: buffer.byteLength,
     category,
   };

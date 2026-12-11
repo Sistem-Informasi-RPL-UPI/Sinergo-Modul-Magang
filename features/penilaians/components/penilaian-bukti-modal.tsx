@@ -12,6 +12,7 @@ import { useValidateLogbookMutation } from "@/features/logbooks/hooks/use-logboo
 import { penilaianQueryKeys } from "@/features/penilaians/hooks/use-penilaians";
 import type { PenilaianEvaluationDetailDto } from "@/features/penilaians/types/penilaian.type";
 import { getApiErrorMessage } from "@/libs/axios";
+import { buildBerkasSubjectFileName } from "@/utils/berkas-subject-name";
 
 export type BuktiModalMode = "logbook" | "berkas" | null;
 
@@ -136,15 +137,83 @@ export function PenilaianBuktiModal({
 
   const berkasRows = berkasAkhir
     ? [
-        { label: "01 · Letter of Acceptance", url: berkasAkhir.loaUrl },
-        { label: "02 · Rubrik Konversi MK", url: berkasAkhir.rubrikKonversiUrl },
-        { label: "03 · Laporan Akhir Magang", url: berkasAkhir.laporanAkhirUrl },
-        { label: "04 · Draf PKS Instansi", url: berkasAkhir.drafPksUrl },
         {
-          label: "05 · Transkrip Nilai Instansi",
-          url: berkasAkhir.transkripInstansiUrl,
+          label: "01 · Letter of Acceptance (LoA)",
+          url: berkasAkhir.loaUrl,
+          fileName: buildBerkasSubjectFileName({
+            slotKey: "loa",
+            namaMahasiswa: mahasiswaNama,
+            namaInstansi: "",
+            fileUrl: berkasAkhir.loaUrl,
+          }),
+          actionLabel: "Buka PDF",
         },
-        { label: "06 · Sertifikat Kegiatan", url: berkasAkhir.sertifikatUrl },
+        {
+          label: "02 · Logbook Kegiatan Weekly/Biweekly",
+          url: berkasAkhir.rubrikKonversiUrl,
+          fileName: buildBerkasSubjectFileName({
+            slotKey: "logbook",
+            namaMahasiswa: mahasiswaNama,
+            namaInstansi: "",
+            fileUrl: berkasAkhir.rubrikKonversiUrl,
+          }),
+          actionLabel: "Buka PDF",
+        },
+        {
+          label: "03 · Laporan Kegiatan MBKM",
+          url: berkasAkhir.laporanAkhirUrl,
+          fileName: buildBerkasSubjectFileName({
+            slotKey: "laporanMbkm",
+            namaMahasiswa: mahasiswaNama,
+            namaInstansi: "",
+            fileUrl: berkasAkhir.laporanAkhirUrl,
+          }),
+          actionLabel: "Buka PDF",
+        },
+        {
+          label: "04 · Draft PKS",
+          url: berkasAkhir.drafPksUrl,
+          fileName: buildBerkasSubjectFileName({
+            slotKey: "drafPks",
+            namaMahasiswa: mahasiswaNama,
+            namaInstansi: "Mitra",
+            fileUrl: berkasAkhir.drafPksUrl,
+          }),
+          actionLabel: "Buka Dokumen",
+        },
+        {
+          label: "05 · Transkrip Nilai dari Instansi",
+          url: berkasAkhir.transkripInstansiUrl,
+          fileName: buildBerkasSubjectFileName({
+            slotKey: "transkripInstansi",
+            namaMahasiswa: mahasiswaNama,
+            namaInstansi: "",
+            fileUrl: berkasAkhir.transkripInstansiUrl,
+          }),
+          actionLabel: "Buka PDF",
+        },
+        {
+          label: "06 · Rekaman Presentasi Aplikasi / Kegiatan",
+          url: berkasAkhir.presentasiUrl,
+          fileName: buildBerkasSubjectFileName({
+            slotKey: "presentasi",
+            namaMahasiswa: mahasiswaNama,
+            namaInstansi: "",
+            fileUrl: berkasAkhir.presentasiUrl,
+          }),
+          actionLabel: "Putar Video",
+        },
+        {
+          label: "07 · Sertifikat Kegiatan / Kompetensi",
+          url: berkasAkhir.sertifikatUrl,
+          fileName: buildBerkasSubjectFileName({
+            slotKey: "sertifikat",
+            namaMahasiswa: mahasiswaNama,
+            namaInstansi: "",
+            fileUrl: berkasAkhir.sertifikatUrl,
+          }),
+          actionLabel: "Buka PDF",
+        },
       ]
     : [];
 
@@ -347,12 +416,12 @@ export function PenilaianBuktiModal({
                       setPreviewFile({
                         url: row.url!,
                         title: `${row.label} · ${mahasiswaNama}`,
-                        fileName: `${row.label}.pdf`,
+                        fileName: row.fileName ?? `${row.label}.pdf`,
                       })
                     }
                     className="inline-flex min-h-[40px] items-center rounded-full border border-[#09198F] px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-800"
                   >
-                    Buka PDF
+                    {row.actionLabel}
                   </button>
                 ) : (
                   <span className="text-xs font-medium text-slate-400">

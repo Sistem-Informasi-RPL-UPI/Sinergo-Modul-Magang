@@ -136,8 +136,9 @@ export async function listDosenBimbingan(
           berkas.loaUrl,
           berkas.rubrikKonversiUrl,
           berkas.laporanAkhirUrl,
+          berkas.drafPksUrl,
           berkas.transkripInstansiUrl,
-          berkas.sertifikatUrl,
+          berkas.presentasiUrl,
         ].filter(Boolean).length
       : 0;
 
@@ -226,6 +227,7 @@ export async function listDosenBimbingan(
               laporanAkhirUrl: berkas.laporanAkhirUrl,
               drafPksUrl: berkas.drafPksUrl,
               transkripInstansiUrl: berkas.transkripInstansiUrl,
+              presentasiUrl: berkas.presentasiUrl,
               sertifikatUrl: berkas.sertifikatUrl,
               submittedAt: berkas.submittedAt
                 ? berkas.submittedAt.toISOString()

@@ -562,7 +562,7 @@ export function DosenBimbinganView() {
                               </p>
                               <p className="mt-0.5 text-[11px] text-brand-muted dark:text-slate-400">
                                 {berkasAkhir
-                                  ? `${berkasAkhir.wajibTerunggahCount} dari 5 wajib`
+                                  ? `${berkasAkhir.wajibTerunggahCount} dari 6 wajib`
                                   : "Belum ada berkas"}
                               </p>
                             </div>
@@ -579,8 +579,8 @@ export function DosenBimbinganView() {
                             onClick={() =>
                               setPreviewFile({
                                 url: rubrikKonversiPdfUrl,
-                                title: `Rubrik Konversi MK · ${item.mahasiswa.nama}`,
-                                fileName: "Rubrik-Konversi-MK.pdf",
+                                title: `Logbook Kegiatan · ${item.mahasiswa.nama}`,
+                                fileName: `Logbook_${item.mahasiswa.nama}.pdf`,
                               })
                             }
                             className="group flex min-h-[78px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF] dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-blue-400 dark:hover:bg-slate-800"
@@ -595,10 +595,10 @@ export function DosenBimbinganView() {
                               </div>
                               <div className="min-w-0">
                                 <p className="text-xs font-bold text-brand-ink dark:text-slate-100">
-                                  Rubrik Konversi MK
+                                  Logbook Kegiatan (PDF)
                                 </p>
                                 <p className="mt-0.5 text-[11px] text-brand-muted dark:text-slate-400">
-                                  Buka dokumen PDF pemetaan CPL
+                                  Buka dokumen PDF logbook kegiatan
                                 </p>
                               </div>
                             </div>
@@ -619,7 +619,7 @@ export function DosenBimbinganView() {
                               </div>
                               <div className="min-w-0">
                                 <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                                  Rubrik Konversi MK
+                                  Logbook Kegiatan (PDF)
                                 </p>
                                 <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
                                   Belum diunggah mahasiswa

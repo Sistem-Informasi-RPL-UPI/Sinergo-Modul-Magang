@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Clock, FileText } from "lucide-react";
+import { Clock, FileText, Pencil } from "lucide-react";
+import { PanduanCatatanEditModal } from "@/features/berkas-akhirs/components/panduan-catatan-edit-modal";
+import { usePanduanBerkasQuery } from "@/features/berkas-akhirs/hooks/use-berkas-akhirs";
+import { DEFAULT_PANDUAN_BERKAS } from "@/features/berkas-akhirs/schemas/panduan-berkas.schema";
 import {
   EmptyStateCard,
   ErrorStateCard,
@@ -66,6 +69,8 @@ export function VerifikasiPendataanView({
   const [skTargetPendataanId, setSkTargetPendataanId] = useState<string | null>(
     null,
   );
+  const [panduanModalOpen, setPanduanModalOpen] = useState(false);
+  const { data: panduanData } = usePanduanBerkasQuery();
   const [detailPendataanId, setDetailPendataanId] = useState<string | null>(
     null,
   );
@@ -122,19 +127,30 @@ export function VerifikasiPendataanView({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => handleOpenSkModal(null)}
-          className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#09198F] px-5 text-xs font-semibold text-white shadow-nav-active transition hover:bg-[#071474]"
-        >
-          <img
-            src="/assets/icons/verifikasi/sk-sparkles.svg"
-            alt=""
-            className="h-4 w-4 object-contain"
-            aria-hidden="true"
-          />
-          <span>Otomatisasi Generasi SK</span>
-        </button>
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <button
+            type="button"
+            onClick={() => setPanduanModalOpen(true)}
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full border border-[#EAEEF8] bg-white px-4 text-xs font-semibold text-[#14213D] transition hover:border-[#09198F] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
+          >
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Edit Catatan Berkas</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => handleOpenSkModal(null)}
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#09198F] px-5 text-xs font-semibold text-white shadow-nav-active transition hover:bg-[#071474]"
+          >
+            <img
+              src="/assets/icons/verifikasi/sk-sparkles.svg"
+              alt=""
+              className="h-4 w-4 object-contain"
+              aria-hidden="true"
+            />
+            <span>Otomatisasi Generasi SK</span>
+          </button>
+        </div>
       </div>
 
       {feedback ? (
@@ -395,6 +411,20 @@ export function VerifikasiPendataanView({
           })
         }
       />
+
+      {panduanModalOpen ? (
+        <PanduanCatatanEditModal
+          isOpen={panduanModalOpen}
+          initialData={panduanData ?? DEFAULT_PANDUAN_BERKAS}
+          onClose={() => setPanduanModalOpen(false)}
+          onSaved={() =>
+            setFeedback({
+              tone: "success",
+              text: "Catatan panduan berkas akhir berhasil diperbarui.",
+            })
+          }
+        />
+      ) : null}
     </div>
   );
 }
