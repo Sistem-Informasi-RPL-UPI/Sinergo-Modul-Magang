@@ -1,8 +1,8 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { CustomSelect } from "@/components/uis/custom-select";
 import {
   EmptyStateCard,
   ErrorStateCard,
@@ -166,33 +166,23 @@ export function DosenPenilaianListView() {
                 ) : null}
 
                 {daftarMkDiampu.length > 1 ? (
-                  <div className="relative w-full min-w-0 sm:w-auto sm:max-w-[280px]">
+                  <div className="w-full min-w-0 sm:w-auto sm:min-w-[240px] sm:max-w-[300px]">
                     <label htmlFor="mk-selector" className="sr-only">
                       Pilih mata kuliah yang diampu
                     </label>
-                    <select
+                    <CustomSelect
                       id="mk-selector"
+                      variant="banner"
+                      ariaLabel="Pilih mata kuliah yang diampu"
                       value={mkAktif?.id ?? ""}
-                      onChange={(event) => {
-                        setSelectedMkId(event.target.value || undefined);
+                      onChange={(nextValue) => {
+                        setSelectedMkId(nextValue || undefined);
                         setPage(1);
                       }}
-                      className="min-h-[42px] w-full max-w-full truncate appearance-none rounded-xl border border-white/25 bg-white/15 py-2 pr-9 pl-3.5 text-xs font-semibold text-white backdrop-blur-xs outline-none transition hover:bg-white/20 focus:border-white sm:min-h-[44px] sm:pr-10 sm:pl-4 sm:text-sm"
-                    >
-                      {daftarMkDiampu.map((mk) => (
-                        <option
-                          key={mk.id}
-                          value={mk.id}
-                          className="bg-white text-slate-900 dark:bg-slate-900 dark:text-slate-100"
-                        >
-                          {mk.kodeMk} · {mk.namaMk}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown
-                      className="pointer-events-none absolute top-1/2 right-3.5 h-4 w-4 -translate-y-1/2 text-white/90"
-                      strokeWidth={2.2}
-                      aria-hidden="true"
+                      options={daftarMkDiampu.map((mk) => ({
+                        value: mk.id,
+                        label: `${mk.kodeMk} · ${mk.namaMk}`,
+                      }))}
                     />
                   </div>
                 ) : null}

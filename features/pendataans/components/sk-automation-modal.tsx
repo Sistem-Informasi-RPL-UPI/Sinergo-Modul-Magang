@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
+import { CustomSelect } from "@/components/uis/custom-select";
 import {
   FilePreviewModal,
   type FilePreviewData,
@@ -283,22 +284,21 @@ export function SkAutomationModal({
                 >
                   Mahasiswa terverifikasi
                 </label>
-                <select
+                <CustomSelect
                   id="sk-pendataan-select"
+                  ariaLabel="Mahasiswa terverifikasi"
+                  placeholder="Pilih mahasiswa..."
                   value={effectivePendataanId}
-                  onChange={(event) =>
-                    setSelectedPendataanId(event.target.value)
-                  }
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
-                >
-                  <option value="">Pilih mahasiswa...</option>
-                  {verifiedOptions.map((mhs) => (
-                    <option key={mhs.id} value={mhs.id}>
-                      {mhs.mahasiswa.nama} ({mhs.mahasiswa.nim}) -{" "}
-                      {mhs.namaInstansi}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(nextVal) => setSelectedPendataanId(nextVal)}
+                  triggerClassName="bg-white text-xs dark:bg-slate-800"
+                  options={[
+                    { value: "", label: "Pilih mahasiswa..." },
+                    ...verifiedOptions.map((mhs) => ({
+                      value: mhs.id,
+                      label: `${mhs.mahasiswa.nama} (${mhs.mahasiswa.nim}) - ${mhs.namaInstansi}`,
+                    })),
+                  ]}
+                />
               </div>
 
               <div className="space-y-1">
@@ -308,24 +308,23 @@ export function SkAutomationModal({
                 >
                   Jenis SK
                 </label>
-                <select
+                <CustomSelect
                   id="sk-jenis-select"
+                  ariaLabel="Jenis SK"
                   value={jenisSk}
-                  onChange={(event) =>
-                    setJenisSk(
-                      event.target.value as DokumenSkDetailDto["jenisSk"],
-                    )
+                  onChange={(nextVal) =>
+                    setJenisSk(nextVal as DokumenSkDetailDto["jenisSk"])
                   }
-                  className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
-                >
-                  <option value="SK_PENUGASAN">SK Penugasan Magang</option>
-                  <option value="SK_PEMBIMBING">
-                    SK Dosen Pembimbing UPI
-                  </option>
-                  <option value="SK_KUNJUNG_LAPANGAN">
-                    SK Dosen Kunjung Lapangan
-                  </option>
-                </select>
+                  triggerClassName="bg-white text-xs dark:bg-slate-800"
+                  options={[
+                    { value: "SK_PENUGASAN", label: "SK Penugasan Magang" },
+                    { value: "SK_PEMBIMBING", label: "SK Dosen Pembimbing UPI" },
+                    {
+                      value: "SK_KUNJUNG_LAPANGAN",
+                      label: "SK Dosen Kunjung Lapangan",
+                    },
+                  ]}
+                />
               </div>
 
               <div className="space-y-1">

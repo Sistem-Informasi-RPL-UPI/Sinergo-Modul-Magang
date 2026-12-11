@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { CompanyLogoBox } from "@/components/uis/company-logo-box";
+import { CustomSelect } from "@/components/uis/custom-select";
 import { ModalPortal } from "@/components/uis/modal-portal";
 import { LoadingStateCard } from "@/components/uis/page-state";
 import {
@@ -115,6 +116,8 @@ export function LowonganFormModal({
   const watchedModeKerja = useWatch({ control, name: "modeKerja" });
   const watchedNamaInstansi = useWatch({ control, name: "namaInstansi" });
   const watchedLogoUrl = useWatch({ control, name: "logoUrl" });
+  const watchedDosenPjId = useWatch({ control, name: "dosenPjId" });
+  const watchedStatusLowongan = useWatch({ control, name: "statusLowongan" });
 
   const hasValidLokasi = (watchedLokasiKota?.trim().length ?? 0) >= 2;
   const previewLokasiMode = hasValidLokasi
@@ -130,9 +133,6 @@ export function LowonganFormModal({
   if (!isOpen) {
     return null;
   }
-
-  const { onChange: onSumberChange, ...sumberRest } =
-    register("sumberLowongan");
 
   const handleLogoSelect = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -429,19 +429,22 @@ export function LowonganFormModal({
                     >
                       -
                     </span>
-                    <select
+                    <CustomSelect
                       id="modeKerja"
-                      aria-label="Pilih mode kerja"
+                      ariaLabel="Pilih mode kerja"
                       disabled={!hasValidLokasi}
-                      {...register("modeKerja")}
-                      className="min-h-[44px] w-[122px] shrink-0 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-semibold text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white disabled:cursor-not-allowed disabled:opacity-55 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400 dark:focus:bg-slate-800"
-                    >
-                      {MODE_KEGIATAN_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
+                      value={watchedModeKerja ?? "HYBRID"}
+                      onChange={(nextVal) =>
+                        setValue(
+                          "modeKerja",
+                          nextVal as LowonganFormValues["modeKerja"],
+                          { shouldValidate: true, shouldDirty: true },
+                        )
+                      }
+                      className="w-[128px] shrink-0"
+                      triggerClassName="px-2.5 text-xs font-semibold"
+                      options={MODE_KEGIATAN_OPTIONS}
+                    />
                   </div>
                   {hasValidLokasi ? (
                     <p className="text-[11px] font-semibold text-[#09198F] dark:text-blue-400">
@@ -470,22 +473,28 @@ export function LowonganFormModal({
                   >
                     Sumber lowongan
                   </label>
-                  <select
+                  <CustomSelect
                     id="sumberLowongan"
-                    {...sumberRest}
-                    onChange={(event) => {
-                      void onSumberChange(event);
-                      if (event.target.value === "MITRA_KAMPUS") {
+                    ariaLabel="Sumber lowongan"
+                    value={sumberLowongan ?? "MITRA_KAMPUS"}
+                    onChange={(nextVal) => {
+                      const typed =
+                        nextVal as LowonganFormValues["sumberLowongan"];
+                      setValue("sumberLowongan", typed, {
+                        shouldValidate: true,
+                        shouldDirty: true,
+                      });
+                      if (typed === "MITRA_KAMPUS") {
                         setValue("dosenPjId", "", {
                           shouldValidate: true,
                         });
                       }
                     }}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400 dark:focus:bg-slate-800"
-                  >
-                    <option value="MITRA_KAMPUS">Mitra Kampus</option>
-                    <option value="BINAAN_DOSEN">Tawaran Dosen</option>
-                  </select>
+                    options={[
+                      { value: "MITRA_KAMPUS", label: "Mitra Kampus" },
+                      { value: "BINAAN_DOSEN", label: "Tawaran Dosen" },
+                    ]}
+                  />
                 </div>
 
                 <div className="space-y-1.5">
@@ -559,18 +568,25 @@ export function LowonganFormModal({
                     >
                       Dosen penanggung jawab
                     </label>
-                    <select
+                    <CustomSelect
                       id="dosenPjId"
-                      {...register("dosenPjId")}
-                      className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400 dark:focus:bg-slate-800"
-                    >
-                      <option value="">Pilih dosen</option>
-                      {dosens.map((dosen) => (
-                        <option key={dosen.id} value={dosen.id}>
-                          {dosen.namaBergelar} ({dosen.nip})
-                        </option>
-                      ))}
-                    </select>
+                      ariaLabel="Dosen penanggung jawab"
+                      placeholder="Pilih dosen"
+                      value={watchedDosenPjId ?? ""}
+                      onChange={(nextVal) =>
+                        setValue("dosenPjId", nextVal, {
+                          shouldValidate: true,
+                          shouldDirty: true,
+                        })
+                      }
+                      options={[
+                        { value: "", label: "Pilih dosen" },
+                        ...dosens.map((dosen) => ({
+                          value: dosen.id,
+                          label: `${dosen.namaBergelar} (${dosen.nip})`,
+                        })),
+                      ]}
+                    />
                     {errors.dosenPjId ? (
                       <p className="text-xs text-rose-600 dark:text-rose-400">
                         {errors.dosenPjId.message}
@@ -587,15 +603,23 @@ export function LowonganFormModal({
                     >
                       Status publikasi
                     </label>
-                    <select
+                    <CustomSelect
                       id="statusLowongan"
-                      {...register("statusLowongan")}
-                      className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm font-medium text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400 dark:focus:bg-slate-800"
-                    >
-                      <option value="AKTIF">Aktif (Tampil di Portal)</option>
-                      <option value="DRAF">Draf</option>
-                      <option value="TUTUP">Ditutup</option>
-                    </select>
+                      ariaLabel="Status publikasi"
+                      value={watchedStatusLowongan ?? "AKTIF"}
+                      onChange={(nextVal) =>
+                        setValue(
+                          "statusLowongan",
+                          nextVal as LowonganFormValues["statusLowongan"],
+                          { shouldValidate: true, shouldDirty: true },
+                        )
+                      }
+                      options={[
+                        { value: "AKTIF", label: "Aktif (Tampil di Portal)" },
+                        { value: "DRAF", label: "Draf" },
+                        { value: "TUTUP", label: "Ditutup" },
+                      ]}
+                    />
                   </div>
                 ) : null}
               </div>

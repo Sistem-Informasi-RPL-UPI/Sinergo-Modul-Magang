@@ -1,12 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ChevronDown } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { BackButton } from "@/components/uis/back-button";
+import { CustomSelect } from "@/components/uis/custom-select";
 import {
   FilePreviewModal,
   type FilePreviewData,
@@ -875,24 +875,26 @@ export function MahasiswaPendataanView() {
                       >
                         Dosen pembimbing
                       </label>
-                      <div className="relative">
-                        <select
-                          id="dosenPembimbingId"
-                          {...register("dosenPembimbingId")}
-                          className="w-full appearance-none rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] py-3 pl-4 pr-11 text-[13.5px] font-semibold text-[#14213D] outline-none transition-colors focus:border-[#0300B7] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500 dark:focus:bg-slate-800"
-                        >
-                          <option value="">Pilih dosen pembimbing UPI</option>
-                          {allDosens.map((dosen) => (
-                            <option key={dosen.id} value={dosen.id}>
-                              {dosen.namaBergelar}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown
-                          aria-hidden="true"
-                          className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4E5A73] dark:text-slate-400"
-                        />
-                      </div>
+                      <CustomSelect
+                        id="dosenPembimbingId"
+                        ariaLabel="Dosen pembimbing"
+                        placeholder="Pilih dosen pembimbing UPI"
+                        value={watchedValues.dosenPembimbingId ?? ""}
+                        onChange={(nextVal) =>
+                          setValue("dosenPembimbingId", nextVal, {
+                            shouldValidate: true,
+                            shouldDirty: true,
+                          })
+                        }
+                        triggerClassName="rounded-[12px] border-[#E7EBF6] bg-[#FBFCFF] py-3 pl-4 pr-3.5 text-[13.5px] font-semibold text-[#14213D] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                        options={[
+                          { value: "", label: "Pilih dosen pembimbing UPI" },
+                          ...allDosens.map((dosen) => ({
+                            value: dosen.id,
+                            label: dosen.namaBergelar,
+                          })),
+                        ]}
+                      />
                       {errors.dosenPembimbingId ? (
                         <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
                           {errors.dosenPembimbingId.message}
@@ -907,23 +909,20 @@ export function MahasiswaPendataanView() {
                       >
                         Mode kegiatan
                       </label>
-                      <div className="relative">
-                        <select
-                          id="modeKegiatan"
-                          {...register("modeKegiatan")}
-                          className="w-full appearance-none rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] py-3 pl-4 pr-11 text-[13.5px] font-semibold text-[#14213D] outline-none transition-colors focus:border-[#0300B7] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500 dark:focus:bg-slate-800"
-                        >
-                          {MODE_KEGIATAN_OPTIONS.map((mode) => (
-                            <option key={mode.value} value={mode.value}>
-                              {mode.label}
-                            </option>
-                          ))}
-                        </select>
-                        <ChevronDown
-                          aria-hidden="true"
-                          className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4E5A73] dark:text-slate-400"
-                        />
-                      </div>
+                      <CustomSelect
+                        id="modeKegiatan"
+                        ariaLabel="Mode kegiatan"
+                        value={watchedValues.modeKegiatan ?? "HYBRID"}
+                        onChange={(nextVal) =>
+                          setValue(
+                            "modeKegiatan",
+                            nextVal as PendataanWizardFormValues["modeKegiatan"],
+                            { shouldValidate: true, shouldDirty: true },
+                          )
+                        }
+                        triggerClassName="rounded-[12px] border-[#E7EBF6] bg-[#FBFCFF] py-3 pl-4 pr-3.5 text-[13.5px] font-semibold text-[#14213D] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                        options={MODE_KEGIATAN_OPTIONS}
+                      />
                     </div>
 
                     <div>

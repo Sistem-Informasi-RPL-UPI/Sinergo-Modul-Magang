@@ -646,13 +646,15 @@ export function DosenBimbinganView() {
                           {item.konversiMks.map((mk) => (
                             <span
                               key={mk.id}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs text-slate-700 shadow-2xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+                              className="inline-flex w-full items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-2 text-xs text-slate-700 shadow-2xs sm:w-auto sm:py-1.5 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                             >
-                              <strong className="rounded-md bg-[#EEF2FF] px-1.5 py-0.5 text-[11px] font-bold text-[#0300B7] dark:bg-blue-950/70 dark:text-blue-300">
+                              <strong className="shrink-0 rounded-md bg-[#EEF2FF] px-1.5 py-0.5 text-[11px] font-bold text-[#0300B7] dark:bg-blue-950/70 dark:text-blue-300">
                                 {mk.kodeMk}
                               </strong>
-                              <span className="font-medium">{mk.namaMk}</span>
-                              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                              <span className="min-w-0 flex-1 font-medium leading-snug">
+                                {mk.namaMk}
+                              </span>
+                              <span className="shrink-0 whitespace-nowrap text-[11px] text-slate-500 dark:text-slate-400">
                                 ({mk.sksKonversi} SKS
                                 {mk.nilaiHuruf ? ` · ${mk.nilaiHuruf}` : ""})
                               </span>
