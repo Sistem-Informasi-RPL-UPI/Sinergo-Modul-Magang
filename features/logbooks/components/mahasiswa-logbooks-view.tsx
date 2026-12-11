@@ -1174,7 +1174,7 @@ export function MahasiswaLogbooksView() {
                     : "Ceritakan kegiatan, progres, atau kendala yang dihadapi..."
                 }
                 {...register("deskripsiKegiatan")}
-                className="w-full resize-none rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-3.5 py-2.5 text-base text-[#14213D] outline-none placeholder:font-medium placeholder:text-[#14213D]/50 focus:border-[#0300B7] sm:text-[13px] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
+                className="w-full resize-none rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-3.5 py-2.5 text-[13px] text-[#14213D] outline-none placeholder:font-medium placeholder:text-[#14213D]/50 focus:border-[#0300B7] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
               />
               {errors.deskripsiKegiatan ? (
                 <p className="mt-1 text-[11.5px] font-medium text-[#B91C1C] dark:text-rose-400">

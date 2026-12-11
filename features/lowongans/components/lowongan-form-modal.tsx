@@ -471,7 +471,7 @@ export function LowonganFormModal({
                     type="text"
                     placeholder="Contoh: UI/UX Designer Intern"
                     {...register("judulLowongan")}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-base text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.judulLowongan ? (
                     <p className="text-xs text-rose-600 dark:text-rose-400">
@@ -492,7 +492,7 @@ export function LowonganFormModal({
                     type="text"
                     placeholder="Nama perusahaan atau unit"
                     {...register("namaInstansi")}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-base text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.namaInstansi ? (
                     <p className="text-xs text-rose-600 dark:text-rose-400">
@@ -513,7 +513,7 @@ export function LowonganFormModal({
                     type="text"
                     placeholder="Product Design"
                     {...register("posisiBidang")}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-base text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.posisiBidang ? (
                     <p className="text-xs text-rose-600 dark:text-rose-400">
@@ -535,7 +535,7 @@ export function LowonganFormModal({
                       type="text"
                       placeholder="Ketik lokasi (cth: Bandung)"
                       {...register("lokasiKota")}
-                      className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-base text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                      className="min-h-[44px] min-w-0 flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                     />
                     <span
                       aria-hidden="true"
@@ -628,7 +628,7 @@ export function LowonganFormModal({
                     type="text"
                     placeholder="talent@perusahaan.id atau 0812..."
                     {...register("kontakInstansi")}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-base text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.kontakInstansi ? (
                     <p className="text-xs text-rose-600 dark:text-rose-400">
@@ -649,7 +649,7 @@ export function LowonganFormModal({
                     type="url"
                     placeholder="https://karir.perusahaan.id/magang"
                     {...register("tautanPendaftaran")}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-base text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     Mahasiswa akan diarahkan ke tautan ini untuk mendaftar secara mandiri di luar portal hingga memperoleh LOA.
@@ -673,7 +673,7 @@ export function LowonganFormModal({
                     rows={3}
                     placeholder="Jelaskan lingkup pekerjaan..."
                     {...register("deskripsi")}
-                    className="min-h-[96px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-base text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                    className="min-h-[96px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.deskripsi ? (
                     <p className="text-xs text-rose-600 dark:text-rose-400">
@@ -694,7 +694,7 @@ export function LowonganFormModal({
                     rows={3}
                     placeholder="Tuliskan kemampuan yang dibutuhkan..."
                     {...register("persyaratan")}
-                    className="min-h-[96px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-base text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white sm:text-sm dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                    className="min-h-[96px] w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-900 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
                   />
                   {errors.persyaratan ? (
                     <p className="text-xs text-rose-600 dark:text-rose-400">

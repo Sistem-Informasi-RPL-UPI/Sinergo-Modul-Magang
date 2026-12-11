@@ -108,7 +108,7 @@ export function PendataanMkPickerModal({
             value={searchQuery}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Cari kode MK, nama mata kuliah, atau dosen pengampu..."
-            className="w-full rounded-[14px] border border-brand-border bg-brand-page px-4 py-2.5 text-base text-brand-ink outline-none focus:border-brand-royal sm:text-[13px] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
+            className="w-full rounded-[14px] border border-brand-border bg-brand-page px-4 py-2.5 text-[13px] text-brand-ink outline-none focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
           />
         </div>
 

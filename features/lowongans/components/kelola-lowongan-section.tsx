@@ -182,7 +182,7 @@ export function KelolaLowonganSection({
                 onChange={(event) => setSearchInput(event.target.value)}
                 placeholder="Cari lowongan..."
                 aria-label="Cari lowongan"
-                className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-base font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-xs font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
               />
             </div>
           </div>

@@ -97,7 +97,7 @@ export function HeroSearchBanner({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Cari posisi atau perusahaan..."
             autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent py-1 text-base font-normal text-brand-ink outline-none placeholder:text-[rgba(20,33,61,0.5)] dark:text-slate-100 dark:placeholder:text-slate-300 sm:text-[13px]"
+            className="min-w-0 flex-1 bg-transparent py-1 text-[12px] font-normal text-brand-ink outline-none placeholder:text-[rgba(20,33,61,0.5)] dark:text-slate-100 dark:placeholder:text-slate-300 sm:text-[13px]"
           />
 
           {searchValue ? (

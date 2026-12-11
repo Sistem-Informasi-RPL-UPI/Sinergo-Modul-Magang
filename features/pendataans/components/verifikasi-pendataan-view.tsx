@@ -244,7 +244,7 @@ export function VerifikasiPendataanView({
                     onChange={(event) => setSearchInput(event.target.value)}
                     placeholder="Cari mahasiswa"
                     aria-label="Cari mahasiswa"
-                    className="min-h-[44px] w-full rounded-full border border-[#E7EBF6] bg-white pr-4 pl-10 text-base font-bold text-[#14213D] placeholder:text-[#14213D] outline-none transition focus:border-[#09198F] sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
+                    className="min-h-[44px] w-full rounded-full border border-[#E7EBF6] bg-white pr-4 pl-10 text-xs font-bold text-[#14213D] placeholder:text-[#14213D] outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
                   />
                 </div>
               </div>

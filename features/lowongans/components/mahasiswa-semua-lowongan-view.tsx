@@ -186,7 +186,7 @@ export function MahasiswaSemuaLowonganView({
               onChange={(event) => setSearchInput(event.target.value)}
               placeholder="Cari posisi atau perusahaan..."
               aria-label="Cari posisi atau perusahaan"
-              className="min-h-[44px] w-full rounded-full border border-brand-border bg-white pr-4 pl-10 text-base font-medium text-brand-ink shadow-xs outline-none transition focus:border-brand-royal sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
+              className="min-h-[44px] w-full rounded-full border border-brand-border bg-white pr-4 pl-10 text-xs font-medium text-brand-ink shadow-xs outline-none transition focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
             />
           </div>
         </div>

@@ -854,7 +854,7 @@ export function DosenPenilaianDrawer({
                                 });
                                 skorRegister.onChange(event);
                               }}
-                              className="h-11 w-28 rounded-xl border border-[#D8DFEE] bg-white px-3 text-center text-base font-bold text-[#14213D] tabular-nums outline-none transition focus:border-[#0300B7] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 sm:text-sm dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-blue-400 dark:disabled:bg-slate-800"
+                              className="h-11 w-28 rounded-xl border border-[#D8DFEE] bg-white px-3 text-center text-sm font-bold text-[#14213D] tabular-nums outline-none transition focus:border-[#0300B7] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:focus:border-blue-400 dark:disabled:bg-slate-800"
                             />
                             {rowHint ? (
                               <span
@@ -888,7 +888,7 @@ export function DosenPenilaianDrawer({
                       disabled={isReadOnly}
                       placeholder="Berikan catatan singkat hasil audit bukti pendukung atau apresiasi kinerja mahasiswa..."
                       {...register("catatanDosenPengampu")}
-                      className="w-full rounded-2xl border border-[#E7EBF6] bg-[#FBFCFF] px-3.5 py-2.5 text-base font-medium text-[#14213D] outline-none transition placeholder:text-slate-400 focus:border-[#0300B7] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400"
+                      className="w-full rounded-2xl border border-[#E7EBF6] bg-[#FBFCFF] px-3.5 py-2.5 text-xs font-medium text-[#14213D] outline-none transition placeholder:text-slate-400 focus:border-[#0300B7] focus:bg-white disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-400"
                     />
                   </div>
                 </section>

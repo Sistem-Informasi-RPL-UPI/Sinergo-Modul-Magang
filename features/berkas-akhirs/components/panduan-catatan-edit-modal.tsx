@@ -455,7 +455,7 @@ export function PanduanCatatanEditModal({
                           prev.map((v, i) => (i === idx ? e.target.value : v)),
                         )
                       }
-                      className="w-full rounded-xl border border-[#EAEEF8] bg-white px-3 py-2 text-base leading-relaxed text-[#14213D] outline-none focus:border-[#09198F] sm:text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      className="w-full rounded-xl border border-[#EAEEF8] bg-white px-3 py-2 text-xs leading-relaxed text-[#14213D] outline-none focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                     />
                     <button
                       type="button"
@@ -521,7 +521,7 @@ export function PanduanCatatanEditModal({
                           prev.map((v, i) => (i === idx ? e.target.value : v)),
                         )
                       }
-                      className="w-full rounded-xl border border-[#EAEEF8] bg-white px-3 py-2 text-base leading-relaxed text-[#14213D] outline-none focus:border-[#09198F] sm:text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      className="w-full rounded-xl border border-[#EAEEF8] bg-white px-3 py-2 text-xs leading-relaxed text-[#14213D] outline-none focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                     />
                     <button
                       type="button"
