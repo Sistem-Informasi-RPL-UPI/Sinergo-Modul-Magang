@@ -23,7 +23,7 @@ export function KpiStatCard({
   return (
     <div className="rounded-[16px] border border-brand-border/75 bg-white p-3 shadow-card sm:flex sm:items-center sm:gap-3.5 sm:rounded-[20px] sm:p-4 dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-center justify-between gap-2 sm:hidden">
-        <p className="text-[22px] font-extrabold leading-none text-brand-ink tabular-nums dark:text-slate-100">
+        <p className="min-w-0 truncate text-[22px] font-extrabold leading-none text-brand-ink tabular-nums dark:text-slate-100">
           {value}
         </p>
         <div

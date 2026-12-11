@@ -244,7 +244,7 @@ export function VerifikasiPendataanView({
                     onChange={(event) => setSearchInput(event.target.value)}
                     placeholder="Cari mahasiswa"
                     aria-label="Cari mahasiswa"
-                    className="min-h-[44px] w-full rounded-full border border-[#E7EBF6] bg-white pr-4 pl-10 text-xs font-bold text-[#14213D] placeholder:text-[#14213D] outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
+                    className="min-h-[44px] w-full rounded-full border border-[#E7EBF6] bg-white pr-4 pl-10 text-base font-bold text-[#14213D] placeholder:text-[#14213D] outline-none transition focus:border-[#09198F] sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -259,7 +259,7 @@ export function VerifikasiPendataanView({
                       setPage(1);
                     }}
                     className={cn(
-                      "min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition sm:min-h-[38px] sm:px-4",
+                      "min-h-[42px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition sm:min-h-[38px] sm:px-4",
                       statusFilter === option.value
                         ? "bg-[#09198F] text-white"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700",
@@ -280,7 +280,69 @@ export function VerifikasiPendataanView({
               </div>
             ) : (
               <>
-                <ResponsiveTableScroll className="mt-5">
+                <div className="mt-5 space-y-3 md:hidden">
+                  {items.map((item) => {
+                    const statusBadge = STATUS_BADGE_MAP[item.statusPendataan];
+
+                    return (
+                      <article
+                        key={`mobile-${item.id}`}
+                        className="rounded-2xl border border-slate-200/90 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-800/40"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <p className="text-sm font-bold text-brand-ink dark:text-slate-100">
+                              {item.mahasiswa.nama}
+                            </p>
+                            <p className="text-xs text-brand-muted dark:text-slate-400">
+                              {item.mahasiswa.nim}
+                            </p>
+                          </div>
+                          <StatusBadge tone={statusBadge.tone} className="shrink-0">
+                            {statusBadge.label}
+                          </StatusBadge>
+                        </div>
+
+                        <dl className="mt-3 space-y-1.5 text-xs">
+                          <div className="flex justify-between gap-3">
+                            <dt className="shrink-0 text-slate-500 dark:text-slate-400">
+                              Instansi
+                            </dt>
+                            <dd className="min-w-0 text-right font-semibold text-brand-ink dark:text-slate-100">
+                              {item.namaInstansi}
+                            </dd>
+                          </div>
+                          <div className="flex justify-between gap-3">
+                            <dt className="shrink-0 text-slate-500 dark:text-slate-400">
+                              Program
+                            </dt>
+                            <dd className="min-w-0 text-right font-medium text-slate-700 dark:text-slate-300">
+                              {PROGRAM_LABEL_MAP[item.jenisProgram]}
+                            </dd>
+                          </div>
+                          <div className="flex justify-between gap-3">
+                            <dt className="shrink-0 text-slate-500 dark:text-slate-400">
+                              Dosen UPI
+                            </dt>
+                            <dd className="min-w-0 text-right font-medium text-slate-700 dark:text-slate-300">
+                              {item.dosenPembimbing.namaBergelar}
+                            </dd>
+                          </div>
+                        </dl>
+
+                        <button
+                          type="button"
+                          onClick={() => setDetailPendataanId(item.id)}
+                          className="mt-3.5 inline-flex min-h-[42px] w-full items-center justify-center rounded-full border border-[#09198F]/25 bg-white px-4 text-xs font-bold text-[#09198F] transition hover:bg-[#EEF2FF] dark:border-blue-500/30 dark:bg-slate-900 dark:text-blue-400 dark:hover:bg-blue-950/50"
+                        >
+                          Lihat Detail &amp; Verifikasi
+                        </button>
+                      </article>
+                    );
+                  })}
+                </div>
+
+                <ResponsiveTableScroll className="mt-5 hidden md:block">
                   <table className="w-full min-w-[900px] border-collapse text-left">
                     <thead>
                       <tr className="bg-brand-soft text-[11px] font-semibold text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">

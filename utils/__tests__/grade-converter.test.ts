@@ -61,15 +61,16 @@ describe("grade-converter (Unit Test · White-box & BVA)", () => {
   describe("convertScoreToLetterGrade (BVA Skala UPI)", () => {
     const cases: Array<[number, string, number]> = [
       [0, "E", 0.0],
-      [45.99, "E", 0.0],
-      [46, "D", 1.0],
-      [56, "C", 2.0],
-      [61, "C+", 2.4],
-      [66, "B-", 2.7],
-      [71, "B", 3.0],
-      [76, "B+", 3.4],
-      [81, "A-", 3.7],
-      [86, "A", 4.0],
+      [54.99, "E", 0.0],
+      [55, "D", 1.0],
+      [59.99, "D", 1.0],
+      [60, "C", 2.0],
+      [66, "C+", 2.3],
+      [71, "B-", 2.7],
+      [76, "B", 3.0],
+      [81, "B+", 3.3],
+      [86, "A-", 3.7],
+      [92, "A", 4.0],
       [100, "A", 4.0],
     ];
 
@@ -95,12 +96,12 @@ describe("grade-converter (Unit Test · White-box & BVA)", () => {
         { skor: 85, bobotPersen: 35 },
         { skor: 88, bobotPersen: 25 },
       ]);
-      // 36 + 29.75 + 22 = 87.75 -> A (4.0)
+      // 36 + 29.75 + 22 = 87.75 -> A- (3.7)
       expect(result).toEqual({
         nilaiDosen: 87.75,
         nilaiAkhir: 87.75,
-        nilaiHuruf: "A",
-        bobotMutu: 4.0,
+        nilaiHuruf: "A-",
+        bobotMutu: 3.7,
       });
     });
   });

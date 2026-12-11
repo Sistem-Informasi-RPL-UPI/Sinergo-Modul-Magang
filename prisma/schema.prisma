@@ -152,6 +152,7 @@ model Dosen {
   dokumenSksDisahkan   DokumenSk[]          @relation("KaprodiPengesahSk")
   logbooksDivalidasi   Logbook[]
   konversiMksDinilai   KonversiMataKuliah[]
+  templateRubriks      TemplateRubrikDosen[]
 
   @@map("dosen")
 }
@@ -240,11 +241,12 @@ model LowonganMagang {
 }
 
 model PendataanMagang {
-  id                String               @id @default(uuid()) @db.Char(36)
-  mahasiswaId       String               @map("mahasiswa_id") @db.Char(36)
-  semesterId        String               @map("semester_id") @db.Char(36)
-  dosenPembimbingId String               @map("dosen_pembimbing_id") @db.Char(36)
-  dosenKunjungId    String?              @map("dosen_kunjung_id") @db.Char(36)
+  id                  String               @id @default(uuid()) @db.Char(36)
+  mahasiswaId         String               @map("mahasiswa_id") @db.Char(36)
+  semesterId          String               @map("semester_id") @db.Char(36)
+  dosenPembimbingId   String?              @map("dosen_pembimbing_id") @db.Char(36)
+  dosenPembimbingNama String?              @map("dosen_pembimbing_nama") @db.VarChar(150)
+  dosenKunjungId      String?              @map("dosen_kunjung_id") @db.Char(36)
   verifiedByUserId  String?              @map("verified_by_user_id") @db.Char(36)
   namaInstansi       String               @map("nama_instansi") @db.VarChar(150)
   alamatInstansi     String               @map("alamat_instansi") @db.Text
@@ -268,7 +270,7 @@ model PendataanMagang {
 
   mahasiswa       Mahasiswa            @relation(fields: [mahasiswaId], references: [id], onDelete: Restrict)
   semester        PeriodeSemester      @relation(fields: [semesterId], references: [id], onDelete: Restrict)
-  dosenPembimbing Dosen                @relation("DosenPembimbingPendataan", fields: [dosenPembimbingId], references: [id], onDelete: Restrict)
+  dosenPembimbing Dosen?               @relation("DosenPembimbingPendataan", fields: [dosenPembimbingId], references: [id], onDelete: Restrict)
   dosenKunjung    Dosen?               @relation("DosenKunjungPendataan", fields: [dosenKunjungId], references: [id], onDelete: Restrict)
   verifiedByUser  User?                @relation("VerifikatorPendataan", fields: [verifiedByUserId], references: [id], onDelete: Restrict)
   dokumenSks      DokumenSk[]
@@ -446,4 +448,19 @@ model PanduanBerkasConfig {
   updatedAt            DateTime @updatedAt @map("updated_at")
 
   @@map("panduan_berkas_config")
+}
+
+model TemplateRubrikDosen {
+  id           String   @id @default(uuid()) @db.Char(36)
+  dosenId      String   @map("dosen_id") @db.Char(36)
+  namaTemplate String   @map("nama_template") @db.VarChar(150)
+  deskripsi    String?  @db.VarChar(300)
+  komponenJson String   @map("komponen_json") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  dosen Dosen @relation(fields: [dosenId], references: [id], onDelete: Cascade)
+
+  @@index([dosenId])
+  @@map("template_rubrik_dosen")
 }

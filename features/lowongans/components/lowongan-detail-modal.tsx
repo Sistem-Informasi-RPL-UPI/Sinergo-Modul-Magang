@@ -222,7 +222,7 @@ export function LowonganDetailModal({
                     alt={`Poster ${detail.judulLowongan}`}
                     className="max-h-[360px] w-full object-contain"
                   />
-                  <div className="flex items-center justify-between border-t border-slate-200/80 bg-white px-3.5 py-2 dark:border-slate-800 dark:bg-slate-900">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 bg-white px-3.5 py-2 dark:border-slate-800 dark:bg-slate-900">
                     <span className="text-[11.5px] font-semibold text-brand-muted dark:text-slate-400">
                       Poster Informasi Lowongan
                     </span>
@@ -230,7 +230,7 @@ export function LowonganDetailModal({
                       href={detail.posterUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11.5px] font-bold text-brand-royal hover:underline dark:text-blue-400"
+                      className="inline-flex min-h-[36px] items-center gap-1 text-[11.5px] font-bold text-brand-royal hover:underline dark:text-blue-400"
                     >
                       <span>Buka ukuran penuh</span>
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
@@ -324,54 +324,56 @@ export function LowonganDetailModal({
                   .
                 </p>
               </div>
-
-              <div className="mt-5 flex flex-col-reverse gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:justify-end dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => onToggleSave(detail.id)}
-                  aria-pressed={isSaved}
-                  className={cn(
-                    "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[13.5px] font-bold transition-colors",
-                    isSaved
-                      ? "bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A] dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60"
-                      : "bg-brand-soft text-brand-ink hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700",
-                  )}
-                >
-                  <Bookmark
-                    className={cn("h-4 w-4", isSaved ? "fill-current" : "")}
-                    strokeWidth={2.2}
-                    aria-hidden="true"
-                  />
-                  <span>{isSaved ? "Tersimpan" : "Simpan Lowongan"}</span>
-                </button>
-
-                {registrationUrl && !detail.isExpired ? (
-                  <a
-                    href={registrationUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white transition-opacity hover:opacity-92"
-                  >
-                    <span>Daftar di Situs Mitra</span>
-                    <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                  </a>
-                ) : detail.isExpired ? (
-                  <span className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-slate-400 px-6 py-2.5 text-[13.5px] font-bold text-white dark:bg-slate-700">
-                    Periode Informasi Berakhir
-                  </span>
-                ) : (
-                  <Link
-                    href="/mahasiswa/pendataan"
-                    onClick={onClose}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white transition-opacity hover:opacity-92"
-                  >
-                    Isi Pendataan Magang
-                  </Link>
-                )}
-              </div>
             </>
           )}
         </div>
+
+        {!isLoading && !isError && detail ? (
+          <div className="flex shrink-0 flex-col-reverse gap-2.5 border-t border-slate-100 bg-white px-5 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:flex-row sm:justify-end sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
+            <button
+              type="button"
+              onClick={() => onToggleSave(detail.id)}
+              aria-pressed={isSaved}
+              className={cn(
+                "inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-5 py-2.5 text-[13.5px] font-bold transition-colors sm:w-auto",
+                isSaved
+                  ? "bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A] dark:bg-amber-950/60 dark:text-amber-300 dark:hover:bg-amber-900/60"
+                  : "bg-brand-soft text-brand-ink hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700",
+              )}
+            >
+              <Bookmark
+                className={cn("h-4 w-4", isSaved ? "fill-current" : "")}
+                strokeWidth={2.2}
+                aria-hidden="true"
+              />
+              <span>{isSaved ? "Tersimpan" : "Simpan Lowongan"}</span>
+            </button>
+
+            {registrationUrl && !detail.isExpired ? (
+              <a
+                href={registrationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white transition-opacity hover:opacity-92 sm:w-auto"
+              >
+                <span>Daftar di Situs Mitra</span>
+                <ExternalLink className="h-4 w-4" aria-hidden="true" />
+              </a>
+            ) : detail.isExpired ? (
+              <span className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-slate-400 px-6 py-2.5 text-[13.5px] font-bold text-white sm:w-auto dark:bg-slate-700">
+                Periode Informasi Berakhir
+              </span>
+            ) : (
+              <Link
+                href="/mahasiswa/pendataan"
+                onClick={onClose}
+                className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2.5 text-[13.5px] font-bold text-white transition-opacity hover:opacity-92 sm:w-auto"
+              >
+                Isi Pendataan Magang
+              </Link>
+            )}
+          </div>
+        ) : null}
       </div>
     </div>
     </ModalPortal>

@@ -321,7 +321,7 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-haspopup="dialog"
         className={cn(
-          "relative flex h-9 w-9 items-center justify-center rounded-full border bg-white text-[#14213D] shadow-sm transition-all duration-200 hover:bg-slate-50 dark:bg-slate-800/50 dark:text-slate-300 dark:hover:bg-slate-800 sm:h-11 sm:w-11",
+          "relative flex h-10 w-10 items-center justify-center rounded-full border bg-white text-[#14213D] shadow-sm transition-all duration-200 hover:bg-slate-50 dark:bg-slate-800/50 dark:text-slate-300 dark:hover:bg-slate-800 sm:h-11 sm:w-11",
           open
             ? "border-[#0300B7]/35 ring-2 ring-[#0300B7]/15 dark:border-blue-400/50 dark:ring-blue-500/20"
             : "border-slate-200 dark:border-slate-700/60",
@@ -388,7 +388,7 @@ export function NotificationBell() {
                   type="button"
                   onClick={() => setOpen(false)}
                   aria-label="Tutup panel notifikasi"
-                  className="inline-flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 transition-colors hover:bg-slate-200/70 hover:text-slate-700 sm:h-8 sm:w-8 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -410,7 +410,7 @@ export function NotificationBell() {
                     aria-selected={isActive}
                     onClick={() => setActiveTab(tab.key)}
                     className={cn(
-                      "inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-all duration-200",
+                      "inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-all duration-200 sm:min-h-[28px]",
                       isActive
                         ? "border-transparent bg-gradient-to-r from-brand-deep to-brand-royal text-white shadow-[0_3px_10px_rgba(11,19,184,0.2)] dark:from-blue-600 dark:to-blue-600"
                         : "border-slate-200/80 bg-white text-slate-600 hover:border-brand-royal/40 hover:text-brand-royal dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-300 dark:hover:border-blue-500/50 dark:hover:text-blue-400",

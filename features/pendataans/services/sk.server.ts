@@ -23,6 +23,7 @@ import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
 import { deleteStoredFileByUrl, readStoredLocalFile } from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
+import { resolveDosenPembimbing } from "@/utils/dosen-pembimbing";
 import { buildOfficialSkPdfBuffer } from "@/utils/sk-pdf-builder";
 
 const skDetailInclude = {
@@ -71,6 +72,7 @@ const skDetailInclude = {
             select: {
               kodeMk: true,
               namaMk: true,
+              dosenPengampuId: true,
             },
           },
         },
@@ -156,7 +158,7 @@ function mapDokumenSkDetailDto(row: DokumenSkWithRelations): DokumenSkDetailDto 
         jenisSemester: row.pendataan.semester.jenisSemester,
         isAktif: row.pendataan.semester.isAktif,
       },
-      dosenPembimbing: row.pendataan.dosenPembimbing,
+      dosenPembimbing: resolveDosenPembimbing(row.pendataan),
       dosenKunjung: row.pendataan.dosenKunjung,
       totalSksKonversi,
     },
@@ -245,6 +247,11 @@ export async function listDokumenSks(
               OR: [
                 { dosenPembimbingId: context.dosen.id },
                 { dosenKunjungId: context.dosen.id },
+                {
+                  konversiMks: {
+                    some: { matakuliah: { dosenPengampuId: context.dosen.id } },
+                  },
+                },
               ],
             },
           }
@@ -737,12 +744,15 @@ export async function getAuthorizedSkPdf(
       const isAssignedDosen =
         Boolean(context.dosen) &&
         (row.pendataan.dosenPembimbingId === context.dosen?.id ||
-          row.pendataan.dosenKunjungId === context.dosen?.id);
+          row.pendataan.dosenKunjungId === context.dosen?.id ||
+          row.pendataan.konversiMks.some(
+            (km) => km.matakuliah.dosenPengampuId === context.dosen?.id,
+          ));
 
       if (!isAssignedDosen) {
         throw new ApiHttpError(
           403,
-          "Anda tidak tercatat sebagai Dosen Pembimbing atau Dosen Kunjung pada Surat Keputusan ini.",
+          "Anda tidak berwenang mengakses Surat Keputusan pada pendataan mahasiswa ini.",
         );
       }
     }
@@ -826,8 +836,8 @@ export async function getAuthorizedSkPdf(
       tanggalSelesai: row.pendataan.tanggalSelesai,
     },
     dosenPembimbing: {
-      namaBergelar: row.pendataan.dosenPembimbing.namaBergelar,
-      nip: row.pendataan.dosenPembimbing.nip,
+      namaBergelar: resolveDosenPembimbing(row.pendataan).namaBergelar,
+      nip: resolveDosenPembimbing(row.pendataan).nip,
     },
     dosenKunjung: row.pendataan.dosenKunjung
       ? {

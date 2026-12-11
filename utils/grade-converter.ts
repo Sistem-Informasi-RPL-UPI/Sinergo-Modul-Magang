@@ -20,16 +20,16 @@ interface GradeThreshold {
   bobotMutu: number;
 }
 
-// Skala resmi konversi nilai akademik UPI sesuai docs/02-prd-dan-rbac.md Bab 2.
+// Skala resmi konversi nilai akademik UPI (mengikuti standar template Excel UPI).
 export const UPI_GRADE_SCALE: readonly GradeThreshold[] = [
-  { minScore: 86, nilaiHuruf: "A", bobotMutu: 4.0 },
-  { minScore: 81, nilaiHuruf: "A-", bobotMutu: 3.7 },
-  { minScore: 76, nilaiHuruf: "B+", bobotMutu: 3.4 },
-  { minScore: 71, nilaiHuruf: "B", bobotMutu: 3.0 },
-  { minScore: 66, nilaiHuruf: "B-", bobotMutu: 2.7 },
-  { minScore: 61, nilaiHuruf: "C+", bobotMutu: 2.4 },
-  { minScore: 56, nilaiHuruf: "C", bobotMutu: 2.0 },
-  { minScore: 46, nilaiHuruf: "D", bobotMutu: 1.0 },
+  { minScore: 92, nilaiHuruf: "A", bobotMutu: 4.0 },
+  { minScore: 86, nilaiHuruf: "A-", bobotMutu: 3.7 },
+  { minScore: 81, nilaiHuruf: "B+", bobotMutu: 3.3 },
+  { minScore: 76, nilaiHuruf: "B", bobotMutu: 3.0 },
+  { minScore: 71, nilaiHuruf: "B-", bobotMutu: 2.7 },
+  { minScore: 66, nilaiHuruf: "C+", bobotMutu: 2.3 },
+  { minScore: 60, nilaiHuruf: "C", bobotMutu: 2.0 },
+  { minScore: 55, nilaiHuruf: "D", bobotMutu: 1.0 },
   { minScore: 0, nilaiHuruf: "E", bobotMutu: 0.0 },
 ] as const;
 

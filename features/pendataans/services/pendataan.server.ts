@@ -21,6 +21,7 @@ import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
 import { deleteStoredFileByUrl } from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
+import { resolveDosenPembimbing } from "@/utils/dosen-pembimbing";
 import { resolveKategoriAnalitikMbkm } from "@/utils/grade-converter";
 
 function isPdfFileUrl(fileUrl: string): boolean {
@@ -179,7 +180,7 @@ function mapPendataanDetailDto(
     isEditable:
       row.statusPendataan === StatusPendataan.DRAF ||
       row.statusPendataan === StatusPendataan.PERLU_REVISI,
-    dosenPembimbing: row.dosenPembimbing,
+    dosenPembimbing: resolveDosenPembimbing(row),
     dosenKunjung: row.dosenKunjung,
     verifiedBy: row.verifiedByUser
       ? {
@@ -315,28 +316,16 @@ export async function saveOrSubmitMahasiswaPendataan(
     );
   }
 
-  const [dosenPembimbing, matakuliahs] = await Promise.all([
-    prisma.dosen.findUnique({
-      where: { id: input.dosenPembimbingId },
-      select: { id: true, statusAktif: true },
-    }),
+  const matakuliahs =
     input.matakuliahIds.length > 0
-      ? prisma.mataKuliah.findMany({
+      ? await prisma.mataKuliah.findMany({
           where: {
             id: { in: input.matakuliahIds },
             isKonversiMbkm: true,
           },
           select: { id: true, sks: true },
         })
-      : Promise.resolve([]),
-  ]);
-
-  if (!dosenPembimbing || !dosenPembimbing.statusAktif) {
-    throw new ApiHttpError(
-      400,
-      "Dosen Pembimbing UPI tidak ditemukan atau berstatus tidak aktif.",
-    );
-  }
+      : [];
 
   if (matakuliahs.length !== input.matakuliahIds.length) {
     throw new ApiHttpError(
@@ -389,7 +378,8 @@ export async function saveOrSubmitMahasiswaPendataan(
       ? await tx.pendataanMagang.update({
           where: { id: existing.id },
           data: {
-            dosenPembimbingId: input.dosenPembimbingId,
+            dosenPembimbingId: input.dosenPembimbingId ?? null,
+            dosenPembimbingNama: input.dosenPembimbingNama,
             namaInstansi: input.namaInstansi,
             alamatInstansi: input.alamatInstansi,
             kontakInstansi: input.kontakInstansi,
@@ -416,7 +406,8 @@ export async function saveOrSubmitMahasiswaPendataan(
           data: {
             mahasiswaId,
             semesterId: semester.id,
-            dosenPembimbingId: input.dosenPembimbingId,
+            dosenPembimbingId: input.dosenPembimbingId ?? null,
+            dosenPembimbingNama: input.dosenPembimbingNama,
             namaInstansi: input.namaInstansi,
             alamatInstansi: input.alamatInstansi,
             kontakInstansi: input.kontakInstansi,
@@ -707,7 +698,7 @@ export async function listRekapPendataansForVerifikasi(
       fileLoaAwalNama: row.fileLoaAwalNama,
       statusPendataan: row.statusPendataan,
       catatanRevisi: row.catatanRevisi,
-      dosenPembimbing: row.dosenPembimbing,
+      dosenPembimbing: resolveDosenPembimbing(row),
       dosenKunjung: row.dosenKunjung,
       totalMkKonversi: row.konversiMks.length,
       totalSksKonversi: row.konversiMks.reduce(

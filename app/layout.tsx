@@ -39,7 +39,7 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${lexend.variable} ${plusJakartaSans.variable} m-0 h-full overflow-hidden p-0`}
     >
-      <body className="m-0 h-screen w-full overflow-hidden bg-slate-50 p-0 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+      <body className="m-0 h-[100dvh] w-full overflow-hidden bg-slate-50 p-0 font-sans text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
         <ThemeProvider
           attribute="class"
           defaultTheme="system"

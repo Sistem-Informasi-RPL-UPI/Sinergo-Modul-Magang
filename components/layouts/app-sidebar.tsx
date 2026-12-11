@@ -14,6 +14,8 @@ import { cn } from "@/utils/cn";
 
 export interface AppSidebarProps {
   roleLabel: string;
+  displayName?: string;
+  rawIdentity?: string;
   navItems: NavMenuItem[];
   badges?: SidebarBadgesDto;
   isMobileOpen: boolean;
@@ -23,6 +25,8 @@ export interface AppSidebarProps {
 
 export function AppSidebar({
   roleLabel,
+  displayName,
+  rawIdentity,
   navItems,
   badges,
   isMobileOpen,
@@ -49,7 +53,7 @@ export function AppSidebar({
       <aside
         aria-label={`Navigasi ${roleLabel}`}
         className={cn(
-          "fixed inset-y-0 left-0 z-[60] flex h-full w-[264px] flex-shrink-0 flex-col overflow-y-auto rounded-r-[24px] border border-transparent bg-white p-4 shadow-[12px_0_32px_rgba(15,23,42,0.16)] transition-transform duration-300 ease-out dark:border-slate-800 dark:border-r dark:border-r-slate-800 dark:bg-slate-900 dark:shadow-none lg:static lg:z-auto lg:my-4 lg:h-[calc(100%-2rem)] lg:w-[256px] lg:rounded-[24px] lg:shadow-card lg:translate-x-0 lg:pointer-events-auto",
+          "fixed inset-y-0 left-0 z-[60] flex h-full w-[264px] max-w-[85vw] flex-shrink-0 flex-col overflow-y-auto overscroll-contain rounded-r-[24px] border border-transparent bg-white p-4 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-[12px_0_32px_rgba(15,23,42,0.16)] transition-transform duration-300 ease-out dark:border-slate-800 dark:border-r dark:border-r-slate-800 dark:bg-slate-900 dark:shadow-none lg:static lg:z-auto lg:my-4 lg:h-[calc(100%-2rem)] lg:w-[256px] lg:max-w-none lg:rounded-[24px] lg:pb-4 lg:shadow-card lg:translate-x-0 lg:pointer-events-auto",
           isMobileOpen
             ? "pointer-events-auto translate-x-0"
             : "pointer-events-none -translate-x-full",
@@ -102,11 +106,29 @@ export function AppSidebar({
               type="button"
               onClick={onCloseMobile}
               aria-label="Tutup menu navigasi"
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-slate-50/80 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700/70 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200/80 bg-slate-50/80 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 dark:border-slate-700/70 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white lg:hidden"
             >
               <CloseCrossIcon className="h-4 w-4" />
             </button>
           </div>
+
+          {displayName ? (
+            <div className="mb-4 rounded-2xl border border-slate-100 bg-slate-50/90 px-3.5 py-2.5 sm:hidden dark:border-slate-800 dark:bg-slate-800/60">
+              <div className="flex items-center justify-between gap-2">
+                <p className="min-w-0 truncate text-[12.5px] font-bold text-slate-900 dark:text-slate-100">
+                  {displayName}
+                </p>
+                <span className="shrink-0 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold text-brand-royal dark:bg-blue-950/70 dark:text-blue-300">
+                  {roleLabel}
+                </span>
+              </div>
+              {rawIdentity ? (
+                <p className="mt-0.5 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  {rawIdentity}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
 
           <p className="px-4 pb-2 text-[10px] font-bold leading-[14px] tracking-[1.26px] text-[#9AA5BB] dark:text-slate-500">
             MENU UTAMA

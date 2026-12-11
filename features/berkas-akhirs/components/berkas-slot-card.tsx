@@ -174,7 +174,7 @@ export function BerkasSlotCard({
 
         <p
           title={`Subject file: ${slot.subjectFileFormat}`}
-          className="inline-block max-w-full truncate rounded-lg bg-[#F5F7FF] px-2.5 py-1 font-mono text-[11px] font-medium text-[#3F4D6B] dark:bg-slate-800/90 dark:text-slate-300"
+          className="inline-block max-w-full break-all whitespace-normal rounded-lg bg-[#F5F7FF] px-2.5 py-1 font-mono text-[11px] font-medium leading-snug text-[#3F4D6B] dark:bg-slate-800/90 dark:text-slate-300"
         >
           {slot.subjectFileFormat}
         </p>
@@ -252,7 +252,7 @@ export function BerkasSlotCard({
                         slot.displayFileName ?? extractFileName(slot.fileUrl),
                     })
                   }
-                  className="inline-flex min-h-[34px] items-center rounded-lg px-2.5 py-1 text-[12px] font-bold text-[#0300B7] hover:bg-brand-soft dark:text-blue-400 dark:hover:bg-slate-800"
+                  className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-1 text-[12px] font-bold text-[#0300B7] hover:bg-brand-soft sm:min-h-[36px] sm:px-2.5 dark:text-blue-400 dark:hover:bg-slate-800"
                 >
                   Lihat
                 </button>
@@ -263,7 +263,7 @@ export function BerkasSlotCard({
                   type="button"
                   disabled={isBusy}
                   onClick={() => inputRef.current?.click()}
-                  className="inline-flex min-h-[34px] items-center rounded-lg px-2.5 py-1 text-[12px] font-bold text-[#14213D] hover:bg-brand-soft disabled:opacity-60 dark:text-slate-100 dark:hover:bg-slate-800"
+                  className="inline-flex min-h-[44px] items-center rounded-lg px-3 py-1 text-[12px] font-bold text-[#14213D] hover:bg-brand-soft disabled:opacity-60 sm:min-h-[36px] sm:px-2.5 dark:text-slate-100 dark:hover:bg-slate-800"
                 >
                   {isUploading ? "Mengunggah..." : "Ganti"}
                 </button>
@@ -275,7 +275,7 @@ export function BerkasSlotCard({
             type="button"
             disabled={!isEditable || isBusy}
             onClick={() => inputRef.current?.click()}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-1 py-1 text-[12.5px] font-bold text-[#0300B7] hover:underline disabled:opacity-50 dark:text-blue-400"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-lg px-2 py-1 -ml-2 text-[12.5px] font-bold text-[#0300B7] hover:underline disabled:opacity-50 sm:min-h-[36px] sm:px-1 sm:ml-0 dark:text-blue-400"
           >
             <span>
               {isUploading

@@ -7,14 +7,10 @@ export const dynamic = "force-dynamic";
 
 const dosenNavItems: NavMenuItem[] = [
   {
-    label: "Mahasiswa Bimbingan",
-    href: "/dosen/bimbingan",
-    icon: "logbook",
-  },
-  {
     label: "Penilaian & SK",
     href: "/dosen/penilaian",
     icon: "verifikasi",
+    badgeKey: "konversiBelumDinilai",
   },
 ];
 
@@ -28,7 +24,7 @@ export default async function DosenLayout({
   return (
     <RoleShell
       role="DOSEN"
-      roleLabel="Dosen Pembimbing"
+      roleLabel="Dosen Pengampu"
       navItems={dosenNavItems}
     >
       {children}

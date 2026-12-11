@@ -93,13 +93,13 @@ export function ConfirmDialog({
           {description}
         </p>
 
-        <div className="mt-6 flex items-center justify-end gap-2.5 border-t border-slate-100 pt-4 dark:border-slate-800">
+        <div className="mt-6 flex flex-col-reverse gap-2.5 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-end dark:border-slate-800">
           <button
             ref={cancelButtonRef}
             type="button"
             onClick={onClose}
             disabled={isLoading}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-brand-border bg-white px-5 py-2.5 text-[13.5px] font-bold text-brand-ink transition-colors hover:bg-brand-soft disabled:opacity-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full border border-brand-border bg-white px-5 py-2.5 text-[13.5px] font-bold text-brand-ink transition-colors hover:bg-brand-soft disabled:opacity-50 sm:w-auto dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             {cancelLabel}
           </button>
@@ -108,7 +108,7 @@ export function ConfirmDialog({
             onClick={onConfirm}
             disabled={isLoading}
             className={cn(
-              "inline-flex min-h-[44px] items-center justify-center rounded-full px-5 py-2.5 text-[13.5px] font-bold text-white transition-opacity hover:opacity-95 disabled:opacity-60",
+              "inline-flex min-h-[44px] w-full items-center justify-center rounded-full px-5 py-2.5 text-[13.5px] font-bold text-white transition-opacity hover:opacity-95 disabled:opacity-60 sm:w-auto",
               tone === "danger"
                 ? "bg-[#B91C1C]"
                 : "bg-gradient-to-r from-brand-deep to-brand-royal shadow-nav-active",

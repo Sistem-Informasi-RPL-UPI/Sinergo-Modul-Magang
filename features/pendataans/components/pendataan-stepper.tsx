@@ -27,7 +27,7 @@ export function PendataanStepper({
       aria-label="Tahapan pengisian pendataan magang"
       className="w-full rounded-[18px] border border-slate-200 bg-white px-3 py-2.5 shadow-sm sm:px-[18px] sm:py-3 dark:border-slate-800 dark:bg-slate-900"
     >
-      <ol className="notif-tabs-scroll flex flex-nowrap items-center gap-2 overflow-x-auto sm:grid sm:grid-cols-2 sm:gap-3 sm:overflow-visible md:grid-cols-4 md:gap-4">
+      <ol className="notif-tabs-scroll flex flex-nowrap items-center gap-2 overflow-x-auto sm:grid sm:grid-cols-2 sm:gap-3 sm:overflow-visible lg:grid-cols-4 lg:gap-4">
         {STEPS.map((item) => {
           const isActive = currentStep === item.step;
           const isCompleted = currentStep > item.step;
@@ -41,7 +41,7 @@ export function PendataanStepper({
                 onClick={() => onSelectStep(item.step)}
                 aria-current={isActive ? "step" : undefined}
                 className={cn(
-                  "relative flex min-h-[36px] shrink-0 items-center gap-2.5 rounded-xl px-2 py-1 text-left transition-colors duration-200",
+                  "relative flex min-h-[44px] shrink-0 items-center gap-2.5 rounded-xl px-2 py-1 text-left transition-colors duration-200 sm:min-h-[38px]",
                   isUnlocked
                     ? "hover:bg-brand-soft/70 dark:hover:bg-slate-800/70"
                     : "opacity-60",
@@ -114,18 +114,20 @@ export function PendataanStepper({
                 </span>
               </button>
 
-              <div
-                aria-hidden="true"
-                className="relative hidden h-[2px] flex-1 overflow-hidden rounded-full bg-[#E7EBF6] md:block dark:bg-slate-800"
-              >
-                <motion.div
-                  initial={false}
-                  animate={{ scaleX: isCompleted ? 1 : 0 }}
-                  transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ transformOrigin: "left" }}
-                  className="absolute inset-0 rounded-full bg-[#0300B7] dark:bg-blue-500"
-                />
-              </div>
+              {item.step < STEPS.length ? (
+                <div
+                  aria-hidden="true"
+                  className="relative hidden h-[2px] flex-1 overflow-hidden rounded-full bg-[#E7EBF6] lg:block dark:bg-slate-800"
+                >
+                  <motion.div
+                    initial={false}
+                    animate={{ scaleX: isCompleted ? 1 : 0 }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ transformOrigin: "left" }}
+                    className="absolute inset-0 rounded-full bg-[#0300B7] dark:bg-blue-500"
+                  />
+                </div>
+              ) : null}
             </li>
           );
         })}

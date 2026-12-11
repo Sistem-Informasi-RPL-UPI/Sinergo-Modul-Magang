@@ -132,7 +132,7 @@ export function LogbookBuktiModal({
 
           <div>
             <div className="mb-2 flex items-center justify-between gap-2">
-              <p className="text-[11.5px] font-bold text-brand-muted dark:text-slate-400">
+              <p className="min-w-0 truncate text-[11.5px] font-bold text-brand-muted dark:text-slate-400">
                 Foto Bukti ({logbook.namaFileBukti})
               </p>
               <button
@@ -144,7 +144,7 @@ export function LogbookBuktiModal({
                     fileName: logbook.namaFileBukti,
                   })
                 }
-                className="text-[12px] font-bold text-brand-royal hover:underline dark:text-blue-400"
+                className="inline-flex min-h-[40px] shrink-0 items-center px-2 -mr-2 text-[12px] font-bold text-brand-royal hover:underline sm:min-h-0 sm:px-0 sm:mr-0 dark:text-blue-400"
               >
                 Buka ukuran penuh
               </button>
@@ -163,7 +163,7 @@ export function LogbookBuktiModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2 text-[13px] font-bold text-white shadow-nav-active"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-6 py-2 text-[13px] font-bold text-white shadow-nav-active sm:w-auto"
             >
               Tutup
             </button>

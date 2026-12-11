@@ -32,7 +32,9 @@ export function PendataanMkPickerModal({
       return;
     }
 
-    searchInputRef.current?.focus();
+    if (window.matchMedia("(min-width: 640px)").matches) {
+      searchInputRef.current?.focus();
+    }
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -95,7 +97,7 @@ export function PendataanMkPickerModal({
           </button>
         </div>
 
-        <div className="border-b border-slate-100 px-6 py-3.5 dark:border-slate-800">
+        <div className="border-b border-slate-100 px-4 py-3.5 sm:px-6 dark:border-slate-800">
           <label htmlFor="mk-picker-search" className="sr-only">
             Cari kode atau nama mata kuliah
           </label>
@@ -106,11 +108,11 @@ export function PendataanMkPickerModal({
             value={searchQuery}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Cari kode MK, nama mata kuliah, atau dosen pengampu..."
-            className="w-full rounded-[14px] border border-brand-border bg-brand-page px-4 py-2.5 text-[13px] text-brand-ink outline-none focus:border-brand-royal dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
+            className="w-full rounded-[14px] border border-brand-border bg-brand-page px-4 py-2.5 text-base text-brand-ink outline-none focus:border-brand-royal sm:text-[13px] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
           />
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-4">
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-6">
           {filteredCourses.length === 0 ? (
             <p className="py-8 text-center text-[13.5px] text-brand-muted dark:text-slate-400">
               Tidak ada mata kuliah konversi yang cocok dengan pencarian Anda.
@@ -169,7 +171,7 @@ export function PendataanMkPickerModal({
           )}
         </div>
 
-        <div className="flex items-center justify-between border-t border-slate-100 px-6 py-4 dark:border-slate-800">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-t border-slate-100 px-4 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-6 sm:py-4 dark:border-slate-800">
           <span className="text-[12.5px] font-semibold text-brand-muted dark:text-slate-400">
             {selectedIds.length} mata kuliah dipilih
           </span>

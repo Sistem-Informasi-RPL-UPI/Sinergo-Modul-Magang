@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import type { StatusPendataan } from "@prisma/client";
 import Image from "next/image";
 import { StatusBadge } from "@/components/uis/status-badge";
@@ -30,8 +31,12 @@ export function PendataanSummarySticky({
     <aside
       ref={ref}
       aria-label="Ringkasan Pendataan"
-      style={maxHeightPx ? { maxHeight: `${maxHeightPx}px` } : undefined}
-      className="flex flex-col rounded-[20px] border border-[#E1E5F2]/85 bg-white p-[22px] shadow-[0px_10px_18px_rgba(32,45,104,0.07)] lg:sticky lg:top-[106px] lg:h-full lg:min-h-fit dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
+      style={
+        maxHeightPx
+          ? ({ "--sticky-max-h": `${maxHeightPx}px` } as CSSProperties)
+          : undefined
+      }
+      className="flex flex-col rounded-[20px] border border-[#E1E5F2]/85 bg-white p-5 shadow-[0px_10px_18px_rgba(32,45,104,0.07)] sm:p-[22px] lg:sticky lg:top-[106px] lg:h-full lg:min-h-fit lg:max-h-[var(--sticky-max-h)] lg:overflow-y-auto dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
     >
       <div
         aria-hidden="true"

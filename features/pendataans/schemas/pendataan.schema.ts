@@ -69,7 +69,12 @@ const pendataanCoreObjectSchema = z.object({
     "MM",
     "RISET",
   ]),
-  dosenPembimbingId: z.string().uuid("Dosen Pembimbing UPI wajib dipilih."),
+  dosenPembimbingNama: z
+    .string()
+    .trim()
+    .min(3, "Nama Dosen Pembimbing (Dosen Wali) minimal 3 karakter.")
+    .max(150, "Nama Dosen Pembimbing maksimal 150 karakter."),
+  dosenPembimbingId: z.string().uuid().optional().nullable(),
   modeKegiatan: z.enum(["HYBRID", "ONSITE", "REMOTE", "FLEKSIBEL"]),
   tanggalMulai: dateInputSchema,
   tanggalSelesai: dateInputSchema,

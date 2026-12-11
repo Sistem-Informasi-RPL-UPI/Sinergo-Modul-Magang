@@ -41,7 +41,7 @@ export function AppFooter() {
   }, [isPinnedOpen]);
 
   return (
-    <footer className="mt-auto px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-2 md:px-6 md:pb-6">
+    <footer className="mt-auto px-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-2 sm:px-5 md:px-6 md:pb-6">
       <div className="flex items-center justify-between gap-2.5 border-t border-slate-200/75 pt-3.5 text-[11px] leading-relaxed text-slate-400 sm:gap-3 sm:pt-4 sm:text-[11.5px] dark:border-slate-800/80 dark:text-slate-500">
         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <div className="flex shrink-0 items-center">
@@ -89,7 +89,7 @@ export function AppFooter() {
             aria-label="Informasi tim pengembang"
             aria-expanded={isVisible}
             className={cn(
-              "inline-flex h-7 w-7 items-center justify-center rounded-full border transition-all duration-200",
+              "inline-flex h-9 w-9 items-center justify-center rounded-full border transition-all duration-200 sm:h-7 sm:w-7",
               isVisible
                 ? "border-[#0300B7]/35 bg-[#F2F5FF] text-[#0300B7] ring-2 ring-[#0300B7]/10 dark:border-blue-400/50 dark:bg-blue-950/60 dark:text-blue-400 dark:ring-blue-500/20"
                 : "border-slate-200/85 bg-white text-slate-400 hover:border-[#0300B7]/35 hover:text-[#0300B7] dark:border-slate-700/80 dark:bg-slate-900 dark:text-slate-400 dark:hover:border-blue-400/50 dark:hover:text-blue-400",
@@ -106,7 +106,7 @@ export function AppFooter() {
               <p className="text-[10px] font-bold uppercase tracking-[0.08em] text-[#0300B7] dark:text-blue-400">
                 Tim Pengembang
               </p>
-              <ul className="mt-2 grid grid-cols-2 gap-2">
+              <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <li className="rounded-xl bg-[#F6F8FF] p-2.5 dark:bg-slate-800/70">
                   <p className="text-[11.5px] font-bold leading-snug text-[#14213D] dark:text-slate-100">
                     Mohamad Firdiansyah

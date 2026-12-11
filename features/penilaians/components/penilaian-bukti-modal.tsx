@@ -310,9 +310,11 @@ export function PenilaianBuktiModal({
                               fileName: entry.namaFileBukti || "lampiran",
                             })
                           }
-                          className="inline-flex min-h-[36px] items-center text-left text-xs font-semibold text-[#09198F] hover:underline dark:text-blue-400"
+                          className="inline-flex min-h-[40px] max-w-full items-center text-left text-xs font-semibold text-[#09198F] hover:underline dark:text-blue-400"
                         >
-                          Lihat bukti ({entry.namaFileBukti || "lampiran"})
+                          <span className="truncate">
+                            Lihat bukti ({entry.namaFileBukti || "lampiran"})
+                          </span>
                         </button>
                       ) : (
                         <span className="text-xs text-slate-400">
@@ -329,7 +331,7 @@ export function PenilaianBuktiModal({
                               onClick={() => {
                                 void handleApproveLogbook(entry.id);
                               }}
-                              className="inline-flex min-h-[36px] items-center rounded-full bg-emerald-600 px-3.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
+                              className="inline-flex min-h-[40px] items-center rounded-full bg-emerald-600 px-3.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
                             >
                               {validateMutation.isPending
                                 ? "Memproses..."
@@ -350,7 +352,7 @@ export function PenilaianBuktiModal({
                                 setCatatanRevisi("");
                               }
                             }}
-                            className="inline-flex min-h-[36px] items-center rounded-full border border-rose-200 bg-white px-3.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-800 dark:bg-slate-800 dark:text-rose-300 dark:hover:bg-rose-950/50"
+                            className="inline-flex min-h-[40px] items-center rounded-full border border-rose-200 bg-white px-3.5 text-xs font-semibold text-rose-700 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-rose-800 dark:bg-slate-800 dark:text-rose-300 dark:hover:bg-rose-950/50"
                           >
                             {activeRevisionId === entry.id
                               ? "Batal revisi"
@@ -374,7 +376,7 @@ export function PenilaianBuktiModal({
                           value={catatanRevisi}
                           onChange={(e) => setCatatanRevisi(e.target.value)}
                           placeholder="Jelaskan bagian logbook atau bukti yang perlu diperbaiki..."
-                          className="w-full resize-none rounded-xl border border-slate-200 px-3 py-2 text-xs text-brand-ink outline-none focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
+                          className="w-full resize-none rounded-xl border border-slate-200 px-3 py-2 text-base text-brand-ink outline-none focus:border-[#09198F] sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
                         />
                         <div className="flex justify-end gap-2">
                           <button
@@ -383,7 +385,7 @@ export function PenilaianBuktiModal({
                             onClick={() => {
                               void handleSubmitRevision(entry.id);
                             }}
-                            className="inline-flex min-h-[34px] items-center rounded-full bg-rose-600 px-4 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex min-h-[40px] items-center rounded-full bg-rose-600 px-4 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
                           >
                             {validateMutation.isPending
                               ? "Mengirim..."
@@ -404,7 +406,7 @@ export function PenilaianBuktiModal({
             berkasRows.map((row) => (
               <div
                 key={row.label}
-                className="flex items-center justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/60"
+                className="flex flex-col gap-2.5 rounded-2xl border border-slate-100 bg-slate-50/70 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-3 dark:border-slate-800 dark:bg-slate-800/60"
               >
                 <span className="text-sm font-medium text-slate-800 dark:text-slate-200">
                   {row.label}
@@ -419,7 +421,7 @@ export function PenilaianBuktiModal({
                         fileName: row.fileName ?? `${row.label}.pdf`,
                       })
                     }
-                    className="inline-flex min-h-[40px] items-center rounded-full border border-[#09198F] px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-800"
+                    className="inline-flex min-h-[40px] w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-[#09198F] px-4 text-xs font-semibold text-[#09198F] transition hover:bg-[#EEF2FF] sm:w-auto dark:border-blue-400 dark:text-blue-400 dark:hover:bg-slate-800"
                   >
                     {row.actionLabel}
                   </button>

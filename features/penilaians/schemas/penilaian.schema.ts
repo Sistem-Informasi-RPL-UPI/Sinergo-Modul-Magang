@@ -6,10 +6,21 @@ export const konversiIdParamSchema = z.object({
     .uuid("ID pengajuan konversi mata kuliah tidak sah."),
 });
 
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
 export const penilaiansListQuerySchema = z.object({
   matakuliahId: z.string().uuid("ID mata kuliah tidak sah.").optional(),
   semesterId: z.string().uuid("ID periode semester tidak sah.").optional(),
   status: z.enum(["BELUM_DINILAI", "DRAF", "DIPUBLIKASIKAN"]).optional(),
+  angkatan: z.coerce.number().int().min(2000).max(2100).optional(),
+  startDate: z
+    .string()
+    .regex(ISO_DATE_RE, "Format tanggal mulai harus YYYY-MM-DD.")
+    .optional(),
+  endDate: z
+    .string()
+    .regex(ISO_DATE_RE, "Format tanggal selesai harus YYYY-MM-DD.")
+    .optional(),
   q: z.string().trim().max(100).optional(),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(50).default(15),

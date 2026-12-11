@@ -19,6 +19,7 @@ import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
 import type { GradeLetterType } from "@/types";
 import { ApiHttpError } from "@/utils/api-error";
+import { resolveDosenPembimbing } from "@/utils/dosen-pembimbing";
 import {
   convertScoreToLetterGrade,
   evaluateRubricConversion,
@@ -120,6 +121,13 @@ export async function listPenilaianApplicants(
       }
     : null;
 
+  if (query.startDate && query.endDate && query.startDate > query.endDate) {
+    throw new ApiHttpError(
+      400,
+      "Tanggal mulai rentang tidak boleh lebih besar dari tanggal selesai.",
+    );
+  }
+
   if (!mkAktif || !semester) {
     return {
       daftarMkDiampu,
@@ -131,6 +139,7 @@ export async function listPenilaianApplicants(
         drafPenilaian: 0,
         nilaiDipublikasikan: 0,
       },
+      availableAngkatans: [],
       items: [],
       pagination: {
         page: query.page,
@@ -149,12 +158,28 @@ export async function listPenilaianApplicants(
     },
   };
 
+  const pendataanDateFilters: Prisma.PendataanMagangWhereInput[] = [];
+  if (query.startDate) {
+    const startBound = new Date(`${query.startDate}T00:00:00.000Z`);
+    pendataanDateFilters.push({ tanggalSelesai: { gte: startBound } });
+  }
+  if (query.endDate) {
+    const endBound = new Date(`${query.endDate}T23:59:59.999Z`);
+    pendataanDateFilters.push({ tanggalMulai: { lte: endBound } });
+  }
+
   const filteredWhere: Prisma.KonversiMataKuliahWhereInput = {
     matakuliahId: mkAktif.id,
     ...(query.status ? { statusPenilaian: query.status } : {}),
     pendataan: {
       semesterId: semester.id,
       statusPendataan: StatusPendataan.TERVERIFIKASI,
+      ...(query.angkatan
+        ? { mahasiswa: { angkatan: query.angkatan } }
+        : {}),
+      ...(pendataanDateFilters.length > 0
+        ? { AND: pendataanDateFilters }
+        : {}),
       ...(query.q
         ? {
             OR: [
@@ -176,7 +201,7 @@ export async function listPenilaianApplicants(
 
   const skip = (query.page - 1) * query.limit;
 
-  const [rows, totalItems, statusGroups] = await Promise.all([
+  const [rows, totalItems, statusGroups, angkatanRows] = await Promise.all([
     prisma.konversiMataKuliah.findMany({
       where: filteredWhere,
       skip,
@@ -207,7 +232,23 @@ export async function listPenilaianApplicants(
       where: baseCourseWhere,
       _count: { id: true },
     }),
+    prisma.konversiMataKuliah.findMany({
+      where: baseCourseWhere,
+      select: {
+        pendataan: {
+          select: {
+            mahasiswa: {
+              select: { angkatan: true },
+            },
+          },
+        },
+      },
+    }),
   ]);
+
+  const availableAngkatans = Array.from(
+    new Set(angkatanRows.map((item) => item.pendataan.mahasiswa.angkatan)),
+  ).sort((a, b) => b - a);
 
   let belumDinilai = 0;
   let drafPenilaian = 0;
@@ -235,6 +276,7 @@ export async function listPenilaianApplicants(
       drafPenilaian,
       nilaiDipublikasikan,
     },
+    availableAngkatans,
     items: rows.map((row) => {
       const fallbackNilaiInstansi =
         row.nilaiInstansiRef !== null
@@ -322,6 +364,9 @@ export async function getPenilaianEvaluationDetail(
           berkasAkhir: true,
           logbooks: {
             orderBy: [{ mingguKe: "desc" }, { tanggal: "desc" }],
+          },
+          dokumenSks: {
+            orderBy: { createdAt: "desc" },
           },
         },
       },
@@ -438,13 +483,24 @@ export async function getPenilaianEvaluationDetail(
       namaInstansi: row.pendataan.namaInstansi,
       alamatInstansi: row.pendataan.alamatInstansi,
       posisi: row.pendataan.posisi,
+      pembimbingLapangan: row.pendataan.pembimbingLapangan,
       jenisProgram: row.pendataan.jenisProgram,
       modeKegiatan: row.pendataan.modeKegiatan,
       tanggalMulai: row.pendataan.tanggalMulai.toISOString().slice(0, 10),
       tanggalSelesai: row.pendataan.tanggalSelesai.toISOString().slice(0, 10),
       statusPendataan: row.pendataan.statusPendataan,
-      dosenPembimbing: row.pendataan.dosenPembimbing,
+      dosenPembimbing: resolveDosenPembimbing(row.pendataan),
     },
+    dokumenSks: row.pendataan.dokumenSks.map((sk) => ({
+      id: sk.id,
+      nomorSk: sk.nomorSk,
+      jenisSk: sk.jenisSk,
+      statusPengesahan: sk.statusPengesahan,
+      fileSkUrl: `/api/sks/${sk.id}/unduh`,
+      tanggalDisahkan: sk.tanggalDisahkan
+        ? sk.tanggalDisahkan.toISOString()
+        : null,
+    })),
     buktiPendukung: {
       logbookSummary: {
         totalEntri: row.pendataan.logbooks.length,

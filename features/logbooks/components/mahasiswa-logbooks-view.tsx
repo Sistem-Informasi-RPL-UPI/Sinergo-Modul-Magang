@@ -14,7 +14,14 @@ import {
   Trash2,
 } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type CSSProperties,
+} from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
 import {
@@ -793,7 +800,9 @@ export function MahasiswaLogbooksView() {
               ref={stickyFormRef}
               style={
                 stickyFormMaxHeight
-                  ? { maxHeight: `${stickyFormMaxHeight}px` }
+                  ? ({
+                      "--sticky-max-h": `${stickyFormMaxHeight}px`,
+                    } as CSSProperties)
                   : undefined
               }
               onSubmit={(event) => {
@@ -811,7 +820,7 @@ export function MahasiswaLogbooksView() {
               }}
               noValidate
               className={cn(
-                "relative flex flex-col rounded-[20px] border bg-white p-4 transition-all duration-300 sm:p-6 lg:sticky lg:top-[106px] lg:h-full lg:min-h-fit dark:bg-slate-900",
+                "relative flex flex-col rounded-[20px] border bg-white p-4 transition-all duration-300 sm:p-6 lg:sticky lg:top-[106px] lg:h-full lg:min-h-fit lg:max-h-[var(--sticky-max-h)] lg:overflow-y-auto dark:bg-slate-900",
                 isFormHighlighted
                   ? "border-brand-royal ring-4 ring-brand-royal/15 shadow-[0_12px_32px_rgba(0,0,163,0.14)] dark:border-blue-400 dark:ring-blue-400/20"
                   : "border-[#E1E5F2]/85 shadow-[0_10px_18px_rgba(32,45,104,0.07)] dark:border-slate-800",
@@ -1051,7 +1060,7 @@ export function MahasiswaLogbooksView() {
                             title={lockTitle}
                             onClick={() => handleSelectPeriodNumber(option.value)}
                             className={cn(
-                              "flex w-full items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-left text-[12.5px] transition-colors",
+                              "flex min-h-[42px] w-full items-center justify-between gap-2 rounded-[10px] px-3 py-2 text-left text-[12.5px] transition-colors sm:min-h-[36px]",
                               isDisabled
                                 ? "cursor-not-allowed text-slate-400 opacity-60 dark:text-slate-500"
                                 : isSelected
@@ -1066,7 +1075,11 @@ export function MahasiswaLogbooksView() {
                               </span>
                             ) : isLockedBySequence ? (
                               <span className="shrink-0 text-[10.5px] font-medium text-slate-400 dark:text-slate-500">
-                                Terkunci
+                                Isi{" "}
+                                {watchedJenisCatatan === "REKAP_BULANAN"
+                                  ? `Bln ${option.missingPreviousPeriod}`
+                                  : `Mgg ${option.missingPreviousPeriod}`}{" "}
+                                dulu
                               </span>
                             ) : isSelected ? (
                               <svg
@@ -1161,7 +1174,7 @@ export function MahasiswaLogbooksView() {
                     : "Ceritakan kegiatan, progres, atau kendala yang dihadapi..."
                 }
                 {...register("deskripsiKegiatan")}
-                className="w-full resize-none rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-3.5 py-2.5 text-[13px] text-[#14213D] outline-none placeholder:font-medium placeholder:text-[#14213D]/50 focus:border-[#0300B7] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
+                className="w-full resize-none rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-3.5 py-2.5 text-base text-[#14213D] outline-none placeholder:font-medium placeholder:text-[#14213D]/50 focus:border-[#0300B7] sm:text-[13px] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400"
               />
               {errors.deskripsiKegiatan ? (
                 <p className="mt-1 text-[11.5px] font-medium text-[#B91C1C] dark:text-rose-400">
@@ -1204,15 +1217,17 @@ export function MahasiswaLogbooksView() {
                       <line x1="12" y1="3" x2="12" y2="15" />
                     </svg>
                   </span>
-                  <span className="min-w-0 truncate text-[12px] font-bold text-[#14213D] dark:text-slate-100">
-                    {uploadMutation.isPending
-                      ? "Mengunggah foto..."
-                      : watchedFotoNama || "Unggah foto bukti"}
-                  </span>
+                  <div className="min-w-0 flex-1">
+                    <span className="block truncate text-[12px] font-bold text-[#14213D] dark:text-slate-100">
+                      {uploadMutation.isPending
+                        ? "Mengunggah foto..."
+                        : watchedFotoNama || "Unggah foto bukti"}
+                    </span>
+                    <span className="block text-[10.5px] font-normal text-[#71809B] dark:text-slate-400">
+                      {watchedFotoUrl ? "Ketuk untuk ganti foto" : "PNG atau JPG, maksimal 4 MB"}
+                    </span>
+                  </div>
                 </div>
-                <span className="shrink-0 text-[10px] font-normal text-[#71809B] dark:text-slate-400">
-                  {watchedFotoUrl ? "Ganti foto" : "PNG atau JPG, maksimal 4 MB"}
-                </span>
               </button>
               {errors.fotoBuktiUrl ? (
                 <p className="mt-1 text-[11.5px] font-medium text-[#B91C1C] dark:text-rose-400">
@@ -1551,12 +1566,12 @@ export function MahasiswaLogbooksView() {
                           ) : null}
 
                           {item.isEditable ? (
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-2">
                               <button
                                 type="button"
                                 onClick={() => startEditLogbook(item)}
                                 className={cn(
-                                  "inline-flex min-h-[30px] items-center gap-1 rounded-lg border px-2.5 py-1 text-[11.5px] font-bold transition-colors",
+                                  "inline-flex min-h-[40px] items-center gap-1 rounded-lg border px-3 py-1 text-[11.5px] font-bold transition-colors sm:min-h-[32px] sm:px-2.5",
                                   isEditing
                                     ? "border-brand-royal bg-brand-royal text-white dark:border-blue-500 dark:bg-blue-600"
                                     : "border-brand-royal/20 bg-brand-soft/80 text-brand-royal hover:border-brand-royal hover:bg-brand-royal hover:text-white dark:border-blue-500/30 dark:bg-slate-800 dark:text-blue-400 dark:hover:border-blue-500 dark:hover:bg-blue-600 dark:hover:text-white",
@@ -1571,7 +1586,7 @@ export function MahasiswaLogbooksView() {
                               <button
                                 type="button"
                                 onClick={() => setDeletingLogbookId(item.id)}
-                                className="inline-flex min-h-[30px] items-center gap-1 rounded-lg border border-rose-200/90 bg-rose-50/70 px-2.5 py-1 text-[11.5px] font-bold text-rose-700 transition-colors hover:border-rose-600 hover:bg-rose-600 hover:text-white dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:border-rose-500 dark:hover:bg-rose-600 dark:hover:text-white"
+                                className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-rose-200/90 bg-rose-50/70 px-3 py-1 text-[11.5px] font-bold text-rose-700 transition-colors hover:border-rose-600 hover:bg-rose-600 hover:text-white sm:min-h-[32px] sm:px-2.5 dark:border-rose-800/60 dark:bg-rose-950/40 dark:text-rose-300 dark:hover:border-rose-500 dark:hover:bg-rose-600 dark:hover:text-white"
                               >
                                 <Trash2
                                   className="h-3 w-3 shrink-0"
@@ -1665,7 +1680,7 @@ export function MahasiswaLogbooksView() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-[80] max-w-sm rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)] dark:border dark:border-slate-700 dark:bg-slate-800"
+          className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[80] rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:max-w-sm dark:border dark:border-slate-700 dark:bg-slate-800"
         >
           {toastMessage}
         </div>

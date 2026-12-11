@@ -84,7 +84,7 @@ export function CustomSelect({
 
     updatePosition();
 
-    const handleClickOutside = (event: MouseEvent) => {
+    const handleClickOutside = (event: PointerEvent) => {
       const target = event.target as Node;
       if (
         triggerRef.current?.contains(target) ||
@@ -106,7 +106,7 @@ export function CustomSelect({
       updatePosition();
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    document.addEventListener("pointerdown", handleClickOutside);
     window.addEventListener("keydown", handleKeyDown);
     window.addEventListener("resize", handleScrollOrResize, { passive: true });
     window.addEventListener("scroll", handleScrollOrResize, {
@@ -115,7 +115,7 @@ export function CustomSelect({
     });
 
     return () => {
-      document.removeEventListener("mousedown", handleClickOutside);
+      document.removeEventListener("pointerdown", handleClickOutside);
       window.removeEventListener("keydown", handleKeyDown);
       window.removeEventListener("resize", handleScrollOrResize);
       window.removeEventListener("scroll", handleScrollOrResize, {
@@ -214,7 +214,7 @@ export function CustomSelect({
                           setIsOpen(false);
                         }}
                         className={cn(
-                          "flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs transition",
+                          "flex min-h-[40px] w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] transition sm:min-h-[36px] sm:py-2 sm:text-xs",
                           isSelected
                             ? "bg-[#EEF2FF] font-semibold text-[#09198F] dark:bg-blue-950/60 dark:text-blue-300"
                             : "font-medium text-brand-ink hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-700/60",

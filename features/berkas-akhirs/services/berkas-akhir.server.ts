@@ -22,6 +22,7 @@ import {
   saveGeneratedFileBuffer,
 } from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
+import { resolveDosenPembimbing } from "@/utils/dosen-pembimbing";
 import {
   buildLogbookPdfBuffer,
   buildLogbookPdfFileName,
@@ -1083,8 +1084,17 @@ export async function syncMahasiswaLogbookToBerkasAkhir(
       tanggalSelesai: fullPendataan.tanggalSelesai,
     },
     dosenPembimbing: {
-      namaBergelar: fullPendataan.dosenPembimbing.namaBergelar,
-      nip: fullPendataan.dosenPembimbing.nip,
+      namaBergelar: resolveDosenPembimbing({
+        dosenPembimbingNama: fullPendataan.dosenPembimbingNama,
+        dosenPembimbing: fullPendataan.dosenPembimbing
+          ? {
+              id: "",
+              nip: fullPendataan.dosenPembimbing.nip,
+              namaBergelar: fullPendataan.dosenPembimbing.namaBergelar,
+            }
+          : null,
+      }).namaBergelar,
+      nip: fullPendataan.dosenPembimbing?.nip ?? "-",
     },
     entries: fullPendataan.logbooks.map((lb) => ({
       mingguKe: lb.mingguKe,

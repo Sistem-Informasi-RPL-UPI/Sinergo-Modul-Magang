@@ -27,6 +27,7 @@ import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
 import { deleteStoredFileByUrl } from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
+import { resolveDosenPembimbing } from "@/utils/dosen-pembimbing";
 
 const logbookDetailInclude = {
   validatedByDosen: {
@@ -128,7 +129,7 @@ function mapLogbookItemDto(row: LogbookWithRelations): LogbookItemDto {
       posisi: row.pendataan.posisi,
       tanggalMulai: toYyyyMmDd(row.pendataan.tanggalMulai),
       tanggalSelesai: toYyyyMmDd(row.pendataan.tanggalSelesai),
-      dosenPembimbingId: row.pendataan.dosenPembimbingId,
+      dosenPembimbingId: row.pendataan.dosenPembimbingId ?? "",
     },
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -347,7 +348,7 @@ export async function listLogbooks(
         jenisSemester: ownPendataan.semester.jenisSemester,
         isAktif: ownPendataan.semester.isAktif,
       },
-      dosenPembimbing: ownPendataan.dosenPembimbing,
+      dosenPembimbing: resolveDosenPembimbing(ownPendataan),
     };
     periodForStats = {
       tanggalMulai: ownPendataan.tanggalMulai,
@@ -404,7 +405,7 @@ export async function listLogbooks(
         jenisSemester: requestedPendataan.semester.jenisSemester,
         isAktif: requestedPendataan.semester.isAktif,
       },
-      dosenPembimbing: requestedPendataan.dosenPembimbing,
+      dosenPembimbing: resolveDosenPembimbing(requestedPendataan),
     };
     periodForStats = {
       tanggalMulai: requestedPendataan.tanggalMulai,
@@ -786,6 +787,15 @@ export async function validateLogbookByPembimbing(
         select: {
           dosenPembimbingId: true,
           statusPendataan: true,
+          konversiMks: {
+            select: {
+              matakuliah: {
+                select: {
+                  dosenPengampuId: true,
+                },
+              },
+            },
+          },
         },
       },
     },
@@ -795,10 +805,16 @@ export async function validateLogbookByPembimbing(
     throw new ApiHttpError(404, "Catatan logbook tidak ditemukan.");
   }
 
-  if (existing.pendataan.dosenPembimbingId !== context.dosen.id) {
+  const isAssignedPembimbing =
+    existing.pendataan.dosenPembimbingId === context.dosen.id;
+  const isCourseLecturer = existing.pendataan.konversiMks.some(
+    (km) => km.matakuliah.dosenPengampuId === context.dosen?.id,
+  );
+
+  if (!isAssignedPembimbing && !isCourseLecturer) {
     throw new ApiHttpError(
       403,
-      "Hanya Dosen Pembimbing UPI yang ditugaskan pada mahasiswa ini yang berwenang memvalidasi logbook.",
+      "Hanya Dosen Pengampu mata kuliah konversi atau Dosen Pembimbing terkait yang berwenang memvalidasi logbook.",
     );
   }
 

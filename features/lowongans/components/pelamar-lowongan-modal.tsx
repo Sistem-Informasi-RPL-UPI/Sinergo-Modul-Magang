@@ -88,7 +88,7 @@ export function PelamarLowonganModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 px-5 py-4 sm:px-6 sm:py-5 dark:border-slate-800">
-          <div>
+          <div className="min-w-0 flex-1">
             <h2
               id="pelamar-modal-title"
               className="font-heading text-lg font-bold text-brand-ink dark:text-slate-100"
@@ -105,9 +105,9 @@ export function PelamarLowonganModal({
             type="button"
             onClick={onClose}
             aria-label="Tutup daftar pelamar"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
           >
-            ✕
+            <span aria-hidden="true">✕</span>
           </button>
         </div>
 
@@ -131,18 +131,19 @@ export function PelamarLowonganModal({
               {query.data.pelamars.map((item) => (
                 <li
                   key={item.id}
-                  className="flex flex-wrap items-center justify-between gap-3 py-3.5"
+                  className="flex flex-col items-start gap-2 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
                 >
-                  <div>
-                    <p className="text-sm font-bold text-brand-ink dark:text-slate-100">
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-sm font-bold text-brand-ink dark:text-slate-100">
                       {item.mahasiswa.nama}
                     </p>
-                    <p className="text-xs text-brand-muted dark:text-slate-400">
+                    <p className="break-words text-xs text-brand-muted dark:text-slate-400">
                       NIM {item.mahasiswa.nim} · Angkatan{" "}
-                      {item.mahasiswa.angkatan} · {item.mahasiswa.email}
+                      {item.mahasiswa.angkatan} ·{" "}
+                      <span className="break-all">{item.mahasiswa.email}</span>
                     </p>
                   </div>
-                  <span className="rounded-full bg-[#EEF2FF] px-3 py-1 text-[11px] font-semibold text-[#09198F] dark:bg-blue-950/60 dark:text-blue-300">
+                  <span className="shrink-0 rounded-full bg-[#EEF2FF] px-3 py-1 text-[11px] font-semibold text-[#09198F] dark:bg-blue-950/60 dark:text-blue-300">
                     Melamar:{" "}
                     {dateFormatter.format(new Date(item.tanggalMinat))}
                   </span>

@@ -88,7 +88,8 @@ export function PanduanBerkasAkhirPanel({
             <button
               type="button"
               onClick={() => setIsEditModalOpen(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#EEF2FF] px-3.5 py-1.5 text-xs font-semibold text-[#09198F] transition-colors hover:bg-[#DFE6FF] sm:min-h-[36px] dark:bg-blue-950/60 dark:text-blue-300"
+              aria-label="Edit catatan panduan"
+              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full bg-[#EEF2FF] px-3.5 py-1.5 text-xs font-semibold text-[#09198F] transition-colors hover:bg-[#DFE6FF] lg:min-h-[36px] dark:bg-blue-950/60 dark:text-blue-300"
             >
               <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Edit Catatan</span>
@@ -143,7 +144,7 @@ export function PanduanBerkasAkhirPanel({
                         aria-label={`Pratinjau ${panduan.pedomanNama}`}
                         className="relative h-[148px] w-full overflow-hidden border-b border-[#EAEEF8] bg-[#F1F5FB] text-left focus:outline-none sm:h-[164px] dark:border-slate-800 dark:bg-slate-800/70"
                       >
-                        <div className="mx-auto mt-3 h-[220px] w-[86%] overflow-hidden rounded-t-xl border border-[#DCE4F5] bg-white shadow-sm transition-transform duration-300 group-hover:-translate-y-1 dark:border-slate-700 dark:bg-slate-950">
+                        <div className="mx-auto mt-3 hidden h-[220px] w-[86%] overflow-hidden rounded-t-xl border border-[#DCE4F5] bg-white shadow-sm transition-transform duration-300 group-hover:-translate-y-1 sm:block dark:border-slate-700 dark:bg-slate-950">
                           <iframe
                             src={`${panduan.pedomanUrl}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
                             title={panduan.pedomanNama}
@@ -151,6 +152,18 @@ export function PanduanBerkasAkhirPanel({
                             aria-hidden="true"
                             className="pointer-events-none h-[280px] w-full border-0 bg-white"
                           />
+                        </div>
+                        <div
+                          aria-hidden="true"
+                          className="mx-auto mt-3 flex h-[136px] w-[86%] flex-col items-center justify-center rounded-t-xl border border-[#DCE4F5] bg-white px-4 text-center shadow-sm sm:hidden dark:border-slate-700 dark:bg-slate-950"
+                        >
+                          <FileText className="h-7 w-7 text-rose-600 dark:text-rose-400" />
+                          <p className="mt-2 line-clamp-2 text-[11px] font-bold text-[#14213D] dark:text-slate-200">
+                            {panduan.pedomanNama}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-[#71809B] dark:text-slate-400">
+                            Ketuk untuk membuka pratinjau
+                          </p>
                         </div>
                         <div
                           aria-hidden="true"
@@ -218,7 +231,7 @@ export function PanduanBerkasAkhirPanel({
                         <a
                           href={panduan.pedomanUrl}
                           download={panduan.pedomanNama}
-                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full bg-[#09198F] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#071474] sm:min-h-[36px]"
+                          className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full bg-[#09198F] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#071474] sm:w-auto lg:min-h-[36px]"
                         >
                           <Download
                             className="h-3.5 w-3.5 shrink-0"
@@ -253,7 +266,7 @@ export function PanduanBerkasAkhirPanel({
                         aria-label={`Pratinjau ${panduan.contohPksNama}`}
                         className="relative h-[148px] w-full overflow-hidden border-b border-[#EAEEF8] bg-[#F1F5FB] text-left focus:outline-none sm:h-[164px] dark:border-slate-800 dark:bg-slate-800/70"
                       >
-                        <div className="mx-auto mt-3 h-[220px] w-[86%] overflow-hidden rounded-t-xl border border-[#DCE4F5] bg-white shadow-sm transition-transform duration-300 group-hover:-translate-y-1 dark:border-slate-700 dark:bg-slate-950">
+                        <div className="mx-auto mt-3 hidden h-[220px] w-[86%] overflow-hidden rounded-t-xl border border-[#DCE4F5] bg-white shadow-sm transition-transform duration-300 group-hover:-translate-y-1 sm:block dark:border-slate-700 dark:bg-slate-950">
                           <iframe
                             src={`${panduan.contohPksUrl}#page=1&toolbar=0&navpanes=0&scrollbar=0&view=FitH`}
                             title={panduan.contohPksNama}
@@ -261,6 +274,18 @@ export function PanduanBerkasAkhirPanel({
                             aria-hidden="true"
                             className="pointer-events-none h-[280px] w-full border-0 bg-white"
                           />
+                        </div>
+                        <div
+                          aria-hidden="true"
+                          className="mx-auto mt-3 flex h-[136px] w-[86%] flex-col items-center justify-center rounded-t-xl border border-[#DCE4F5] bg-white px-4 text-center shadow-sm sm:hidden dark:border-slate-700 dark:bg-slate-950"
+                        >
+                          <FileText className="h-7 w-7 text-rose-600 dark:text-rose-400" />
+                          <p className="mt-2 line-clamp-2 text-[11px] font-bold text-[#14213D] dark:text-slate-200">
+                            {panduan.contohPksNama}
+                          </p>
+                          <p className="mt-0.5 text-[10px] text-[#71809B] dark:text-slate-400">
+                            Ketuk untuk membuka pratinjau
+                          </p>
                         </div>
                         <div
                           aria-hidden="true"

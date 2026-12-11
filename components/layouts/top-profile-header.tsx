@@ -91,7 +91,7 @@ export function TopProfileHeader({
   const formattedIdentity = formatRoleIdentity(role, rawIdentity);
 
   return (
-    <div className="sticky top-0 z-40 px-5 pt-2 md:px-6 md:pt-4">
+    <div className="sticky top-0 z-40 px-4 pt-2 sm:px-5 md:px-6 md:pt-4">
       <div
         aria-hidden="true"
         className={cn(
@@ -114,7 +114,7 @@ export function TopProfileHeader({
         onClick={onToggleMobileSidebar}
         aria-label="Buka menu navigasi"
         aria-expanded={isMobileSidebarOpen}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700/60 dark:bg-slate-800/50 dark:text-slate-300 dark:hover:bg-slate-800 sm:h-11 sm:w-11 lg:hidden"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-900 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700/60 dark:bg-slate-800/50 dark:text-slate-300 dark:hover:bg-slate-800 sm:h-11 sm:w-11 lg:hidden"
       >
         <HamburgerMenuIcon />
       </button>
@@ -125,7 +125,7 @@ export function TopProfileHeader({
           onClick={() => setTheme(isDark ? "light" : "dark")}
           aria-label={isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
           title={isDark ? "Mode terang" : "Mode gelap"}
-          className="flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700/60 dark:bg-slate-800/50 dark:text-slate-300 dark:hover:bg-slate-800 sm:h-11 sm:w-11"
+          className="flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 shadow-sm transition-colors hover:bg-slate-50 dark:border-slate-700/60 dark:bg-slate-800/50 dark:text-slate-300 dark:hover:bg-slate-800 sm:h-11 sm:w-11"
         >
           {isDark ? (
             <Sun

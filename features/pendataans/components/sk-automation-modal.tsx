@@ -277,7 +277,7 @@ export function SkAutomationModal({
                   <button
                     type="button"
                     onClick={handleResetFilter}
-                    className="inline-flex items-center gap-1.5 self-start text-xs font-semibold text-[#09198F] hover:underline sm:self-auto dark:text-blue-400"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 self-start px-2 -mx-2 text-xs font-semibold text-[#09198F] hover:underline sm:min-h-0 sm:self-auto sm:px-0 sm:mx-0 dark:text-blue-400"
                   >
                     <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Reset rentang</span>
@@ -301,7 +301,7 @@ export function SkAutomationModal({
                       setStartDate(event.target.value);
                       setFeedback(null);
                     }}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-base font-medium text-slate-900 outline-none transition focus:border-[#09198F] sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
                   />
                 </div>
 
@@ -321,7 +321,7 @@ export function SkAutomationModal({
                       setEndDate(event.target.value);
                       setFeedback(null);
                     }}
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-base font-medium text-slate-900 outline-none transition focus:border-[#09198F] sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-blue-500"
                   />
                 </div>
 
@@ -338,7 +338,7 @@ export function SkAutomationModal({
                     value={nomorNotaDinas}
                     onChange={(event) => setNomorNotaDinas(event.target.value)}
                     placeholder="Contoh: B-285/UN40.C1.4.4/KM.07.05/2026"
-                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-xs font-medium text-slate-900 outline-none transition focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
+                    className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white px-3.5 text-base font-medium text-slate-900 outline-none transition focus:border-[#09198F] sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500"
                   />
                 </div>
               </div>
@@ -372,7 +372,7 @@ export function SkAutomationModal({
                   onClick={() => {
                     void handleGenerateDocx();
                   }}
-                  className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-[#09198F] px-5 text-xs font-semibold text-white shadow-nav-active transition hover:bg-[#071474] disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center gap-2 rounded-full bg-[#09198F] px-5 py-2.5 text-center text-xs font-semibold text-white shadow-nav-active transition hover:bg-[#071474] disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
                 >
                   <FileDown className="h-4 w-4" aria-hidden="true" />
                   <span>

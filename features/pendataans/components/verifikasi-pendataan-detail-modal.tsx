@@ -201,7 +201,7 @@ export function VerifikasiPendataanDetailModal({
                           fileName: data.fileLoaAwalNama || "LOA.pdf",
                         })
                       }
-                      className="mt-1 inline-block text-left text-xs font-semibold text-[#09198F] hover:underline dark:text-blue-400"
+                      className="mt-1 inline-flex min-h-[38px] items-center text-left text-xs font-semibold text-[#09198F] hover:underline sm:min-h-0 dark:text-blue-400"
                     >
                       Lihat LOA ({data.fileLoaAwalNama || "PDF"})
                     </button>
@@ -254,15 +254,15 @@ export function VerifikasiPendataanDetailModal({
                     {data.dokumenSks.map((sk) => (
                       <div
                         key={sk.id}
-                        className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/60"
+                        className="flex flex-col gap-2 rounded-xl border border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-xs sm:flex-row sm:items-center sm:justify-between sm:gap-3 dark:border-slate-800 dark:bg-slate-800/60"
                       >
-                        <div>
+                        <div className="min-w-0 break-words">
                           <span className="font-bold text-[#09198F] dark:text-blue-400">
                             {sk.nomorSk}
                           </span>{" "}
                           <span className="text-slate-600 dark:text-slate-300">({sk.jenisSk})</span>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2 sm:shrink-0">
                           <StatusBadge
                             tone={
                               sk.statusPengesahan === "DISAHKAN"
@@ -284,7 +284,7 @@ export function VerifikasiPendataanDetailModal({
                                 downloadUrl: `/api/sks/${sk.id}/unduh?download=1`,
                               })
                             }
-                            className="font-semibold text-[#09198F] hover:underline dark:text-blue-400"
+                            className="inline-flex min-h-[38px] items-center rounded-lg px-2.5 font-semibold text-[#09198F] hover:bg-blue-50 hover:underline sm:min-h-0 sm:px-1 dark:text-blue-400 dark:hover:bg-blue-950/50"
                           >
                             Lihat
                           </button>
@@ -321,10 +321,10 @@ export function VerifikasiPendataanDetailModal({
                       value={catatanRevisi}
                       onChange={(event) => setCatatanRevisi(event.target.value)}
                       placeholder="Tuliskan alasan revisi jika ada dokumen/data yang perlu diperbaiki..."
-                      className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 outline-none focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500 dark:focus:bg-slate-800"
+                      className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3 text-base text-slate-800 outline-none focus:border-[#09198F] focus:bg-white sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-500 dark:focus:bg-slate-800"
                     />
                   </div>
-                  <div className="flex flex-wrap items-center justify-end gap-2.5">
+                  <div className="grid grid-cols-1 gap-2.5 sm:flex sm:flex-wrap sm:items-center sm:justify-end">
                     <button
                       type="button"
                       disabled={decideMutation.isPending}

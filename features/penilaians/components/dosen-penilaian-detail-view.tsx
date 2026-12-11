@@ -1,14 +1,30 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  BookOpen,
+  ChevronRight,
+  Download,
+  FileCheck2,
+  FileSpreadsheet,
+  ShieldCheck,
+} from "lucide-react";
 import { useMemo, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { BackButton } from "@/components/uis/back-button";
 import { ConfirmDialog } from "@/components/uis/confirm-dialog";
+import {
+  FilePreviewModal,
+  type FilePreviewData,
+} from "@/components/uis/file-preview-modal";
 import { ErrorStateCard, LoadingStateCard } from "@/components/uis/page-state";
 import { ResponsiveTableScroll } from "@/components/uis/responsive-table-scroll";
 import { StatusBadge } from "@/components/uis/status-badge";
 import { KelolaRubrikModal } from "@/features/penilaians/components/kelola-rubrik-modal";
+import {
+  PenilaianBuktiModal,
+  type BuktiModalMode,
+} from "@/features/penilaians/components/penilaian-bukti-modal";
 import {
   usePenilaianDetailQuery,
   usePublishPenilaianMutation,
@@ -95,6 +111,8 @@ export function DosenPenilaianDetailView({
 
   const [publishConfirmOpen, setPublishConfirmOpen] = useState(false);
   const [rubrikModalOpen, setRubrikModalOpen] = useState(false);
+  const [buktiModalMode, setBuktiModalMode] = useState<BuktiModalMode>(null);
+  const [previewFile, setPreviewFile] = useState<FilePreviewData | null>(null);
   const [scoreHints, setScoreHints] = useState<
     Record<number, { tone: "info" | "warning"; text: string }>
   >({});
@@ -257,7 +275,12 @@ export function DosenPenilaianDetailView({
     );
   }
 
-  const { mahasiswa, matakuliah, pendataan, evaluasi } = data;
+  const { mahasiswa, matakuliah, pendataan, buktiPendukung, dokumenSks, evaluasi } =
+    data;
+  const berkasAkhir = buktiPendukung.berkasAkhir;
+  const logbookSummary = buktiPendukung.logbookSummary;
+  const rubrikKonversiPdfUrl = buktiPendukung.rubrikKonversiPdfUrl;
+  const berkasComplete = berkasAkhir?.statusBerkas === "LENGKAP_DIKIRIM";
   const isReadOnly = data.isLocked || !data.canEvaluate;
   const kesesuaianBadge = KESESUAIAN_BADGE_MAP[evaluasi.tingkatKesesuaian];
   const statusBadge = PENILAIAN_STATUS_BADGE_MAP[evaluasi.statusPenilaian];
@@ -290,7 +313,12 @@ export function DosenPenilaianDetailView({
               diampu oleh {matakuliah.dosenPengampu.namaBergelar}.
             </p>
           </div>
-          <StatusBadge tone={statusBadge.tone}>{statusBadge.label}</StatusBadge>
+          <StatusBadge
+            tone={statusBadge.tone}
+            className="self-start sm:self-center"
+          >
+            {statusBadge.label}
+          </StatusBadge>
         </div>
       </div>
 
@@ -363,9 +391,198 @@ export function DosenPenilaianDetailView({
                 </p>
               </div>
             </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/60">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Dosen Pembimbing (Dosen Wali)
+                </p>
+                <p className="mt-0.5 text-xs font-bold text-brand-ink dark:text-slate-100">
+                  {pendataan.dosenPembimbing.namaBergelar}
+                </p>
+              </div>
+              <div className="rounded-2xl bg-slate-50 px-4 py-3 dark:bg-slate-800/60">
+                <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                  Pembimbing Lapangan
+                </p>
+                <p className="mt-0.5 text-xs font-bold text-brand-ink dark:text-slate-100">
+                  {pendataan.pembimbingLapangan || "-"}
+                </p>
+              </div>
+            </div>
           </section>
 
-          <section className="rounded-[20px] border border-[#E1E5F2]/85 bg-white p-6 shadow-[0_10px_18px_rgba(32,45,104,0.07)] dark:border-slate-800 dark:bg-slate-900">
+          <section className="rounded-[20px] border border-[#E1E5F2]/85 bg-white p-4 shadow-[0_10px_18px_rgba(32,45,104,0.07)] sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#EEF2FF] text-[#0300B7] dark:bg-blue-950/60 dark:text-blue-400">
+                  <ShieldCheck className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
+                </div>
+                <div>
+                  <h2 className="font-heading text-base font-medium text-[#14213D] dark:text-slate-100">
+                    Bukti Pendukung &amp; Dokumen SK
+                  </h2>
+                  <p className="text-xs text-[#71809B] dark:text-slate-400">
+                    Tinjau logbook, berkas akhir, transkrip instansi, dan SK terkait sebelum menetapkan nilai.
+                  </p>
+                </div>
+              </div>
+              {evaluasi.nilaiInstansiRef !== null ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF2FF] px-3 py-1.5 text-xs font-bold text-[#0300B7] dark:bg-blue-950/60 dark:text-blue-300">
+                  Nilai Instansi: {evaluasi.nilaiInstansiRef.toFixed(2)}
+                </span>
+              ) : null}
+            </div>
+
+            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+              <button
+                type="button"
+                onClick={() => setBuktiModalMode("logbook")}
+                className="group flex min-h-[78px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF] dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-blue-400 dark:hover:bg-slate-800"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#0300B7] dark:bg-blue-950/60 dark:text-blue-400">
+                    <BookOpen className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-brand-ink dark:text-slate-100">
+                      Logbook Kegiatan
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-brand-muted dark:text-slate-400">
+                      {logbookSummary.totalEntri} entri catatan
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight
+                  className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#09198F] dark:group-hover:text-blue-400"
+                  aria-hidden="true"
+                />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setBuktiModalMode("berkas")}
+                className="group flex min-h-[78px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF] dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-blue-400 dark:hover:bg-slate-800"
+              >
+                <div className="flex min-w-0 items-center gap-3">
+                  <div
+                    className={
+                      berkasComplete
+                        ? "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D1FAE5] text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-400"
+                        : "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#0300B7] dark:bg-blue-950/60 dark:text-blue-400"
+                    }
+                  >
+                    <FileCheck2 className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-brand-ink dark:text-slate-100">
+                      Laporan &amp; Berkas Akhir
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-brand-muted dark:text-slate-400">
+                      {berkasAkhir
+                        ? `${berkasAkhir.wajibTerunggahCount} dari 6 wajib`
+                        : "Belum ada berkas"}
+                    </p>
+                  </div>
+                </div>
+                <ChevronRight
+                  className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#09198F] dark:group-hover:text-blue-400"
+                  aria-hidden="true"
+                />
+              </button>
+
+              {rubrikKonversiPdfUrl ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setPreviewFile({
+                      url: rubrikKonversiPdfUrl,
+                      title: `Logbook Kegiatan (PDF) · ${mahasiswa.nama}`,
+                      fileName: `Logbook_${mahasiswa.nama}.pdf`,
+                    })
+                  }
+                  className="group flex min-h-[78px] items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left transition hover:border-[#09198F] hover:bg-[#F5F7FF] dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-blue-400 dark:hover:bg-slate-800"
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#0300B7] dark:bg-blue-950/60 dark:text-blue-400">
+                      <FileSpreadsheet className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-brand-ink dark:text-slate-100">
+                        Logbook Kegiatan (PDF)
+                      </p>
+                      <p className="mt-0.5 text-[11px] text-brand-muted dark:text-slate-400">
+                        Buka dokumen PDF
+                      </p>
+                    </div>
+                  </div>
+                  <ChevronRight
+                    className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-[#09198F] dark:group-hover:text-blue-400"
+                    aria-hidden="true"
+                  />
+                </button>
+              ) : (
+                <div className="flex min-h-[78px] items-center gap-3 rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-3 dark:border-slate-700 dark:bg-slate-800/30">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500">
+                    <FileSpreadsheet className="h-[18px] w-[18px]" strokeWidth={1.9} aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                      Logbook Kegiatan (PDF)
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">
+                      Belum diunggah
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-4 rounded-2xl bg-brand-soft/60 p-3.5 dark:bg-slate-800/40">
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[11px] font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
+                  Dokumen SK Terkait
+                </p>
+                <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 shadow-2xs dark:bg-slate-800 dark:text-slate-300">
+                  {dokumenSks.length}
+                </span>
+              </div>
+              {dokumenSks.length === 0 ? (
+                <p className="mt-2 text-xs text-slate-400 dark:text-slate-500">
+                  Belum ada dokumen SK tercatat untuk pendataan ini.
+                </p>
+              ) : (
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {dokumenSks.map((sk) => (
+                    <button
+                      key={sk.id}
+                      type="button"
+                      onClick={() =>
+                        setPreviewFile({
+                          url: sk.fileSkUrl,
+                          title: `Dokumen SK · ${sk.nomorSk}`,
+                          fileName: `${sk.nomorSk}.pdf`,
+                          downloadUrl: `${sk.fileSkUrl}?download=1`,
+                        })
+                      }
+                      className="inline-flex min-h-[40px] max-w-full items-center gap-2 rounded-xl border border-slate-200/80 bg-white px-3 py-1.5 text-xs font-semibold text-[#09198F] shadow-2xs transition hover:border-[#09198F] hover:bg-[#F5F7FF] dark:border-slate-700 dark:bg-slate-900 dark:text-blue-400 dark:hover:border-blue-400 dark:hover:bg-slate-800"
+                    >
+                      <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span className="min-w-0 truncate">{sk.nomorSk}</span>
+                      <StatusBadge
+                        tone={sk.statusPengesahan === "DISAHKAN" ? "success" : "warning"}
+                        className="px-2 py-0.5 text-[10px]"
+                      >
+                        {sk.statusPengesahan === "DISAHKAN" ? "Resmi" : "Draf"}
+                      </StatusBadge>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
+
+          <section className="rounded-[20px] border border-[#E1E5F2]/85 bg-white p-4 shadow-[0_10px_18px_rgba(32,45,104,0.07)] sm:p-6 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] bg-[#EDEDFF] dark:bg-blue-950/60">
@@ -760,6 +977,19 @@ export function DosenPenilaianDetailView({
       <KelolaRubrikModal
         matakuliahId={rubrikModalOpen ? matakuliah.id : null}
         onClose={() => setRubrikModalOpen(false)}
+      />
+
+      <PenilaianBuktiModal
+        mode={buktiModalMode}
+        mahasiswaNama={mahasiswa.nama}
+        buktiPendukung={buktiPendukung}
+        canValidateLogbook={data.canEvaluate}
+        onClose={() => setBuktiModalMode(null)}
+      />
+
+      <FilePreviewModal
+        file={previewFile}
+        onClose={() => setPreviewFile(null)}
       />
 
       <ConfirmDialog

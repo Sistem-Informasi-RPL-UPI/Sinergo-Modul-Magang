@@ -1,4 +1,4 @@
-import { DosenPenilaianDetailView } from "@/features/penilaians/components/dosen-penilaian-detail-view";
+import { redirect } from "next/navigation";
 
 interface DosenPenilaianDetailPageProps {
   params: Promise<{
@@ -10,6 +10,5 @@ export default async function DosenPenilaianDetailPage({
   params,
 }: DosenPenilaianDetailPageProps) {
   const { konversiId } = await params;
-
-  return <DosenPenilaianDetailView konversiId={konversiId} />;
+  redirect(`/dosen/penilaian?konversiId=${encodeURIComponent(konversiId)}`);
 }

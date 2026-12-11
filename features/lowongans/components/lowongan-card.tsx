@@ -48,8 +48,15 @@ export function LowonganCard({
 
   return (
     <article
+      tabIndex={0}
       onClick={() => onOpenDetail(lowongan.id)}
-      className="lowongan-card-smooth group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-slate-200/80 bg-white shadow-card transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#0300B7]/25 hover:shadow-card-hover active:translate-y-0 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/35"
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onOpenDetail(lowongan.id);
+        }
+      }}
+      className="lowongan-card-smooth group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-[20px] border border-slate-200/80 bg-white shadow-card transition-all duration-300 ease-out hover:-translate-y-1.5 hover:border-[#0300B7]/25 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0300B7] active:translate-y-0 active:scale-[0.99] dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/35"
     >
       <div
         className={cn(
@@ -91,7 +98,7 @@ export function LowonganCard({
                 onToggleSave(lowongan.id);
               }}
               className={cn(
-                "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-all duration-200 active:scale-95",
+                "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-200 active:scale-95 sm:h-9 sm:w-9",
                 isSaved
                   ? isDosen
                     ? "bg-[#0B2A4C] text-[#FFCE55] shadow-xs"
@@ -150,7 +157,7 @@ export function LowonganCard({
 
         <div className="mt-auto pt-3.5">
           <div className="flex items-center justify-between border-t border-[#E7EBF6] pt-3 dark:border-slate-800">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-normal text-[#9AA3B5] dark:text-slate-400">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
               <Calendar className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>{displayDate}</span>
             </span>
@@ -161,7 +168,7 @@ export function LowonganCard({
                 event.stopPropagation();
                 onOpenDetail(lowongan.id);
               }}
-              className="inline-flex cursor-pointer items-center gap-0.5 text-[12px] font-bold text-[#0300B7] transition-colors duration-200 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
+              className="inline-flex min-h-[40px] cursor-pointer items-center gap-0.5 rounded-lg px-2 -mr-2 text-[12px] font-bold text-[#0300B7] transition-colors duration-200 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
             >
               <span>Lihat detail</span>
               <ChevronRight

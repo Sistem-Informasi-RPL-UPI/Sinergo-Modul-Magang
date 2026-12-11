@@ -66,6 +66,7 @@ export interface PenilaiansListResponseDto {
     isAktif: boolean;
   } | null;
   stats: PenilaianSummaryStatsDto;
+  availableAngkatans: number[];
   items: PenilaianApplicantRowDto[];
   pagination: {
     page: number;
@@ -110,6 +111,7 @@ export interface PenilaianEvaluationDetailDto {
     namaInstansi: string;
     alamatInstansi: string;
     posisi: string;
+    pembimbingLapangan: string | null;
     jenisProgram: JenisProgramMbkm;
     modeKegiatan: ModeKegiatan;
     tanggalMulai: string;
@@ -117,6 +119,14 @@ export interface PenilaianEvaluationDetailDto {
     statusPendataan: StatusPendataan;
     dosenPembimbing: PenilaianDosenRefDto;
   };
+  dokumenSks: Array<{
+    id: string;
+    nomorSk: string;
+    jenisSk: string;
+    statusPengesahan: string;
+    fileSkUrl: string;
+    tanggalDisahkan: string | null;
+  }>;
   buktiPendukung: {
     logbookSummary: {
       totalEntri: number;

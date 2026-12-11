@@ -148,7 +148,7 @@ export function KelolaLowonganSection({
         />
       </div>
 
-      <div className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
+      <div className="rounded-[24px] border border-brand-border/75 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col gap-4">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -182,7 +182,7 @@ export function KelolaLowonganSection({
                 onChange={(event) => setSearchInput(event.target.value)}
                 placeholder="Cari lowongan..."
                 aria-label="Cari lowongan"
-                className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-xs font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-base font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
               />
             </div>
           </div>
@@ -197,7 +197,7 @@ export function KelolaLowonganSection({
                   setPage(1);
                 }}
                 className={cn(
-                  "min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition sm:min-h-[38px] sm:px-4",
+                  "min-h-[42px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition sm:min-h-[38px] sm:px-4",
                   statusFilter === option.value
                     ? "bg-[#09198F] text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700",
@@ -233,7 +233,95 @@ export function KelolaLowonganSection({
           </div>
         ) : (
           <>
-            <ResponsiveTableScroll className="mt-5">
+            <div className="mt-5 space-y-3 md:hidden">
+              {items.map((item) => {
+                const statusBadge = STATUS_BADGE_MAP[item.statusLowongan];
+                const isDosen = item.sumberLowongan === "BINAAN_DOSEN";
+
+                return (
+                  <article
+                    key={`mobile-${item.id}`}
+                    className="rounded-2xl border border-slate-200/90 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-800/40"
+                  >
+                    <div className="flex items-start gap-3">
+                      <CompanyLogoBox
+                        companyName={item.namaInstansi}
+                        logoUrl={item.logoUrl}
+                        size="sm"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-bold leading-snug text-brand-ink dark:text-slate-100">
+                          {item.judulLowongan}
+                        </p>
+                        <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
+                          {item.namaInstansi} · {item.lokasiModeKerja}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center gap-1.5">
+                      <StatusBadge tone={statusBadge.tone}>
+                        {statusBadge.label}
+                      </StatusBadge>
+                      <StatusBadge tone={isDosen ? "gold" : "neutral"}>
+                        {isDosen ? "Tawaran Dosen" : "Mitra Kampus"}
+                      </StatusBadge>
+                      <span className="ml-auto text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                        {formatDate(item.tanggalPublikasi ?? item.createdAt)}
+                      </span>
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-3 dark:border-slate-700/70">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {item.posterUrl ? (
+                          <a
+                            href={item.posterUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-[#09198F] transition hover:bg-indigo-100 dark:bg-blue-950/60 dark:text-blue-300"
+                          >
+                            <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Poster</span>
+                          </a>
+                        ) : null}
+                        {item.tautanPendaftaran ? (
+                          <a
+                            href={item.tautanPendaftaran}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100 dark:bg-emerald-950/60 dark:text-emerald-300"
+                          >
+                            <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Tautan</span>
+                          </a>
+                        ) : null}
+                      </div>
+
+                      <div className="ml-auto flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onEditLowongan(item.id)}
+                          aria-label={`Edit ${item.judulLowongan}`}
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 text-xs font-semibold text-[#09198F] transition hover:border-[#09198F] hover:bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-900 dark:text-blue-400"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeletingTarget(item)}
+                          aria-label={`Hapus ${item.judulLowongan}`}
+                          className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full border border-rose-200 bg-white px-3.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-50 dark:border-rose-800/70 dark:bg-slate-900 dark:text-rose-400"
+                        >
+                          Hapus
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <ResponsiveTableScroll className="mt-5 hidden md:block">
               <table className="w-full min-w-[760px] border-collapse text-left">
                 <thead>
                   <tr className="bg-brand-soft text-[11px] font-semibold text-slate-500 dark:bg-slate-800/70 dark:text-slate-400">
@@ -378,7 +466,7 @@ export function KelolaLowonganSection({
             </ResponsiveTableScroll>
 
             {pagination && pagination.totalPages > 1 ? (
-              <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-4 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400">
+              <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between dark:border-slate-800 dark:text-slate-400">
                 <span>
                   Halaman {pagination.page} dari {pagination.totalPages} (
                   {pagination.totalItems} lowongan)
@@ -388,7 +476,7 @@ export function KelolaLowonganSection({
                     type="button"
                     disabled={pagination.page <= 1}
                     onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-                    className="min-h-[40px] rounded-full border border-slate-200 px-4 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="min-h-[44px] flex-1 rounded-full border border-slate-200 px-4 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[40px] sm:flex-none dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     Sebelumnya
                   </button>
@@ -396,7 +484,7 @@ export function KelolaLowonganSection({
                     type="button"
                     disabled={pagination.page >= pagination.totalPages}
                     onClick={() => setPage((prev) => prev + 1)}
-                    className="min-h-[40px] rounded-full border border-slate-200 px-4 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                    className="min-h-[44px] flex-1 rounded-full border border-slate-200 px-4 font-semibold text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[40px] sm:flex-none dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                   >
                     Berikutnya
                   </button>

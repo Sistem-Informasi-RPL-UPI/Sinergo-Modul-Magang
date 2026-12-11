@@ -118,61 +118,30 @@ export async function GET() {
     }
 
     if (user.role === "DOSEN" && dosen) {
-      const [pendingLogbooks, pendingKonversi] = await Promise.all([
-        prisma.logbook.findMany({
-          where: {
-            statusValidasi: StatusValidasiLogbook.MENUNGGU_VALIDASI,
-            pendataan: {
-              dosenPembimbingId: dosen.id,
-              statusPendataan: StatusPendataan.TERVERIFIKASI,
+      const pendingKonversi = await prisma.konversiMataKuliah.findMany({
+        where: {
+          statusPenilaian: StatusPenilaianKonversi.BELUM_DINILAI,
+          matakuliah: { dosenPengampuId: dosen.id },
+          pendataan: { statusPendataan: StatusPendataan.TERVERIFIKASI },
+        },
+        include: {
+          matakuliah: { select: { kodeMk: true, namaMk: true } },
+          pendataan: {
+            include: {
+              mahasiswa: { include: { user: { select: { nama: true } } } },
             },
           },
-          include: {
-            pendataan: {
-              include: {
-                mahasiswa: { include: { user: { select: { nama: true } } } },
-              },
-            },
-          },
-          orderBy: { createdAt: "desc" },
-          take: 5,
-        }),
-        prisma.konversiMataKuliah.findMany({
-          where: {
-            statusPenilaian: StatusPenilaianKonversi.BELUM_DINILAI,
-            matakuliah: { dosenPengampuId: dosen.id },
-            pendataan: { statusPendataan: StatusPendataan.TERVERIFIKASI },
-          },
-          include: {
-            matakuliah: { select: { kodeMk: true, namaMk: true } },
-            pendataan: {
-              include: {
-                mahasiswa: { include: { user: { select: { nama: true } } } },
-              },
-            },
-          },
-          orderBy: { createdAt: "desc" },
-          take: 5,
-        }),
-      ]);
-
-      for (const lb of pendingLogbooks) {
-        items.push({
-          id: `dosen-lb-${lb.id}`,
-          title: `Logbook Menunggu Validasi`,
-          description: `${lb.pendataan.mahasiswa.user.nama} mengirim logbook ${lb.jenisCatatan === "REKAP_BULANAN" ? `Bulan ke-${lb.mingguKe}` : `Minggu ke-${lb.mingguKe}`}.`,
-          href: "/dosen/bimbingan",
-          tone: "warning",
-          timestamp: lb.createdAt.toISOString(),
-        });
-      }
+        },
+        orderBy: { createdAt: "desc" },
+        take: 8,
+      });
 
       for (const mk of pendingKonversi) {
         items.push({
           id: `dosen-mk-${mk.id}`,
           title: `Pengajuan Nilai ${mk.matakuliah.kodeMk}`,
           description: `${mk.pendataan.mahasiswa.user.nama} menunggu penilaian ${mk.matakuliah.namaMk}.`,
-          href: `/dosen/penilaian/${mk.id}`,
+          href: `/dosen/penilaian?konversiId=${mk.id}`,
           tone: "info",
           timestamp: mk.createdAt.toISOString(),
         });

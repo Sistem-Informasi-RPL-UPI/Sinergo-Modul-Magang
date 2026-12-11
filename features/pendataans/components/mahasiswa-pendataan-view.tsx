@@ -54,7 +54,7 @@ const EMPTY_FORM_DEFAULTS: PendataanWizardFormValues = {
   kontakInstansi: "",
   pembimbingLapangan: "",
   jenisProgram: "MSIB",
-  dosenPembimbingId: "",
+  dosenPembimbingNama: "",
   modeKegiatan: "HYBRID",
   tanggalMulai: "",
   tanggalSelesai: "",
@@ -76,7 +76,7 @@ const STEP_2_FIELDS: Array<keyof PendataanWizardFormValues> = [
   "jenisProgram",
   "fileLoaAwalUrl",
   "fileLoaAwalNama",
-  "dosenPembimbingId",
+  "dosenPembimbingNama",
   "modeKegiatan",
   "tanggalMulai",
   "tanggalSelesai",
@@ -185,7 +185,10 @@ export function MahasiswaPendataanView() {
             kontakInstansi: existingPendataan.kontakInstansi,
             pembimbingLapangan: existingPendataan.pembimbingLapangan ?? "",
             jenisProgram: existingPendataan.jenisProgram,
-            dosenPembimbingId: existingPendataan.dosenPembimbing.id,
+            dosenPembimbingNama:
+              existingPendataan.dosenPembimbing.namaBergelar !== "-"
+                ? existingPendataan.dosenPembimbing.namaBergelar
+                : "",
             modeKegiatan: existingPendataan.modeKegiatan,
             tanggalMulai: existingPendataan.tanggalMulai,
             tanggalSelesai: existingPendataan.tanggalSelesai,
@@ -262,7 +265,7 @@ export function MahasiswaPendataanView() {
   const persistDraftToServer = async (
     values: PendataanWizardFormValues,
   ): Promise<boolean> => {
-    if (!values.dosenPembimbingId || !values.fileLoaAwalUrl) {
+    if (!values.dosenPembimbingNama?.trim() || !values.fileLoaAwalUrl) {
       return true;
     }
 
@@ -275,7 +278,7 @@ export function MahasiswaPendataanView() {
         kontakInstansi: values.kontakInstansi,
         pembimbingLapangan: values.pembimbingLapangan,
         jenisProgram: values.jenisProgram,
-        dosenPembimbingId: values.dosenPembimbingId,
+        dosenPembimbingNama: values.dosenPembimbingNama,
         modeKegiatan: values.modeKegiatan,
         tanggalMulai: values.tanggalMulai,
         tanggalSelesai: values.tanggalSelesai,
@@ -394,7 +397,7 @@ export function MahasiswaPendataanView() {
         kontakInstansi: values.kontakInstansi,
         pembimbingLapangan: values.pembimbingLapangan,
         jenisProgram: values.jenisProgram,
-        dosenPembimbingId: values.dosenPembimbingId,
+        dosenPembimbingNama: values.dosenPembimbingNama,
         modeKegiatan: values.modeKegiatan,
         tanggalMulai: values.tanggalMulai,
         tanggalSelesai: values.tanggalSelesai,
@@ -411,9 +414,7 @@ export function MahasiswaPendataanView() {
     }
   };
 
-  const selectedDosenName =
-    allDosens.find((d) => d.id === watchedValues.dosenPembimbingId)
-      ?.namaBergelar ?? "-";
+  const selectedDosenName = watchedValues.dosenPembimbingNama?.trim() || "-";
 
   return (
     <div className="flex flex-col gap-5">
@@ -870,34 +871,24 @@ export function MahasiswaPendataanView() {
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
                       <label
-                        htmlFor="dosenPembimbingId"
+                        htmlFor="dosenPembimbingNama"
                         className="mb-1.5 block text-[12.5px] font-bold text-[#4E5A73] dark:text-slate-300"
                       >
-                        Dosen pembimbing
+                        Dosen pembimbing (Dosen Wali)
                       </label>
-                      <CustomSelect
-                        id="dosenPembimbingId"
-                        ariaLabel="Dosen pembimbing"
-                        placeholder="Pilih dosen pembimbing UPI"
-                        value={watchedValues.dosenPembimbingId ?? ""}
-                        onChange={(nextVal) =>
-                          setValue("dosenPembimbingId", nextVal, {
-                            shouldValidate: true,
-                            shouldDirty: true,
-                          })
-                        }
-                        triggerClassName="rounded-[12px] border-[#E7EBF6] bg-[#FBFCFF] py-3 pl-4 pr-3.5 text-[13.5px] font-semibold text-[#14213D] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
-                        options={[
-                          { value: "", label: "Pilih dosen pembimbing UPI" },
-                          ...allDosens.map((dosen) => ({
-                            value: dosen.id,
-                            label: dosen.namaBergelar,
-                          })),
-                        ]}
+                      <input
+                        id="dosenPembimbingNama"
+                        type="text"
+                        placeholder="Contoh: Dr. Budi Santoso, M.T."
+                        {...register("dosenPembimbingNama")}
+                        className="w-full rounded-[12px] border border-[#E7EBF6] bg-[#FBFCFF] px-4 py-3 text-[13.5px] font-semibold text-[#14213D] outline-none transition placeholder:font-normal placeholder:text-[#9AA5BB] focus:border-[#0300B7] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-400"
                       />
-                      {errors.dosenPembimbingId ? (
+                      <p className="mt-1 text-[11px] text-[#71809B] dark:text-slate-400">
+                        Isi nama lengkap beserta gelar Dosen Wali Anda (otomatis sebagai Dosen Pembimbing).
+                      </p>
+                      {errors.dosenPembimbingNama ? (
                         <p className="mt-1 text-[12px] font-medium text-[#B91C1C] dark:text-rose-400">
-                          {errors.dosenPembimbingId.message}
+                          {errors.dosenPembimbingNama.message}
                         </p>
                       ) : null}
                     </div>
@@ -1030,7 +1021,7 @@ export function MahasiswaPendataanView() {
                   </div>
 
                   <div className="overflow-hidden rounded-[16px] border border-brand-border/80 dark:border-slate-800">
-                    <div className="grid grid-cols-[minmax(0,1fr)_80px_48px] items-center bg-brand-soft px-4 py-2.5 text-[11.5px] font-bold text-brand-muted dark:bg-slate-800 dark:text-slate-400">
+                    <div className="grid grid-cols-[minmax(0,1fr)_64px_44px] items-center gap-2 bg-brand-soft px-4 py-2.5 text-[11.5px] font-bold text-brand-muted sm:grid-cols-[minmax(0,1fr)_80px_48px] dark:bg-slate-800 dark:text-slate-400">
                       <span>Mata kuliah</span>
                       <span>SKS</span>
                       <span className="sr-only">Hapus</span>
@@ -1051,24 +1042,24 @@ export function MahasiswaPendataanView() {
                         {selectedCourses.map((mk) => (
                           <li
                             key={mk.id}
-                            className="grid grid-cols-[minmax(0,1fr)_80px_48px] items-center gap-2 px-4 py-3.5"
+                            className="grid grid-cols-[minmax(0,1fr)_64px_44px] items-center gap-2 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_80px_48px]"
                           >
                             <div className="min-w-0 lg:h-full">
                               <p className="font-heading text-[13.5px] font-extrabold text-brand-ink dark:text-slate-100">
                                 {mk.kodeMk}
                               </p>
-                              <p className="truncate text-[12px] text-brand-muted dark:text-slate-400">
+                              <p className="line-clamp-2 text-[12px] leading-snug text-brand-muted sm:truncate dark:text-slate-400">
                                 {mk.namaMk} · {mk.dosenPengampu.namaBergelar}
                               </p>
                             </div>
-                            <span className="text-[13px] font-bold text-brand-ink dark:text-slate-100">
+                            <span className="whitespace-nowrap text-[12.5px] font-bold text-brand-ink sm:text-[13px] dark:text-slate-100">
                               {mk.sks} SKS
                             </span>
                             <button
                               type="button"
                               onClick={() => handleToggleCourse(mk.id)}
                               aria-label={`Hapus ${mk.kodeMk} ${mk.namaMk}`}
-                              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#E7EBF6] bg-white transition-colors hover:border-rose-300 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-rose-500/60 dark:hover:bg-rose-950/50"
+                              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#E7EBF6] bg-white transition-colors hover:border-rose-300 hover:bg-rose-50 sm:h-9 sm:w-9 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-rose-500/60 dark:hover:bg-rose-950/50"
                             >
                               <Image
                                 src="/assets/icons/pendataan/trash.svg"
@@ -1090,7 +1081,7 @@ export function MahasiswaPendataanView() {
                     </p>
                   ) : null}
 
-                  <div className="flex flex-wrap items-center justify-end gap-8 rounded-[14px] bg-brand-soft px-5 py-3.5 dark:bg-slate-800/80">
+                  <div className="flex flex-wrap items-center justify-between gap-4 rounded-[14px] bg-brand-soft px-5 py-3.5 sm:justify-end sm:gap-8 dark:bg-slate-800/80">
                     <div>
                       <span className="block text-[11px] font-medium text-brand-muted dark:text-slate-400">
                         Total mata kuliah
@@ -1208,43 +1199,43 @@ export function MahasiswaPendataanView() {
                         <button
                           type="button"
                           onClick={() => setCurrentStep(1)}
-                          className="rounded-md px-2 py-1 text-[12px] font-bold text-[#0300B7] transition-colors hover:bg-[#F2F5FF] dark:text-blue-400 dark:hover:bg-blue-950/50"
+                          className="inline-flex min-h-[40px] items-center rounded-md px-3 py-1 text-[12px] font-bold text-[#0300B7] transition-colors hover:bg-[#F2F5FF] sm:min-h-[34px] sm:px-2 dark:text-blue-400 dark:hover:bg-blue-950/50"
                         >
                           Ubah
                         </button>
                       </div>
                       <dl className="space-y-2.5 text-[13px]">
-                        <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
+                        <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[96px_1fr] sm:items-baseline sm:gap-3">
                           <dt className="text-[#71809B] dark:text-slate-400">
                             Instansi
                           </dt>
-                          <dd className="font-semibold text-[#14213D] dark:text-slate-100">
+                          <dd className="min-w-0 break-words font-semibold text-[#14213D] dark:text-slate-100">
                             {watchedValues.namaInstansi || "-"}
                           </dd>
                         </div>
-                        <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
+                        <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[96px_1fr] sm:items-baseline sm:gap-3">
                           <dt className="text-[#71809B] dark:text-slate-400">
                             Posisi
                           </dt>
-                          <dd className="font-semibold text-[#14213D] dark:text-slate-100">
+                          <dd className="min-w-0 break-words font-semibold text-[#14213D] dark:text-slate-100">
                             {watchedValues.posisi || "-"}
                           </dd>
                         </div>
                         {watchedValues.kontakInstansi ? (
-                          <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
+                          <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[96px_1fr] sm:items-baseline sm:gap-3">
                             <dt className="text-[#71809B] dark:text-slate-400">
                               Kontak
                             </dt>
-                            <dd className="font-semibold text-[#14213D] break-all dark:text-slate-100">
+                            <dd className="min-w-0 break-all font-semibold text-[#14213D] dark:text-slate-100">
                               {watchedValues.kontakInstansi}
                             </dd>
                           </div>
                         ) : null}
-                        <div className="grid grid-cols-[92px_1fr] items-baseline gap-3">
+                        <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[96px_1fr] sm:items-baseline sm:gap-3">
                           <dt className="text-[#71809B] dark:text-slate-400">
                             Lokasi
                           </dt>
-                          <dd className="font-semibold text-[#14213D] dark:text-slate-100">
+                          <dd className="min-w-0 break-words font-semibold text-[#14213D] dark:text-slate-100">
                             {watchedValues.alamatInstansi || "-"}
                           </dd>
                         </div>
@@ -1269,38 +1260,38 @@ export function MahasiswaPendataanView() {
                         <button
                           type="button"
                           onClick={() => setCurrentStep(2)}
-                          className="rounded-md px-2 py-1 text-[12px] font-bold text-[#0300B7] transition-colors hover:bg-[#F2F5FF] dark:text-blue-400 dark:hover:bg-blue-950/50"
+                          className="inline-flex min-h-[40px] items-center rounded-md px-3 py-1 text-[12px] font-bold text-[#0300B7] transition-colors hover:bg-[#F2F5FF] sm:min-h-[34px] sm:px-2 dark:text-blue-400 dark:hover:bg-blue-950/50"
                         >
                           Ubah
                         </button>
                       </div>
                       <dl className="space-y-2.5 text-[13px]">
-                        <div className="grid grid-cols-[100px_1fr] items-baseline gap-3">
+                        <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[100px_1fr] sm:items-baseline sm:gap-3">
                           <dt className="text-[#71809B] dark:text-slate-400">
                             Program
                           </dt>
-                          <dd className="font-semibold text-[#14213D] dark:text-slate-100">
+                          <dd className="min-w-0 break-words font-semibold text-[#14213D] dark:text-slate-100">
                             {watchedValues.jenisProgram
                               ? getProgramShortLabel(watchedValues.jenisProgram)
                               : "-"}
                           </dd>
                         </div>
-                        <div className="grid grid-cols-[100px_1fr] items-baseline gap-3">
+                        <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[100px_1fr] sm:items-baseline sm:gap-3">
                           <dt className="text-[#71809B] dark:text-slate-400">
                             Periode
                           </dt>
-                          <dd className="font-semibold text-[#14213D] dark:text-slate-100">
+                          <dd className="min-w-0 break-words font-semibold text-[#14213D] dark:text-slate-100">
                             {formatPeriodRange(
                               watchedValues.tanggalMulai,
                               watchedValues.tanggalSelesai,
                             )}
                           </dd>
                         </div>
-                        <div className="grid grid-cols-[100px_1fr] items-baseline gap-3">
+                        <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-[100px_1fr] sm:items-baseline sm:gap-3">
                           <dt className="text-[#71809B] dark:text-slate-400">
                             Pembimbing
                           </dt>
-                          <dd className="font-semibold text-[#14213D] dark:text-slate-100">
+                          <dd className="min-w-0 break-words font-semibold text-[#14213D] dark:text-slate-100">
                             {selectedDosenName}
                           </dd>
                         </div>
@@ -1326,7 +1317,7 @@ export function MahasiswaPendataanView() {
                       <button
                         type="button"
                         onClick={() => setCurrentStep(3)}
-                        className="rounded-md px-2 py-1 text-[12px] font-bold text-[#0300B7] transition-colors hover:bg-[#F2F5FF] dark:text-blue-400 dark:hover:bg-blue-950/50"
+                        className="inline-flex min-h-[40px] items-center rounded-md px-3 py-1 text-[12px] font-bold text-[#0300B7] transition-colors hover:bg-[#F2F5FF] sm:min-h-[34px] sm:px-2 dark:text-blue-400 dark:hover:bg-blue-950/50"
                       >
                         Ubah
                       </button>
@@ -1335,15 +1326,22 @@ export function MahasiswaPendataanView() {
                       {selectedCourses.map((mk) => (
                         <li
                           key={mk.id}
-                          className="flex items-center justify-between gap-4 rounded-[10px] bg-[#F2F5FF] px-4 py-3 text-[13px] transition-colors hover:bg-[#E8EEFF] dark:bg-slate-800 dark:hover:bg-slate-800/80"
+                          className="flex flex-col gap-1 rounded-[10px] bg-[#F2F5FF] px-4 py-3 text-[13px] transition-colors hover:bg-[#E8EEFF] sm:flex-row sm:items-center sm:justify-between sm:gap-4 dark:bg-slate-800 dark:hover:bg-slate-800/80"
                         >
-                          <span className="truncate text-[#71809B] dark:text-slate-300">
-                            <strong className="mr-2.5 font-bold text-[#14213D] dark:text-slate-100">
-                              {mk.kodeMk}
-                            </strong>
-                            {mk.namaMk} - {mk.dosenPengampu.namaBergelar}
-                          </span>
-                          <span className="shrink-0 font-bold text-[#0300B7] dark:text-blue-400">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center justify-between gap-2 sm:inline">
+                              <strong className="font-bold text-[#14213D] sm:mr-2.5 dark:text-slate-100">
+                                {mk.kodeMk}
+                              </strong>
+                              <span className="shrink-0 text-xs font-bold text-[#0300B7] sm:hidden dark:text-blue-400">
+                                {mk.sks} SKS
+                              </span>
+                            </div>
+                            <span className="mt-0.5 block leading-snug text-[#71809B] sm:mt-0 sm:inline dark:text-slate-300">
+                              {mk.namaMk} - {mk.dosenPengampu.namaBergelar}
+                            </span>
+                          </div>
+                          <span className="hidden shrink-0 font-bold text-[#0300B7] sm:inline dark:text-blue-400">
                             {mk.sks} SKS
                           </span>
                         </li>
@@ -1416,7 +1414,7 @@ export function MahasiswaPendataanView() {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-6 right-6 z-[80] max-w-sm rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)] dark:border dark:border-slate-700 dark:bg-slate-800"
+          className="fixed inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-[80] rounded-[14px] bg-brand-ink px-[18px] py-3 text-[13px] font-semibold text-white shadow-[0_10px_25px_rgba(0,0,0,0.2)] sm:inset-x-auto sm:right-6 sm:bottom-6 sm:max-w-sm dark:border dark:border-slate-700 dark:bg-slate-800"
         >
           {toastMessage}
         </div>

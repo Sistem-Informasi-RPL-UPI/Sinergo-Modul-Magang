@@ -42,45 +42,45 @@ export default async function AksesDitolakPage({
     : null;
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-12">
-      <section className="rounded-2xl bg-white p-8 shadow-sm">
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-4 py-8 sm:py-12">
+      <section className="rounded-2xl border border-transparent bg-white p-5 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900">
         <StatusBadge tone="danger">
           {ssoErrorDetail ? "Gagal Autentikasi SSO" : "403 · Akses Ditolak"}
         </StatusBadge>
-        <h1 className="mt-4 font-heading text-2xl font-bold text-brand-ink">
+        <h1 className="mt-4 font-heading text-xl font-bold text-brand-ink sm:text-2xl dark:text-slate-100">
           {ssoErrorDetail
             ? "Proses masuk SSO SACIBIRU belum berhasil"
             : "Peran akun tidak diizinkan untuk halaman ini"}
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-brand-muted">
+        <p className="mt-2 text-sm leading-relaxed text-brand-muted dark:text-slate-400">
           {ssoErrorDetail ??
             "Modul Magang hanya dapat diakses sesuai hak peran masing-masing (Mahasiswa, Dosen, Kaprodi, atau Admin). Jika browser Anda masih menyimpan sesi akun lain di SSO SACIBIRU, silakan ganti akun terlebih dahulu."}
         </p>
 
         {ssoErrorCode ? (
-          <p className="mt-3 rounded-xl bg-slate-100 px-3 py-2 font-mono text-xs text-slate-700">
+          <p className="mt-3 break-all rounded-xl bg-slate-100 px-3 py-2 font-mono text-xs text-slate-700 dark:bg-slate-800 dark:text-slate-300">
             Kode error: {ssoErrorCode}
           </p>
         ) : null}
 
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           {hasActiveModuleSession ? (
             <Link
               href={roleDashboardHref}
-              className="inline-flex items-center justify-center rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#010199] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#010199] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 sm:w-auto"
             >
               Buka Ruang Kerja Peran Saya
             </Link>
           ) : (
             <Link
               href="/sso/login"
-              className="inline-flex items-center justify-center rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#010199] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2"
+              className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl bg-brand-primary px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#010199] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-primary focus-visible:ring-offset-2 sm:w-auto"
             >
               Coba Login Ulang
             </Link>
           )}
 
-          <SwitchSsoAccountButton />
+          <SwitchSsoAccountButton className="w-full sm:w-auto" />
         </div>
       </section>
     </main>

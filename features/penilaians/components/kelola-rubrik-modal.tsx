@@ -3,7 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   AlertCircle,
+  BookmarkPlus,
   CheckCircle2,
+  Layers,
   Lock,
   Plus,
   Scale,
@@ -14,6 +16,7 @@ import { CloseCrossIcon } from "@/components/layouts/nav-icons";
 import { ModalPortal } from "@/components/uis/modal-portal";
 import { ErrorStateCard, LoadingStateCard } from "@/components/uis/page-state";
 import { penilaianQueryKeys } from "@/features/penilaians/hooks/use-penilaians";
+import type { RubrikTemplateDto } from "@/features/penilaians/services/rubrik-template.server";
 import type { MatakuliahRubrikResponseDto } from "@/features/penilaians/services/rubrik.server";
 import { apiClient, getApiErrorMessage } from "@/libs/axios";
 import type { ApiResponse } from "@/types";
@@ -86,10 +89,56 @@ export function KelolaRubrikModal({
     rows: DraftRow[];
   } | null>(null);
   const [showValidation, setShowValidation] = useState(false);
+  const [showSaveTemplateBox, setShowSaveTemplateBox] = useState(false);
+  const [newTemplateName, setNewTemplateName] = useState("");
   const [feedback, setFeedback] = useState<{
     tone: "success" | "error";
     text: string;
   } | null>(null);
+
+  const templatesQuery = useQuery({
+    queryKey: ["penilaians", "rubrik-templates"],
+    queryFn: async () => {
+      const { data } = await apiClient.get<ApiResponse<RubrikTemplateDto[]>>(
+        "/penilaians/rubrik-templates",
+      );
+      return data.data;
+    },
+    enabled: Boolean(matakuliahId),
+  });
+
+  const saveTemplateMutation = useMutation({
+    mutationFn: async (payload: {
+      namaTemplate: string;
+      items: Array<{
+        namaKomponen: string;
+        deskripsiKomponen: string;
+        bobotPersen: number;
+      }>;
+    }) => {
+      const { data } = await apiClient.post<ApiResponse<RubrikTemplateDto>>(
+        "/penilaians/rubrik-templates",
+        payload,
+      );
+      return data.data;
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["penilaians", "rubrik-templates"],
+      });
+    },
+  });
+
+  const deleteTemplateMutation = useMutation({
+    mutationFn: async (templateId: string) => {
+      await apiClient.delete(`/penilaians/rubrik-templates/${templateId}`);
+    },
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({
+        queryKey: ["penilaians", "rubrik-templates"],
+      });
+    },
+  });
 
   const rubrikQuery = useQuery({
     queryKey: ["penilaians", "rubrik", matakuliahId ?? ""],
@@ -224,6 +273,69 @@ export function KelolaRubrikModal({
     setRows((prev) => prev.filter((item) => item.key !== key));
   };
 
+  const handleApplyTemplate = (template: RubrikTemplateDto) => {
+    if (isLocked) {
+      return;
+    }
+    setFeedback(null);
+    setShowValidation(false);
+    setDraftState({
+      mkId: matakuliahId,
+      rows: template.items.map((item, idx) => ({
+        key: `tpl-${template.id}-${idx}-${Date.now()}`,
+        namaKomponen: item.namaKomponen,
+        deskripsiKomponen: item.deskripsiKomponen,
+        bobotPersen: formatPercent(item.bobotPersen),
+      })),
+    });
+    setFeedback({
+      tone: "success",
+      text: `Template "${template.namaTemplate}" diterapkan. Anda dapat menyesuaikan komponen lalu klik Simpan.`,
+    });
+  };
+
+  const handleSaveAsTemplate = async () => {
+    setFeedback(null);
+    setShowValidation(true);
+    const trimmedName = newTemplateName.trim();
+    if (trimmedName.length < 3) {
+      setFeedback({
+        tone: "error",
+        text: "Nama template minimal 3 karakter.",
+      });
+      return;
+    }
+    if (hasFieldErrors || !isWeightValid) {
+      setFeedback({
+        tone: "error",
+        text: "Pastikan seluruh komponen valid dan total bobot tepat 100% sebelum menyimpan template.",
+      });
+      return;
+    }
+
+    try {
+      await saveTemplateMutation.mutateAsync({
+        namaTemplate: trimmedName,
+        items: rows.map((row) => ({
+          namaKomponen: row.namaKomponen.trim(),
+          deskripsiKomponen: row.deskripsiKomponen.trim(),
+          bobotPersen: Number(row.bobotPersen),
+        })),
+      });
+      setNewTemplateName("");
+      setShowSaveTemplateBox(false);
+      setFeedback({
+        tone: "success",
+        text: `Template "${trimmedName}" berhasil disimpan dan dapat digunakan di mata kuliah lain.`,
+      });
+    } catch (err) {
+      setFeedback({
+        tone: "error",
+        text: getApiErrorMessage(err, "Gagal menyimpan template rubrik."),
+      });
+    }
+  };
+
   const handleSave = async () => {
     setFeedback(null);
     setShowValidation(true);
@@ -331,6 +443,95 @@ export function KelolaRubrikModal({
               />
             ) : (
               <div className="space-y-4">
+                {/* Panel Template Penilaian Dosen */}
+                {!isLocked ? (
+                  <div className="rounded-[18px] border border-[#E7EBF6] bg-white p-4 dark:border-slate-800 dark:bg-slate-800/40">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <Layers className="h-4 w-4 shrink-0 text-[#0300B7] dark:text-blue-400" />
+                        <span className="text-xs font-bold text-[#14213D] dark:text-slate-100">
+                          Template Penilaian (Standar UPI &amp; Koleksi Anda)
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setShowSaveTemplateBox((prev) => !prev)
+                        }
+                        className="inline-flex items-center gap-1.5 rounded-full border border-[#0300B7]/30 bg-[#F2F5FF] px-3 py-1 text-[11px] font-semibold text-[#0300B7] transition hover:bg-[#E4EAFF] dark:border-blue-500/30 dark:bg-blue-950/50 dark:text-blue-300 dark:hover:bg-blue-950"
+                      >
+                        <BookmarkPlus className="h-3.5 w-3.5" />
+                        Simpan sebagai Template
+                      </button>
+                    </div>
+
+                    {showSaveTemplateBox ? (
+                      <div className="mt-3 flex flex-col gap-2 rounded-xl border border-[#E1E5F2] bg-[#F8FAFF] p-3 sm:flex-row sm:items-center dark:border-slate-700 dark:bg-slate-900/60">
+                        <input
+                          type="text"
+                          value={newTemplateName}
+                          onChange={(e) => setNewTemplateName(e.target.value)}
+                          placeholder="Nama template, mis. Rubrik Proyek RPL..."
+                          className="min-h-[38px] flex-1 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800 outline-none focus:border-[#0300B7] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                        />
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={saveTemplateMutation.isPending}
+                            onClick={() => void handleSaveAsTemplate()}
+                            className="inline-flex min-h-[38px] items-center justify-center rounded-full bg-[#0300B7] px-4 text-xs font-bold text-white transition hover:bg-[#020096] disabled:opacity-60"
+                          >
+                            {saveTemplateMutation.isPending
+                              ? "Menyimpan..."
+                              : "Simpan"}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowSaveTemplateBox(false);
+                              setNewTemplateName("");
+                            }}
+                            className="inline-flex min-h-[38px] items-center justify-center rounded-full border border-slate-200 px-3 text-xs font-semibold text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+                          >
+                            Batal
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
+
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      {(templatesQuery.data ?? []).map((tpl) => (
+                        <div
+                          key={tpl.id}
+                          className="inline-flex items-center gap-1 rounded-full border border-[#E1E5F2] bg-[#F8FAFF] pl-3 pr-1.5 py-1 text-[11px] font-semibold text-[#14213D] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => handleApplyTemplate(tpl)}
+                            title={tpl.deskripsi ?? tpl.namaTemplate}
+                            className="transition hover:text-[#0300B7] dark:hover:text-blue-400"
+                          >
+                            {tpl.namaTemplate} ({tpl.items.length} komp.)
+                          </button>
+                          {!tpl.isPreset ? (
+                            <button
+                              type="button"
+                              aria-label={`Hapus template ${tpl.namaTemplate}`}
+                              disabled={deleteTemplateMutation.isPending}
+                              onClick={() => {
+                                void deleteTemplateMutation.mutateAsync(tpl.id);
+                              }}
+                              className="ml-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-slate-400 transition hover:bg-rose-100 hover:text-rose-600 dark:hover:bg-rose-950/60 dark:hover:text-rose-400"
+                            >
+                              <Trash2 className="h-3 w-3" />
+                            </button>
+                          ) : null}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ) : null}
+
                 {/* Summary Alokasi Bobot */}
                 <div className="rounded-[18px] border border-[#E7EBF6] bg-[#F8FAFF] p-4 dark:border-slate-800 dark:bg-slate-800/50">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -661,13 +862,13 @@ export function KelolaRubrikModal({
 
           {/* Sticky Footer */}
           {!rubrikQuery.isLoading && !rubrikQuery.isError ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E7EBF6] bg-[#FBFCFF] px-6 py-4 dark:border-slate-800 dark:bg-slate-900">
+            <div className="flex shrink-0 flex-col gap-2.5 border-t border-[#E7EBF6] bg-[#FBFCFF] px-4 pt-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
               <div>
                 {!isLocked && rows.length < MAX_COMPONENTS ? (
                   <button
                     type="button"
                     onClick={handleAddRow}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-[#0300B7] bg-white px-4 text-xs font-bold text-[#0300B7] transition hover:bg-[#F2F5FF] dark:border-blue-400 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-slate-700"
+                    className="inline-flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-full border border-[#0300B7] bg-white px-4 text-xs font-bold text-[#0300B7] transition hover:bg-[#F2F5FF] sm:min-h-[40px] sm:w-auto dark:border-blue-400 dark:bg-slate-800 dark:text-blue-400 dark:hover:bg-slate-700"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     Tambah Komponen
@@ -679,7 +880,7 @@ export function KelolaRubrikModal({
                 <button
                   type="button"
                   onClick={handleClose}
-                  className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#E7EBF6] bg-white px-4 text-xs font-bold text-[#14213D] transition hover:bg-[#F2F5FF] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                  className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-[#E7EBF6] bg-white px-4 text-xs font-bold text-[#14213D] transition hover:bg-[#F2F5FF] sm:min-h-[40px] sm:flex-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                   {isLocked ? "Tutup" : "Batal"}
                 </button>
@@ -688,7 +889,7 @@ export function KelolaRubrikModal({
                     type="button"
                     disabled={!isWeightValid || saveMutation.isPending}
                     onClick={() => void handleSave()}
-                    className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#0300B7] px-5 text-xs font-bold text-white transition hover:bg-[#020096] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[#0300B7] px-5 text-xs font-bold text-white transition hover:bg-[#020096] disabled:cursor-not-allowed disabled:opacity-50 sm:min-h-[40px] sm:flex-none"
                   >
                     {saveMutation.isPending
                       ? "Menyimpan..."

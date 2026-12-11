@@ -25,7 +25,7 @@ export function HeroSearchBanner({
   return (
     <section
       aria-label="Pencarian Lowongan Magang"
-      className="relative flex flex-col overflow-hidden rounded-[24px] bg-[linear-gradient(152.41deg,#0300A8_7.735%,#1816CA_55.072%,#4A4ADB_92.265%)] px-6 pb-0 pt-6 text-white shadow-[0_18px_36px_0_rgba(3,0,183,0.13)] md:min-h-[292px] md:flex-row md:items-center md:px-[42px] md:py-7 md:pr-[310px] lg:pr-[340px]"
+      className="relative flex flex-col overflow-hidden rounded-[24px] bg-[linear-gradient(152.41deg,#0300A8_7.735%,#1816CA_55.072%,#4A4ADB_92.265%)] px-5 pb-0 pt-6 text-white shadow-[0_18px_36px_0_rgba(3,0,183,0.13)] sm:px-6 md:min-h-[292px] md:flex-row md:items-center md:px-8 md:py-7 md:pr-[250px] lg:px-[42px] lg:pr-[340px]"
     >
       <div
         aria-hidden="true"
@@ -59,7 +59,7 @@ export function HeroSearchBanner({
           <span className="font-bold text-[#FFCE55]">karier impianmu.</span>
         </h1>
 
-        <p className="mt-[10px] max-w-[510px] text-[11px] font-normal leading-[17.6px] text-white/[0.72] sm:text-[11.5px]">
+        <p className="mt-[10px] max-w-[510px] text-xs font-normal leading-relaxed text-white/85 sm:text-[12.5px]">
           Temukan peluang, catat progres, dan tuntaskan program magang dalam
           satu tempat.
         </p>
@@ -97,7 +97,7 @@ export function HeroSearchBanner({
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder="Cari posisi atau perusahaan..."
             autoComplete="off"
-            className="min-w-0 flex-1 bg-transparent py-1 text-[11.5px] font-normal text-brand-ink outline-none placeholder:text-[rgba(20,33,61,0.5)] dark:text-slate-100 dark:placeholder:text-slate-300 sm:text-[12px]"
+            className="min-w-0 flex-1 bg-transparent py-1 text-base font-normal text-brand-ink outline-none placeholder:text-[rgba(20,33,61,0.5)] dark:text-slate-100 dark:placeholder:text-slate-300 sm:text-[13px]"
           />
 
           {searchValue ? (
@@ -105,7 +105,7 @@ export function HeroSearchBanner({
               type="button"
               onClick={onSearchClear}
               aria-label="Hapus kata kunci pencarian"
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 transition-colors hover:bg-red-100 hover:text-red-700 dark:bg-red-950/60 dark:text-red-400 dark:hover:bg-red-900/70 dark:hover:text-red-300"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 transition-colors hover:bg-red-100 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 sm:h-8 sm:w-8 dark:bg-red-950/60 dark:text-red-400 dark:hover:bg-red-900/70 dark:hover:text-red-300"
             >
               <X className="h-3.5 w-3.5" strokeWidth={2.5} aria-hidden="true" />
             </button>
@@ -113,7 +113,7 @@ export function HeroSearchBanner({
 
           <button
             type="submit"
-            className="inline-flex min-h-[38px] w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#FFCE55] px-[17px] text-[11px] font-bold leading-[15px] text-[#5E4600] transition-colors hover:bg-[#F5C531] active:scale-[0.98] sm:w-auto"
+            className="inline-flex min-h-[44px] w-full shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[#FFCE55] px-[17px] text-xs font-bold leading-[15px] text-[#5E4600] transition-colors hover:bg-[#F5C531] active:scale-[0.98] sm:min-h-[38px] sm:w-auto sm:text-[11.5px]"
           >
             Cari lowongan
           </button>
@@ -124,7 +124,7 @@ export function HeroSearchBanner({
         aria-hidden="true"
         className="pointer-events-none relative z-10 mx-auto mt-3 h-[176px] w-[204px] shrink-0 md:absolute md:bottom-0 md:right-4 md:mx-0 md:mt-0 md:h-[260px] md:w-[300px] lg:right-[38px]"
       >
-        <div className="absolute bottom-0 left-1/2 h-[260px] w-[300px] -translate-x-1/2 origin-bottom scale-[0.68] md:left-auto md:right-0 md:translate-x-0 md:origin-bottom-right md:scale-90 lg:scale-100">
+        <div className="absolute bottom-0 left-1/2 h-[260px] w-[300px] -translate-x-1/2 origin-bottom scale-[0.68] md:left-auto md:right-0 md:translate-x-0 md:origin-bottom-right md:scale-[0.78] lg:scale-100">
           <div className="absolute left-[60px] top-[70px] h-[240px] w-[240px] rounded-full border border-white/[0.18]" />
           <div className="absolute left-[95px] top-[105px] h-[170px] w-[170px] rounded-full border border-white/[0.18]" />
 

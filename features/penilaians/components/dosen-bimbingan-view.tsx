@@ -199,7 +199,7 @@ export function DosenBimbinganView() {
       </section>
 
       <section className="rounded-[24px] border border-brand-border/75 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <h2 className="font-heading text-lg font-medium text-brand-ink dark:text-slate-100">
               Daftar Mahasiswa Bimbingan
@@ -210,18 +210,18 @@ export function DosenBimbinganView() {
             </p>
           </div>
 
-          <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <div className="flex w-full shrink-0 flex-col gap-2 sm:flex-row sm:items-center lg:w-auto">
             {itemsList.length > 1 ? (
               <button
                 type="button"
                 onClick={handleToggleAll}
-                className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 transition hover:border-[#09198F] hover:text-[#09198F] sm:min-h-[44px] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                className="inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 transition hover:border-[#09198F] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-blue-400 dark:hover:text-blue-400"
               >
                 {allExpanded ? "Ringkas semua" : "Buka semua"}
               </button>
             ) : null}
 
-            <div className="relative w-full shrink-0 sm:w-72 lg:w-80">
+            <div className="relative w-full min-w-0 sm:flex-1 lg:w-72 lg:flex-initial xl:w-80">
               <label htmlFor="search-bimbingan" className="sr-only">
                 Cari mahasiswa bimbingan
               </label>
@@ -236,7 +236,7 @@ export function DosenBimbinganView() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Cari nama, NIM, instansi, atau posisi..."
-                className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-xs font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+                className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-base font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white sm:text-xs dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
               />
             </div>
           </div>

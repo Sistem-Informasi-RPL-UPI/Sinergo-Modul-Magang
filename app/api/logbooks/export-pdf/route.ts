@@ -3,6 +3,7 @@ import { StatusPendataan } from "@prisma/client";
 import { requireApiSession } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
 import { ApiHttpError, handleApiError } from "@/utils/api-error";
+import { resolveDosenPembimbing } from "@/utils/dosen-pembimbing";
 import {
   buildLogbookPdfBuffer,
   buildLogbookPdfFileName,
@@ -135,8 +136,17 @@ export async function GET(request: NextRequest) {
         tanggalSelesai: pendataan.tanggalSelesai,
       },
       dosenPembimbing: {
-        namaBergelar: pendataan.dosenPembimbing.namaBergelar,
-        nip: pendataan.dosenPembimbing.nip,
+        namaBergelar: resolveDosenPembimbing({
+          dosenPembimbingNama: pendataan.dosenPembimbingNama,
+          dosenPembimbing: pendataan.dosenPembimbing
+            ? {
+                id: "",
+                nip: pendataan.dosenPembimbing.nip,
+                namaBergelar: pendataan.dosenPembimbing.namaBergelar,
+              }
+            : null,
+        }).namaBergelar,
+        nip: pendataan.dosenPembimbing?.nip ?? "-",
       },
       entries: pendataan.logbooks.map((lb) => ({
         mingguKe: lb.mingguKe,

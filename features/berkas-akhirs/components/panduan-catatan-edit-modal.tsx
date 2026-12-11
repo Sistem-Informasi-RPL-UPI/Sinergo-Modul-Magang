@@ -455,7 +455,7 @@ export function PanduanCatatanEditModal({
                           prev.map((v, i) => (i === idx ? e.target.value : v)),
                         )
                       }
-                      className="w-full rounded-xl border border-[#EAEEF8] bg-white px-3 py-2 text-xs leading-relaxed text-[#14213D] outline-none focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      className="w-full rounded-xl border border-[#EAEEF8] bg-white px-3 py-2 text-base leading-relaxed text-[#14213D] outline-none focus:border-[#09198F] sm:text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                     />
                     <button
                       type="button"
@@ -466,7 +466,7 @@ export function PanduanCatatanEditModal({
                         )
                       }
                       aria-label={`Hapus poin ${idx + 1}`}
-                      className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 dark:hover:bg-rose-950/50"
+                      className="mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 sm:h-9 sm:w-9 dark:hover:bg-rose-950/50"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -521,7 +521,7 @@ export function PanduanCatatanEditModal({
                           prev.map((v, i) => (i === idx ? e.target.value : v)),
                         )
                       }
-                      className="w-full rounded-xl border border-[#EAEEF8] bg-white px-3 py-2 text-xs leading-relaxed text-[#14213D] outline-none focus:border-[#09198F] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+                      className="w-full rounded-xl border border-[#EAEEF8] bg-white px-3 py-2 text-base leading-relaxed text-[#14213D] outline-none focus:border-[#09198F] sm:text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
                     />
                     <button
                       type="button"
@@ -532,7 +532,7 @@ export function PanduanCatatanEditModal({
                         )
                       }
                       aria-label={`Hapus poin ${idx + 1}`}
-                      className="mt-1 inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 dark:hover:bg-rose-950/50"
+                      className="mt-1 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-rose-50 hover:text-rose-600 disabled:opacity-40 sm:h-9 sm:w-9 dark:hover:bg-rose-950/50"
                     >
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
@@ -542,11 +542,11 @@ export function PanduanCatatanEditModal({
             </div>
           </div>
 
-          <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#EAEEF8] px-5 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-3.5 dark:border-slate-800">
+          <div className="flex shrink-0 items-center justify-end gap-2 border-t border-[#EAEEF8] px-4 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:px-6 sm:pb-3.5 dark:border-slate-800">
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-full border border-[#EAEEF8] bg-white px-4 text-xs font-semibold text-[#14213D] transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-[#EAEEF8] bg-white px-4 text-xs font-semibold text-[#14213D] transition hover:bg-slate-50 sm:min-h-[40px] sm:flex-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             >
               Batal
             </button>
@@ -556,7 +556,7 @@ export function PanduanCatatanEditModal({
               onClick={() => {
                 void handleSave();
               }}
-              className="inline-flex min-h-[40px] items-center justify-center rounded-full bg-[#09198F] px-5 text-xs font-semibold text-white transition hover:bg-[#071474] disabled:opacity-60"
+              className="inline-flex min-h-[44px] flex-1 items-center justify-center rounded-full bg-[#09198F] px-5 text-xs font-semibold text-white transition hover:bg-[#071474] disabled:opacity-60 sm:min-h-[40px] sm:flex-none"
             >
               {updateMutation.isPending ? "Menyimpan..." : "Simpan Perubahan"}
             </button>

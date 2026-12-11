@@ -40,7 +40,7 @@ export function HasilKonversiPanel({ enabled }: { enabled: boolean }) {
   return (
     <section
       aria-label="Hasil Konversi Mata Kuliah"
-      className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900"
+      className="rounded-[24px] border border-brand-border/75 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -66,7 +66,53 @@ export function HasilKonversiPanel({ enabled }: { enabled: boolean }) {
         </div>
       </div>
 
-      <ResponsiveTableScroll>
+      <div className="space-y-3 sm:hidden">
+        {data.items.map((item) => {
+          const isPublished = item.statusPenilaian === "DIPUBLIKASIKAN";
+
+          return (
+            <article
+              key={`mobile-${item.konversiId}`}
+              className="rounded-2xl border border-slate-200/90 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-800/40"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0 flex-1">
+                  <p className="font-heading text-sm font-extrabold leading-snug text-brand-ink dark:text-slate-100">
+                    {item.kodeMk} · {item.namaMk}
+                  </p>
+                  <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
+                    {item.dosenPengampu.namaBergelar} · {item.sksKonversi} SKS
+                  </p>
+                </div>
+                {isPublished && item.nilaiHuruf ? (
+                  <StatusBadge tone="brand" className="shrink-0">
+                    {item.nilaiHuruf}
+                  </StatusBadge>
+                ) : null}
+              </div>
+
+              {item.catatanDosenPengampu ? (
+                <p className="mt-2 rounded-xl bg-white px-3 py-2 text-[11.5px] text-brand-muted dark:bg-slate-900/70 dark:text-slate-300">
+                  Catatan: {item.catatanDosenPengampu}
+                </p>
+              ) : null}
+
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5 dark:border-slate-700/70">
+                <StatusBadge tone={isPublished ? "success" : "warning"}>
+                  {isPublished ? "Dipublikasikan" : "Menunggu penilaian"}
+                </StatusBadge>
+                <span className="font-heading text-sm font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
+                  {isPublished && item.nilaiAkhir !== null
+                    ? `Nilai: ${item.nilaiAkhir.toFixed(2)}`
+                    : "Belum dinilai"}
+                </span>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <ResponsiveTableScroll className="hidden sm:block">
         <table className="w-full min-w-[640px] border-collapse">
           <thead>
             <tr className="bg-brand-soft text-left text-[11.5px] font-bold text-brand-muted dark:bg-slate-800/70 dark:text-slate-400">

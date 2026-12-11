@@ -41,9 +41,11 @@ export const pendataanWizardFormSchema = z
       "MM",
       "RISET",
     ]),
-    dosenPembimbingId: z
+    dosenPembimbingNama: z
       .string()
-      .uuid("Dosen Pembimbing UPI wajib dipilih."),
+      .trim()
+      .min(3, "Nama Dosen Pembimbing (Dosen Wali) minimal 3 karakter.")
+      .max(150, "Nama Dosen Pembimbing maksimal 150 karakter."),
     modeKegiatan: z.enum(["HYBRID", "ONSITE", "REMOTE", "FLEKSIBEL"]),
     tanggalMulai: z
       .string()

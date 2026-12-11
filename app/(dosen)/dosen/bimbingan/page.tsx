@@ -1,5 +1,5 @@
-import { DosenBimbinganView } from "@/features/penilaians/components/dosen-bimbingan-view";
+import { redirect } from "next/navigation";
 
-export default function DosenBimbinganPage() {
-  return <DosenBimbinganView />;
+export default function DosenBimbinganRedirectPage() {
+  redirect("/dosen/penilaian");
 }

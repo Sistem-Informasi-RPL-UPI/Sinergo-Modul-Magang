@@ -9,6 +9,7 @@ import { z } from "zod";
 import { requireApiSession } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
 import { ApiHttpError, handleApiError } from "@/utils/api-error";
+import { resolveDosenPembimbing } from "@/utils/dosen-pembimbing";
 import { buildSkUsulanDocxBuffer } from "@/utils/sk-docx-builder";
 
 const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -132,7 +133,12 @@ export async function GET(request: NextRequest) {
         posisi: p.posisi,
         tanggalMulai: p.tanggalMulai.toISOString().slice(0, 10),
         tanggalSelesai: p.tanggalSelesai.toISOString().slice(0, 10),
-        dosenPembimbing: p.dosenPembimbing.namaBergelar,
+        dosenPembimbing: resolveDosenPembimbing({
+          dosenPembimbingNama: p.dosenPembimbingNama,
+          dosenPembimbing: p.dosenPembimbing
+            ? { id: "", nip: "-", namaBergelar: p.dosenPembimbing.namaBergelar }
+            : null,
+        }).namaBergelar,
         pembimbingLapangan: p.pembimbingLapangan,
         mkKonversiList: p.konversiMks.map(
           (mk) => `${mk.matakuliah.kodeMk} (${mk.matakuliah.sks} SKS)`,
