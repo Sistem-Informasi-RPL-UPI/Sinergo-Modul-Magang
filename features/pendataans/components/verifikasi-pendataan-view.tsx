@@ -7,6 +7,7 @@ import {
   ErrorStateCard,
   LoadingStateCard,
 } from "@/components/uis/page-state";
+import { KpiStatCard } from "@/components/uis/kpi-stat-card";
 import { ResponsiveTableScroll } from "@/components/uis/responsive-table-scroll";
 import { StatusBadge } from "@/components/uis/status-badge";
 import { SkAutomationModal } from "@/features/pendataans/components/sk-automation-modal";
@@ -165,81 +166,42 @@ export function VerifikasiPendataanView({
         <>
           <section
             aria-label="Ringkasan statistik verifikasi"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
           >
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-                <Clock
-                  className="h-[22px] w-[22px]"
-                  strokeWidth={1.85}
-                  aria-hidden="true"
-                />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-                  {stats.menungguVerifikasi}
-                </p>
-                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-                  Menunggu verifikasi
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
+            <KpiStatCard
+              value={stats.menungguVerifikasi}
+              label="Menunggu verifikasi"
+              icon={<Clock className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
+            />
+            <KpiStatCard
+              value={stats.pendataanAktif}
+              label="Pendataan aktif"
+              icon={
                 <img
                   src="/assets/icons/verifikasi/pendataan-aktif.svg"
                   alt=""
                   className="h-[22px] w-[22px] object-contain"
                   aria-hidden="true"
                 />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-                  {stats.pendataanAktif}
-                </p>
-                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-                  Pendataan aktif
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-                <FileText
-                  className="h-[22px] w-[22px]"
-                  strokeWidth={1.85}
-                  aria-hidden="true"
-                />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-                  {stats.skBelumDisahkan}
-                </p>
-                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-                  SK belum disahkan
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
+              }
+            />
+            <KpiStatCard
+              value={stats.skBelumDisahkan}
+              label="SK belum disahkan"
+              icon={<FileText className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
+            />
+            <KpiStatCard
+              value={`${stats.kelengkapanBerkasPersen}%`}
+              label="Kelengkapan berkas"
+              icon={
                 <img
                   src="/assets/icons/verifikasi/kelengkapan-berkas.svg"
                   alt=""
                   className="h-[22px] w-[22px] object-contain"
                   aria-hidden="true"
                 />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-                  {stats.kelengkapanBerkasPersen}%
-                </p>
-                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-                  Kelengkapan berkas
-                </p>
-              </div>
-            </div>
+              }
+            />
           </section>
 
           <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
@@ -274,7 +236,7 @@ export function VerifikasiPendataanView({
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="notif-tabs-scroll flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                 {STATUS_FILTERS.map((option) => (
                   <button
                     key={option.value}
@@ -284,7 +246,7 @@ export function VerifikasiPendataanView({
                       setPage(1);
                     }}
                     className={cn(
-                      "min-h-[38px] whitespace-nowrap rounded-full px-4 text-xs font-semibold transition",
+                      "min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition sm:min-h-[38px] sm:px-4",
                       statusFilter === option.value
                         ? "bg-[#09198F] text-white"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700",

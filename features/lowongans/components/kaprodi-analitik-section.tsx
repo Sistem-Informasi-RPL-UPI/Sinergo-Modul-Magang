@@ -10,6 +10,7 @@ import {
   GraduationCap,
   Users,
 } from "lucide-react";
+import { KpiStatCard } from "@/components/uis/kpi-stat-card";
 import {
   EmptyStateCard,
   ErrorStateCard,
@@ -204,78 +205,31 @@ export function KaprodiAnalitikSection() {
         />
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#09198F] text-white">
-                <Users
-                  className="h-[22px] w-[22px]"
-                  strokeWidth={1.85}
-                  aria-hidden="true"
-                />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-                  {data.metrics.mahasiswaAktif}
-                </p>
-                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-                  Mahasiswa aktif
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#E0F2FE] text-[#0369A1] dark:bg-sky-950/60 dark:text-sky-300">
-                <Briefcase
-                  className="h-[22px] w-[22px]"
-                  strokeWidth={1.85}
-                  aria-hidden="true"
-                />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-                  {data.metrics.sedangMagang}
-                </p>
-                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-                  Sedang magang
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#FEF3C7] text-[#92400E] dark:bg-amber-950/60 dark:text-amber-300">
-                <GraduationCap
-                  className="h-[22px] w-[22px]"
-                  strokeWidth={1.85}
-                  aria-hidden="true"
-                />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-                  {data.metrics.angkatanAktif}
-                </p>
-                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-                  Angkatan aktif
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EDE9FE] text-[#6D28D9] dark:bg-violet-950/60 dark:text-violet-300">
-                <Building2
-                  className="h-[22px] w-[22px]"
-                  strokeWidth={1.85}
-                  aria-hidden="true"
-                />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-                  {data.metrics.mitraKegiatan}
-                </p>
-                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-                  Mitra kegiatan
-                </p>
-              </div>
-            </div>
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <KpiStatCard
+              value={data.metrics.mahasiswaAktif}
+              label="Mahasiswa aktif"
+              iconClassName="bg-[#09198F] text-white"
+              icon={<Users className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
+            />
+            <KpiStatCard
+              value={data.metrics.sedangMagang}
+              label="Sedang magang"
+              iconClassName="bg-[#E0F2FE] text-[#0369A1] dark:bg-sky-950/60 dark:text-sky-300"
+              icon={<Briefcase className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
+            />
+            <KpiStatCard
+              value={data.metrics.angkatanAktif}
+              label="Angkatan aktif"
+              iconClassName="bg-[#FEF3C7] text-[#92400E] dark:bg-amber-950/60 dark:text-amber-300"
+              icon={<GraduationCap className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
+            />
+            <KpiStatCard
+              value={data.metrics.mitraKegiatan}
+              label="Mitra kegiatan"
+              iconClassName="bg-[#EDE9FE] text-[#6D28D9] dark:bg-violet-950/60 dark:text-violet-300"
+              icon={<Building2 className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
+            />
           </div>
 
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">

@@ -1,11 +1,13 @@
 "use client";
 
+import { KpiStatCard } from "@/components/uis/kpi-stat-card";
 import {
   Award,
   BookOpen,
   Briefcase,
   Building2,
   Calendar,
+  ChevronDown,
   ChevronRight,
   Clock,
   Download,
@@ -60,6 +62,14 @@ export function DosenBimbinganView() {
     mode: Exclude<BuktiModalMode, null>;
   } | null>(null);
   const [previewFile, setPreviewFile] = useState<FilePreviewData | null>(null);
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
+
+  const toggleExpand = (pendataanId: string, currentlyExpanded: boolean) => {
+    setExpandedIds((prev) => ({
+      ...prev,
+      [pendataanId]: !currentlyExpanded,
+    }));
+  };
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -71,6 +81,22 @@ export function DosenBimbinganView() {
   const { data, isLoading, isError, error, refetch } = useDosenBimbinganQuery(
     debouncedSearch || undefined,
   );
+
+  const itemsList = data?.items ?? [];
+  const allExpanded =
+    itemsList.length > 0 &&
+    itemsList.every(
+      (item) => expandedIds[item.pendataanId] ?? itemsList.length === 1,
+    );
+
+  const handleToggleAll = () => {
+    const nextValue = !allExpanded;
+    const nextMap: Record<string, boolean> = {};
+    for (const item of itemsList) {
+      nextMap[item.pendataanId] = nextValue;
+    }
+    setExpandedIds(nextMap);
+  };
 
   const selectedModalItem = activeModal
     ? (data?.items.find(
@@ -144,70 +170,35 @@ export function DosenBimbinganView() {
 
       <section
         aria-label="Ringkasan statistik bimbingan"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
       >
-        <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#0300B7] dark:bg-blue-950/60 dark:text-blue-400">
-            <Users className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
-          </div>
-          <div>
-            <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-              {stats.totalMahasiswa}
-            </p>
-            <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-              Mahasiswa bimbingan
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B45309] dark:bg-amber-950/60 dark:text-amber-400">
-            <Clock className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
-          </div>
-          <div>
-            <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-              {stats.totalLogbookMenunggu}
-            </p>
-            <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-              Logbook menunggu validasi
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D1FAE5] text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-400">
-            <FolderCheck
-              className="h-5 w-5"
-              strokeWidth={1.9}
-              aria-hidden="true"
-            />
-          </div>
-          <div>
-            <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-              {stats.berkasLengkap}
-            </p>
-            <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-              Berkas akhir lengkap
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#0300B7] dark:bg-blue-950/60 dark:text-blue-400">
-            <Award className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
-          </div>
-          <div>
-            <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-              {stats.totalSkDisahkan}
-            </p>
-            <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-              SK disahkan
-            </p>
-          </div>
-        </div>
+        <KpiStatCard
+          value={stats.totalMahasiswa}
+          label="Mahasiswa bimbingan"
+          iconClassName="bg-[#EEF2FF] text-[#0300B7] dark:bg-blue-950/60 dark:text-blue-400"
+          icon={<Users className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />}
+        />
+        <KpiStatCard
+          value={stats.totalLogbookMenunggu}
+          label="Logbook menunggu validasi"
+          iconClassName="bg-[#FEF3C7] text-[#B45309] dark:bg-amber-950/60 dark:text-amber-400"
+          icon={<Clock className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />}
+        />
+        <KpiStatCard
+          value={stats.berkasLengkap}
+          label="Berkas akhir lengkap"
+          iconClassName="bg-[#D1FAE5] text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-400"
+          icon={<FolderCheck className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />}
+        />
+        <KpiStatCard
+          value={stats.totalSkDisahkan}
+          label="SK disahkan"
+          iconClassName="bg-[#EEF2FF] text-[#0300B7] dark:bg-blue-950/60 dark:text-blue-400"
+          icon={<Award className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />}
+        />
       </section>
 
-      <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
+      <section className="rounded-[24px] border border-brand-border/75 bg-white p-4 shadow-card sm:p-6 dark:border-slate-800 dark:bg-slate-900">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h2 className="font-heading text-lg font-medium text-brand-ink dark:text-slate-100">
@@ -219,23 +210,35 @@ export function DosenBimbinganView() {
             </p>
           </div>
 
-          <div className="relative w-full shrink-0 sm:w-80">
-            <label htmlFor="search-bimbingan" className="sr-only">
-              Cari mahasiswa bimbingan
-            </label>
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
-              strokeWidth={2}
-              aria-hidden="true"
-            />
-            <input
-              id="search-bimbingan"
-              type="search"
-              value={searchInput}
-              onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari nama, NIM, instansi, atau posisi..."
-              className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-xs font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
-            />
+          <div className="flex w-full shrink-0 flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+            {itemsList.length > 1 ? (
+              <button
+                type="button"
+                onClick={handleToggleAll}
+                className="inline-flex min-h-[40px] shrink-0 items-center justify-center rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-slate-600 transition hover:border-[#09198F] hover:text-[#09198F] sm:min-h-[44px] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-blue-400 dark:hover:text-blue-400"
+              >
+                {allExpanded ? "Ringkas semua" : "Buka semua"}
+              </button>
+            ) : null}
+
+            <div className="relative w-full shrink-0 sm:w-72 lg:w-80">
+              <label htmlFor="search-bimbingan" className="sr-only">
+                Cari mahasiswa bimbingan
+              </label>
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                strokeWidth={2}
+                aria-hidden="true"
+              />
+              <input
+                id="search-bimbingan"
+                type="search"
+                value={searchInput}
+                onChange={(e) => setSearchInput(e.target.value)}
+                placeholder="Cari nama, NIM, instansi, atau posisi..."
+                className="min-h-[44px] w-full rounded-full border border-slate-200 bg-slate-50 pr-4 pl-10 text-xs font-medium text-slate-800 outline-none transition focus:border-[#09198F] focus:bg-white dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-blue-400 dark:focus:bg-slate-800"
+              />
+            </div>
           </div>
         </div>
 
@@ -258,27 +261,42 @@ export function DosenBimbinganView() {
               description="Mahasiswa yang memilih Anda sebagai Dosen Pembimbing (dan pendataannya sudah diverifikasi) akan muncul di sini."
             />
           ) : (
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
               {data.items.map((item) => {
                 const { logbookSummary, berkasAkhir, rubrikKonversiPdfUrl } =
                   item.buktiPendukung;
                 const berkasCount = berkasAkhir?.wajibTerunggahCount ?? 0;
                 const berkasComplete = berkasCount >= 5;
+                const isExpanded =
+                  expandedIds[item.pendataanId] ?? data.items.length === 1;
 
                 return (
                   <article
                     key={item.pendataanId}
-                    className="rounded-[20px] border border-brand-border/80 bg-white p-5 transition hover:border-[#09198F]/30 hover:shadow-card dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-blue-500/40"
+                    className="rounded-[20px] border border-brand-border/80 bg-white p-4 transition hover:border-[#09198F]/30 hover:shadow-card sm:p-5 dark:border-slate-800 dark:bg-slate-900/70 dark:hover:border-blue-500/40"
                   >
-                    {/* Header Mahasiswa */}
-                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4 dark:border-slate-800">
-                      <div className="flex items-start gap-3.5">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#09198F] text-xs font-bold text-white shadow-xs">
+                    {/* Header Mahasiswa (Accordion Trigger) */}
+                    <div
+                      className={
+                        isExpanded
+                          ? "flex items-start justify-between gap-3 border-b border-slate-100 pb-4 dark:border-slate-800"
+                          : "flex items-start justify-between gap-3"
+                      }
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          toggleExpand(item.pendataanId, isExpanded)
+                        }
+                        aria-expanded={isExpanded}
+                        className="flex min-w-0 flex-1 items-start gap-3 text-left sm:gap-3.5"
+                      >
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#09198F] text-xs font-bold text-white shadow-xs sm:h-11 sm:w-11">
                           {getInitials(item.mahasiswa.nama)}
                         </div>
-                        <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-heading text-base font-semibold text-brand-ink dark:text-slate-100">
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <h3 className="font-heading text-[15px] font-semibold text-brand-ink sm:text-base dark:text-slate-100">
                               {item.mahasiswa.nama}
                             </h3>
                             <StatusBadge
@@ -292,16 +310,47 @@ export function DosenBimbinganView() {
                                 ? "Pembimbing Utama"
                                 : "Dosen Kunjung"}
                             </StatusBadge>
+                            {!isExpanded &&
+                            logbookSummary.menungguValidasi > 0 ? (
+                              <span className="rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#B45309] dark:bg-amber-950/60 dark:text-amber-300">
+                                {logbookSummary.menungguValidasi} logbook
+                                menunggu
+                              </span>
+                            ) : null}
                           </div>
                           <p className="mt-0.5 text-xs text-brand-muted dark:text-slate-400">
                             NIM {item.mahasiswa.nim} · Angkatan{" "}
                             {item.mahasiswa.angkatan} ·{" "}
                             {item.semester.namaSemester}
                           </p>
+                          {!isExpanded ? (
+                            <p className="mt-1 truncate text-xs font-medium text-slate-600 dark:text-slate-300">
+                              {item.pendataan.namaInstansi} ·{" "}
+                              {item.pendataan.posisi}
+                            </p>
+                          ) : null}
                         </div>
-                      </div>
+                      </button>
 
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex shrink-0 items-center gap-2">
+                        {!isExpanded ? (
+                          <div className="hidden items-center gap-1.5 text-[11px] font-semibold md:flex">
+                            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                              Logbook {logbookSummary.tervalidasi}/
+                              {logbookSummary.totalEntri}
+                            </span>
+                            <span
+                              className={
+                                berkasComplete
+                                  ? "rounded-full bg-[#D1FAE5] px-2.5 py-1 text-[#047857] dark:bg-emerald-950/60 dark:text-emerald-300"
+                                  : "rounded-full bg-slate-100 px-2.5 py-1 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+                              }
+                            >
+                              Berkas {berkasCount}/5
+                            </span>
+                          </div>
+                        ) : null}
+
                         {item.pendataan.fileLoaAwalUrl ? (
                           <button
                             type="button"
@@ -313,7 +362,7 @@ export function DosenBimbinganView() {
                                   item.pendataan.fileLoaAwalNama ?? "LOA.pdf",
                               })
                             }
-                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-brand-ink transition hover:border-[#09198F] hover:bg-[#F5F7FF] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                            className="hidden min-h-[40px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-brand-ink transition hover:border-[#09198F] hover:bg-[#F5F7FF] hover:text-[#09198F] sm:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
                           >
                             <FileText
                               className="h-3.5 w-3.5"
@@ -322,10 +371,56 @@ export function DosenBimbinganView() {
                             <span>Lihat LOA</span>
                           </button>
                         ) : null}
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            toggleExpand(item.pendataanId, isExpanded)
+                          }
+                          aria-expanded={isExpanded}
+                          aria-label={
+                            isExpanded
+                              ? `Tutup detail ${item.mahasiswa.nama}`
+                              : `Buka detail ${item.mahasiswa.nama}`
+                          }
+                          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-slate-200/90 bg-slate-50 text-slate-500 transition hover:border-[#09198F]/40 hover:bg-[#F5F7FF] hover:text-[#09198F] sm:h-10 sm:w-10 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-blue-400/50 dark:hover:text-blue-400"
+                        >
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform duration-200 ${
+                              isExpanded ? "rotate-180" : ""
+                            }`}
+                            aria-hidden="true"
+                          />
+                        </button>
                       </div>
                     </div>
 
-                    {/* Ringkasan Tempat & Periode Magang */}
+                    {isExpanded ? (
+                      <>
+                        {item.pendataan.fileLoaAwalUrl ? (
+                          <div className="mt-3 sm:hidden">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setPreviewFile({
+                                  url: item.pendataan.fileLoaAwalUrl!,
+                                  title: `LOA · ${item.mahasiswa.nama}`,
+                                  fileName:
+                                    item.pendataan.fileLoaAwalNama ?? "LOA.pdf",
+                                })
+                              }
+                              className="inline-flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-brand-ink transition hover:border-[#09198F] hover:bg-[#F5F7FF] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                            >
+                              <FileText
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              <span>Lihat LOA</span>
+                            </button>
+                          </div>
+                        ) : null}
+
+                        {/* Ringkasan Tempat & Periode Magang */}
                     <div className="mt-4 grid grid-cols-1 gap-2.5 rounded-2xl bg-brand-soft/70 p-3.5 text-xs sm:grid-cols-2 lg:grid-cols-4 dark:bg-slate-800/50">
                       <div className="flex items-start gap-2">
                         <Building2
@@ -618,6 +713,8 @@ export function DosenBimbinganView() {
                         )}
                       </div>
                     </div>
+                      </>
+                    ) : null}
                   </article>
                 );
               })}

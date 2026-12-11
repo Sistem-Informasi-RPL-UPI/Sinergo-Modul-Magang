@@ -41,9 +41,9 @@ export function AppFooter() {
   }, [isPinnedOpen]);
 
   return (
-    <footer className="mt-auto px-5 pb-5 pt-2 md:px-6 md:pb-6">
-      <div className="flex items-center justify-between gap-3 border-t border-slate-200/75 pt-4 text-[11.5px] leading-relaxed text-slate-400 dark:border-slate-800/80 dark:text-slate-500">
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1.5">
+    <footer className="mt-auto px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] pt-2 md:px-6 md:pb-6">
+      <div className="flex items-center justify-between gap-2.5 border-t border-slate-200/75 pt-3.5 text-[11px] leading-relaxed text-slate-400 sm:gap-3 sm:pt-4 sm:text-[11.5px] dark:border-slate-800/80 dark:text-slate-500">
+        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
           <div className="flex shrink-0 items-center">
             <Image
               src="/assets/images/upi-logo-light.png"
@@ -51,7 +51,7 @@ export function AppFooter() {
               width={150}
               height={32}
               unoptimized
-              className="h-[18px] w-auto object-contain opacity-85 transition-opacity hover:opacity-100 dark:hidden"
+              className="h-[15px] w-auto object-contain opacity-85 transition-opacity hover:opacity-100 sm:h-[18px] dark:hidden"
             />
             <Image
               src="/assets/images/upi-logo-dark.png"
@@ -59,16 +59,21 @@ export function AppFooter() {
               width={150}
               height={32}
               unoptimized
-              className="hidden h-[18px] w-auto object-contain opacity-90 transition-opacity hover:opacity-100 dark:block"
+              className="hidden h-[15px] w-auto object-contain opacity-90 transition-opacity hover:opacity-100 sm:h-[18px] dark:block"
             />
           </div>
           <span
             aria-hidden="true"
-            className="hidden h-3.5 w-px shrink-0 bg-slate-200 sm:block dark:bg-slate-800"
+            className="h-3.5 w-px shrink-0 bg-slate-200 dark:bg-slate-800"
           />
-          <p className="min-w-0">
-            &copy; {new Date().getFullYear()} Prodi Rekayasa Perangkat Lunak
-            &middot; Universitas Pendidikan Indonesia
+          <p className="min-w-0 truncate">
+            <span className="sm:hidden">
+              &copy; {new Date().getFullYear()} Prodi RPL &middot; UPI
+            </span>
+            <span className="hidden sm:inline">
+              &copy; {new Date().getFullYear()} Prodi Rekayasa Perangkat Lunak
+              &middot; Universitas Pendidikan Indonesia
+            </span>
           </p>
         </div>
 

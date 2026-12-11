@@ -8,6 +8,7 @@ import {
   ErrorStateCard,
   LoadingStateCard,
 } from "@/components/uis/page-state";
+import { KpiStatCard } from "@/components/uis/kpi-stat-card";
 import { ResponsiveTableScroll } from "@/components/uis/responsive-table-scroll";
 import { StatusBadge } from "@/components/uis/status-badge";
 import { KelolaRubrikModal } from "@/features/penilaians/components/kelola-rubrik-modal";
@@ -123,29 +124,29 @@ export function DosenPenilaianListView() {
         />
       ) : (
         <>
-          <section className="relative overflow-hidden rounded-[24px] bg-gradient-to-r from-[#09198F] via-[#1728A8] to-[#2335C6] p-6 text-white shadow-card">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-4">
-                <div className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[16px] bg-[#FFCE55] shadow-sm">
+          <section className="relative overflow-hidden rounded-[22px] bg-gradient-to-r from-[#09198F] via-[#1728A8] to-[#2335C6] p-5 text-white shadow-card sm:rounded-[24px] sm:p-6">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="flex min-w-0 items-start gap-3.5 sm:items-center sm:gap-4">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] bg-[#FFCE55] shadow-sm sm:h-[52px] sm:w-[52px] sm:rounded-[16px]">
                   <img
                     src="/assets/icons/penilaian/mk-diampu-book.svg"
                     alt=""
                     width={25}
                     height={25}
-                    className="h-[25px] w-[25px] object-contain"
+                    className="h-5 w-5 object-contain sm:h-[25px] sm:w-[25px]"
                     aria-hidden="true"
                   />
                 </div>
-                <div>
-                  <p className="text-[11px] font-bold tracking-[0.08em] text-white/75 uppercase">
+                <div className="min-w-0 flex-1">
+                  <p className="text-[10.5px] font-bold tracking-[0.08em] text-white/75 uppercase sm:text-[11px]">
                     Mata Kuliah yang Diampu
                   </p>
-                  <h2 className="mt-0.5 text-xl font-extrabold tracking-tight sm:text-2xl">
+                  <h2 className="mt-0.5 text-[15.5px] font-extrabold leading-snug tracking-tight sm:text-xl lg:text-2xl">
                     {mkAktif
                       ? `${mkAktif.kodeMk} · ${mkAktif.namaMk}`
                       : "Belum ada mata kuliah yang diampu"}
                   </h2>
-                  <p className="mt-0.5 text-xs text-white/80">
+                  <p className="mt-1 text-[11.5px] text-white/80 sm:mt-0.5 sm:text-xs">
                     {mkAktif
                       ? `${mkAktif.sks} SKS · Konversi kegiatan MBKM`
                       : "Hubungi Kaprodi atau Admin untuk penetapan mata kuliah pengampu."}
@@ -153,19 +154,19 @@ export function DosenPenilaianListView() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="flex w-full min-w-0 flex-col gap-2.5 sm:flex-row sm:items-center lg:w-auto lg:shrink-0">
                 {mkAktif ? (
                   <button
                     type="button"
                     onClick={() => setRubrikModalMkId(mkAktif.id)}
-                    className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-white px-4 text-xs font-bold text-[#09198F] shadow-xs transition hover:bg-slate-100"
+                    className="inline-flex min-h-[42px] w-full shrink-0 items-center justify-center rounded-full bg-white px-4 text-xs font-bold text-[#09198F] shadow-xs transition hover:bg-slate-100 sm:min-h-[44px] sm:w-auto"
                   >
                     Kelola Rubrik MK
                   </button>
                 ) : null}
 
                 {daftarMkDiampu.length > 1 ? (
-                  <div className="relative">
+                  <div className="relative w-full min-w-0 sm:w-auto sm:max-w-[280px]">
                     <label htmlFor="mk-selector" className="sr-only">
                       Pilih mata kuliah yang diampu
                     </label>
@@ -176,7 +177,7 @@ export function DosenPenilaianListView() {
                         setSelectedMkId(event.target.value || undefined);
                         setPage(1);
                       }}
-                      className="min-h-[44px] appearance-none rounded-xl border border-white/25 bg-white/15 py-2 pr-10 pl-4 text-sm font-semibold text-white backdrop-blur-xs outline-none transition hover:bg-white/20 focus:border-white"
+                      className="min-h-[42px] w-full max-w-full truncate appearance-none rounded-xl border border-white/25 bg-white/15 py-2 pr-9 pl-3.5 text-xs font-semibold text-white backdrop-blur-xs outline-none transition hover:bg-white/20 focus:border-white sm:min-h-[44px] sm:pr-10 sm:pl-4 sm:text-sm"
                     >
                       {daftarMkDiampu.map((mk) => (
                         <option
@@ -201,10 +202,12 @@ export function DosenPenilaianListView() {
 
           <section
             aria-label="Ringkasan statistik penilaian"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+            className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
           >
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] dark:bg-blue-950/60">
+            <KpiStatCard
+              value={stats.pengajuanMahasiswa}
+              label="Pengajuan mahasiswa"
+              icon={
                 <img
                   src="/assets/icons/penilaian/pengajuan-mahasiswa.svg"
                   alt=""
@@ -213,19 +216,12 @@ export function DosenPenilaianListView() {
                   className="h-5 w-5 object-contain dark:brightness-0 dark:invert"
                   aria-hidden="true"
                 />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-                  {stats.pengajuanMahasiswa}
-                </p>
-                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-                  Pengajuan mahasiswa
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] dark:bg-blue-950/60">
+              }
+            />
+            <KpiStatCard
+              value={stats.belumDinilai}
+              label="Belum dinilai"
+              icon={
                 <img
                   src="/assets/icons/penilaian/belum-dinilai.svg"
                   alt=""
@@ -234,19 +230,12 @@ export function DosenPenilaianListView() {
                   className="h-5 w-5 object-contain dark:brightness-0 dark:invert"
                   aria-hidden="true"
                 />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-                  {stats.belumDinilai}
-                </p>
-                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-                  Belum dinilai
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] dark:bg-blue-950/60">
+              }
+            />
+            <KpiStatCard
+              value={stats.drafPenilaian}
+              label="Draf penilaian"
+              icon={
                 <img
                   src="/assets/icons/penilaian/draf-penilaian.svg"
                   alt=""
@@ -255,19 +244,12 @@ export function DosenPenilaianListView() {
                   className="h-5 w-5 object-contain dark:brightness-0 dark:invert"
                   aria-hidden="true"
                 />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-                  {stats.drafPenilaian}
-                </p>
-                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-                  Draf penilaian
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] dark:bg-blue-950/60">
+              }
+            />
+            <KpiStatCard
+              value={stats.nilaiDipublikasikan}
+              label="Nilai dipublikasikan"
+              icon={
                 <img
                   src="/assets/icons/penilaian/nilai-dipublikasikan.svg"
                   alt=""
@@ -276,16 +258,8 @@ export function DosenPenilaianListView() {
                   className="h-5 w-5 object-contain dark:brightness-0 dark:invert"
                   aria-hidden="true"
                 />
-              </div>
-              <div>
-                <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-                  {stats.nilaiDipublikasikan}
-                </p>
-                <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-                  Nilai dipublikasikan
-                </p>
-              </div>
-            </div>
+              }
+            />
           </section>
 
           <section className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
@@ -328,7 +302,7 @@ export function DosenPenilaianListView() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="notif-tabs-scroll flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
                 {STATUS_FILTER_OPTIONS.map((option) => (
                   <button
                     key={option.value}
@@ -338,7 +312,7 @@ export function DosenPenilaianListView() {
                       setPage(1);
                     }}
                     className={cn(
-                      "min-h-[38px] whitespace-nowrap rounded-full px-4 text-xs font-semibold transition",
+                      "min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition sm:min-h-[38px] sm:px-4",
                       statusFilter === option.value
                         ? "bg-[#09198F] text-white"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700",
@@ -417,10 +391,10 @@ export function DosenPenilaianListView() {
                                 {status.label}
                               </StatusBadge>
                             </td>
-                            <td className="px-4 py-4 text-right">
+                            <td className="whitespace-nowrap px-4 py-4 text-right">
                               <Link
                                 href={`/dosen/penilaian/${item.konversiId}`}
-                                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-brand-ink transition hover:border-[#09198F] hover:text-[#09198F] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
+                                className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-white px-4 text-xs font-semibold text-brand-ink transition hover:border-[#09198F] hover:text-[#09198F] sm:min-h-[44px] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:border-blue-400 dark:hover:text-blue-400"
                               >
                                 <span>Lihat detail</span>
                                 <span aria-hidden="true">&gt;</span>

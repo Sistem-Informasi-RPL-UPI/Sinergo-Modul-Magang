@@ -9,6 +9,7 @@ import {
   ErrorStateCard,
   LoadingStateCard,
 } from "@/components/uis/page-state";
+import { KpiStatCard } from "@/components/uis/kpi-stat-card";
 import { ResponsiveTableScroll } from "@/components/uis/responsive-table-scroll";
 import { StatusBadge } from "@/components/uis/status-badge";
 import { PelamarLowonganModal } from "@/features/lowongans/components/pelamar-lowongan-modal";
@@ -128,78 +129,27 @@ export function KelolaLowonganSection({
 
   return (
     <section aria-label="Ringkasan dan Daftar Lowongan" className="space-y-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-            <Briefcase
-              className="h-[22px] w-[22px]"
-              strokeWidth={1.85}
-              aria-hidden="true"
-            />
-          </div>
-          <div>
-            <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-              {stats.lowonganAktif}
-            </p>
-            <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-              Lowongan aktif
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-            <FileText
-              className="h-[22px] w-[22px]"
-              strokeWidth={1.85}
-              aria-hidden="true"
-            />
-          </div>
-          <div>
-            <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-              {stats.drafLowongan}
-            </p>
-            <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-              Draf lowongan
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-            <Users
-              className="h-[22px] w-[22px]"
-              strokeWidth={1.85}
-              aria-hidden="true"
-            />
-          </div>
-          <div>
-            <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-              {stats.totalPelamar}
-            </p>
-            <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-              Total pelamar
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-3.5 rounded-[20px] border border-brand-border/75 bg-white p-4 shadow-card dark:border-slate-800 dark:bg-slate-900">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#09198F] dark:bg-blue-950/60 dark:text-blue-400">
-            <Building2
-              className="h-[22px] w-[22px]"
-              strokeWidth={1.85}
-              aria-hidden="true"
-            />
-          </div>
-          <div>
-            <p className="text-2xl font-extrabold text-brand-ink tabular-nums dark:text-slate-100">
-              {stats.mitraTerhubung}
-            </p>
-            <p className="text-xs font-medium text-brand-muted dark:text-slate-400">
-              Mitra terhubung
-            </p>
-          </div>
-        </div>
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <KpiStatCard
+          value={stats.lowonganAktif}
+          label="Lowongan aktif"
+          icon={<Briefcase className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
+        />
+        <KpiStatCard
+          value={stats.drafLowongan}
+          label="Draf lowongan"
+          icon={<FileText className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
+        />
+        <KpiStatCard
+          value={stats.totalPelamar}
+          label="Total pelamar"
+          icon={<Users className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
+        />
+        <KpiStatCard
+          value={stats.mitraTerhubung}
+          label="Mitra terhubung"
+          icon={<Building2 className="h-[22px] w-[22px]" strokeWidth={1.85} aria-hidden="true" />}
+        />
       </div>
 
       <div className="rounded-[24px] border border-brand-border/75 bg-white p-6 shadow-card dark:border-slate-800 dark:bg-slate-900">
@@ -241,7 +191,7 @@ export function KelolaLowonganSection({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="notif-tabs-scroll flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {STATUS_FILTERS.map((option) => (
               <button
                 key={option.value}
@@ -251,7 +201,7 @@ export function KelolaLowonganSection({
                   setPage(1);
                 }}
                 className={cn(
-                  "min-h-[38px] whitespace-nowrap rounded-full px-4 text-xs font-semibold transition",
+                  "min-h-[36px] shrink-0 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition sm:min-h-[38px] sm:px-4",
                   statusFilter === option.value
                     ? "bg-[#09198F] text-white"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700",
@@ -326,26 +276,26 @@ export function KelolaLowonganSection({
                             </div>
                           </div>
                         </td>
-                        <td className="px-4 py-4">
+                        <td className="whitespace-nowrap px-4 py-4">
                           <StatusBadge tone={isDosen ? "gold" : "neutral"}>
                             {isDosen ? "Tawaran Dosen" : "Mitra Kampus"}
                           </StatusBadge>
                         </td>
-                        <td className="px-4 py-4 text-xs font-medium text-slate-600 dark:text-slate-300">
+                        <td className="whitespace-nowrap px-4 py-4 text-xs font-medium text-slate-600 dark:text-slate-300">
                           {formatDate(
                             item.tanggalPublikasi ?? item.createdAt,
                           )}
                         </td>
-                        <td className="px-4 py-4 text-xs font-semibold text-slate-700 dark:text-slate-200">
+                        <td className="whitespace-nowrap px-4 py-4 text-xs font-semibold text-slate-700 dark:text-slate-200">
                           <button
                             type="button"
                             onClick={() => setPelamarLowonganId(item.id)}
-                            className="inline-flex min-h-[34px] items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-[#09198F] transition hover:border-[#09198F] hover:bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400 dark:hover:border-blue-400 dark:hover:bg-blue-950/60"
+                            className="inline-flex min-h-[34px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-3 text-xs font-semibold text-[#09198F] transition hover:border-[#09198F] hover:bg-[#EEF2FF] dark:border-slate-700 dark:bg-slate-800 dark:text-blue-400 dark:hover:border-blue-400 dark:hover:bg-blue-950/60"
                           >
                             {item.jumlahPelamar} pelamar
                           </button>
                         </td>
-                        <td className="px-4 py-4">
+                        <td className="whitespace-nowrap px-4 py-4">
                           <StatusBadge tone={statusBadge.tone}>
                             {statusBadge.label}
                           </StatusBadge>
