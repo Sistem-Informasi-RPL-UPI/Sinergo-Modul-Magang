@@ -361,18 +361,18 @@ function DosenPenilaianDrawerContent({
   return (
     <ModalPortal>
       <div
-        className="fixed inset-0 z-[55] flex justify-end bg-slate-950/50 backdrop-blur-[2px] transition-opacity dark:bg-slate-950/75"
+        className="fixed inset-0 z-[55] flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-[2px] transition-opacity sm:items-center sm:p-5 dark:bg-slate-950/75"
         role="dialog"
         aria-modal="true"
         aria-labelledby="drawer-penilaian-title"
         onClick={onClose}
       >
         <div
-          className="flex h-[100dvh] w-full max-w-[820px] flex-col bg-[#F8FAFF] shadow-[-16px_0_40px_rgba(15,23,42,0.18)] sm:rounded-l-[28px] dark:bg-slate-950"
+          className="flex max-h-[94dvh] w-full max-w-[860px] flex-col overflow-hidden rounded-t-[24px] bg-[#F8FAFF] shadow-2xl sm:max-h-[90dvh] sm:rounded-[24px] dark:border dark:border-slate-800 dark:bg-slate-950"
           onClick={(event) => event.stopPropagation()}
         >
           {/* Sticky Top Header */}
-          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E1E5F2] bg-white px-4 py-3.5 sm:rounded-tl-[28px] sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
+          <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E1E5F2] bg-white px-4 py-3.5 sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex min-w-0 items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#09198F] text-xs font-bold text-white sm:h-11 sm:w-11 sm:text-sm">
                 {data ? getInitials(data.mahasiswa.nama) : "..."}
@@ -881,7 +881,7 @@ function DosenPenilaianDrawerContent({
 
           {/* Sticky Bottom Footer: Live Grade + Action Buttons */}
           {data ? (
-            <footer className="flex shrink-0 flex-col gap-3 border-t border-[#E1E5F2] bg-white px-4 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:rounded-bl-[28px] sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
+            <footer className="flex shrink-0 flex-col gap-3 border-t border-[#E1E5F2] bg-white px-4 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-start">
                 <div className="flex min-w-0 flex-1 items-center gap-3">
                   <div
