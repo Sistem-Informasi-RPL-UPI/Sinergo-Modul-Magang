@@ -21,7 +21,6 @@ const mahasiswaNavItems: NavMenuItem[] = [
     label: "Logbook Kegiatan",
     href: "/mahasiswa/logbooks",
     icon: "logbook",
-    badgeKey: "logbookPerluPerhatian",
   },
   {
     label: "Berkas Akhir",
