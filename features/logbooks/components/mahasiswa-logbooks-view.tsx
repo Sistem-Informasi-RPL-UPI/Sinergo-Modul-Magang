@@ -123,7 +123,6 @@ export function MahasiswaLogbooksView() {
   const [formActionError, setFormActionError] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [isPeriodDropdownOpen, setIsPeriodDropdownOpen] = useState(false);
-  const [isFormHighlighted, setIsFormHighlighted] = useState(false);
   const [statusFilter, setStatusFilter] = useState<
     "ALL" | StatusValidasiLogbook
   >("ALL");
@@ -530,7 +529,7 @@ export function MahasiswaLogbooksView() {
     }
   };
 
-  const startNewLogbook = (options?: { highlight?: boolean }) => {
+  const startNewLogbook = () => {
     setIsPeriodDropdownOpen(false);
     setEditingLogbookId(null);
     setFormActionError(null);
@@ -540,12 +539,10 @@ export function MahasiswaLogbooksView() {
       tanggal: initial.tanggal,
       mingguKe: initial.mingguKe,
     });
-    setIsFormHighlighted(Boolean(options?.highlight));
   };
 
   const startEditLogbook = (item: LogbookItemDto) => {
     setIsPeriodDropdownOpen(false);
-    setIsFormHighlighted(false);
     setEditingLogbookId(item.id);
     setFormActionError(null);
     reset({
@@ -750,19 +747,6 @@ export function MahasiswaLogbooksView() {
               <FileDown className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Export PDF</span>
             </a>
-            <button
-              type="button"
-              onClick={() => startNewLogbook({ highlight: true })}
-              className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-brand-deep to-brand-royal px-5 py-2.5 text-[13px] font-bold text-white shadow-nav-active transition-opacity hover:opacity-95 sm:w-auto"
-            >
-              <img
-                src="/assets/icons/lowongan/plus.svg"
-                alt=""
-                className="h-4 w-4 object-contain"
-                aria-hidden="true"
-              />
-              <span>Tambah logbook</span>
-            </button>
           </div>
         ) : null}
       </div>
@@ -808,36 +792,9 @@ export function MahasiswaLogbooksView() {
               onSubmit={(event) => {
                 void handleSubmit(onValidSubmit)(event);
               }}
-              onPointerDownCapture={() => {
-                if (isFormHighlighted) {
-                  setIsFormHighlighted(false);
-                }
-              }}
-              onFocusCapture={() => {
-                if (isFormHighlighted) {
-                  setIsFormHighlighted(false);
-                }
-              }}
               noValidate
-              className={cn(
-                "relative flex flex-col rounded-[20px] border bg-white p-4 transition-all duration-300 sm:p-6 lg:sticky lg:top-[106px] lg:h-full lg:min-h-fit lg:max-h-[var(--sticky-max-h)] lg:overflow-y-auto dark:bg-slate-900",
-                isFormHighlighted
-                  ? "border-brand-royal ring-4 ring-brand-royal/15 shadow-[0_12px_32px_rgba(0,0,163,0.14)] dark:border-blue-400 dark:ring-blue-400/20"
-                  : "border-[#E1E5F2]/85 shadow-[0_10px_18px_rgba(32,45,104,0.07)] dark:border-slate-800",
-              )}
+              className="relative flex flex-col rounded-[20px] border border-[#E1E5F2]/85 bg-white p-4 shadow-[0_10px_18px_rgba(32,45,104,0.07)] transition-all duration-300 sm:p-6 lg:sticky lg:top-[106px] lg:h-full lg:min-h-fit lg:max-h-[var(--sticky-max-h)] lg:overflow-y-auto dark:border-slate-800 dark:bg-slate-900"
             >
-              {isFormHighlighted ? (
-                <div
-                  role="status"
-                  className="pointer-events-none absolute -top-3.5 left-6 z-20 inline-flex items-center gap-1.5 rounded-full bg-brand-royal px-3.5 py-1 text-[11.5px] font-bold text-white shadow-md dark:bg-blue-500"
-                >
-                  <span>Isi form Catat Kegiatan di sini</span>
-                  <span
-                    aria-hidden="true"
-                    className="absolute -bottom-1 left-5 h-2.5 w-2.5 rotate-45 bg-brand-royal dark:bg-blue-500"
-                  />
-                </div>
-              ) : null}
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div
