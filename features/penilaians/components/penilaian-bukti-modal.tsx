@@ -43,6 +43,10 @@ export function PenilaianBuktiModal({
   const [activeRevisionId, setActiveRevisionId] = useState<string | null>(null);
   const [catatanRevisi, setCatatanRevisi] = useState("");
   const [previewFile, setPreviewFile] = useState<FilePreviewData | null>(null);
+  const [processingEntry, setProcessingEntry] = useState<{
+    id: string;
+    action: "approve" | "revise";
+  } | null>(null);
   const [feedback, setFeedback] = useState<{
     type: "success" | "error";
     message: string;
@@ -78,7 +82,11 @@ export function PenilaianBuktiModal({
   const { logbookSummary, berkasAkhir } = buktiPendukung;
 
   const handleApproveLogbook = async (logbookId: string) => {
+    if (processingEntry) {
+      return;
+    }
     setFeedback(null);
+    setProcessingEntry({ id: logbookId, action: "approve" });
     try {
       const updated = await validateMutation.mutateAsync({
         id: logbookId,
@@ -87,19 +95,28 @@ export function PenilaianBuktiModal({
       await queryClient.invalidateQueries({ queryKey: penilaianQueryKeys.all });
       setActiveRevisionId(null);
       setCatatanRevisi("");
+      const periodeLabel =
+        updated.jenisCatatan === "REKAP_BULANAN"
+          ? `bulan ke-${updated.mingguKe}`
+          : `minggu ke-${updated.mingguKe}`;
       setFeedback({
         type: "success",
-        message: `Logbook minggu ke-${updated.mingguKe} berhasil divalidasi.`,
+        message: `Logbook ${periodeLabel} berhasil divalidasi.`,
       });
     } catch (err) {
       setFeedback({
         type: "error",
         message: getApiErrorMessage(err, "Gagal memvalidasi catatan logbook."),
       });
+    } finally {
+      setProcessingEntry(null);
     }
   };
 
   const handleSubmitRevision = async (logbookId: string) => {
+    if (processingEntry) {
+      return;
+    }
     setFeedback(null);
     const trimmed = catatanRevisi.trim();
     if (trimmed.length < 5) {
@@ -109,6 +126,7 @@ export function PenilaianBuktiModal({
       });
       return;
     }
+    setProcessingEntry({ id: logbookId, action: "revise" });
     try {
       const updated = await validateMutation.mutateAsync({
         id: logbookId,
@@ -120,9 +138,13 @@ export function PenilaianBuktiModal({
       await queryClient.invalidateQueries({ queryKey: penilaianQueryKeys.all });
       setActiveRevisionId(null);
       setCatatanRevisi("");
+      const periodeLabel =
+        updated.jenisCatatan === "REKAP_BULANAN"
+          ? `bulan ke-${updated.mingguKe}`
+          : `minggu ke-${updated.mingguKe}`;
       setFeedback({
         type: "success",
-        message: `Permintaan revisi untuk minggu ke-${updated.mingguKe} telah dikirim.`,
+        message: `Permintaan revisi untuk ${periodeLabel} telah dikirim.`,
       });
     } catch (err) {
       setFeedback({
@@ -132,6 +154,8 @@ export function PenilaianBuktiModal({
           "Gagal mengirim permintaan revisi logbook.",
         ),
       });
+    } finally {
+      setProcessingEntry(null);
     }
   };
 
@@ -281,6 +305,13 @@ export function PenilaianBuktiModal({
             ) : (
               logbookSummary.items.map((entry) => {
                 const statusInfo = LOGBOOK_STATUS_MAP[entry.statusValidasi];
+                const isAnyProcessing = processingEntry !== null;
+                const isApprovingThis =
+                  processingEntry?.id === entry.id &&
+                  processingEntry.action === "approve";
+                const isRevisingThis =
+                  processingEntry?.id === entry.id &&
+                  processingEntry.action === "revise";
                 return (
                   <div
                     key={entry.id}
@@ -328,21 +359,19 @@ export function PenilaianBuktiModal({
                           {entry.statusValidasi !== "TERVALIDASI" ? (
                             <button
                               type="button"
-                              disabled={validateMutation.isPending}
+                              disabled={isAnyProcessing}
                               onClick={() => {
                                 void handleApproveLogbook(entry.id);
                               }}
                               className="inline-flex min-h-[40px] items-center rounded-full bg-emerald-600 px-3.5 text-xs font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                              {validateMutation.isPending
-                                ? "Memproses..."
-                                : "Validasi"}
+                              {isApprovingThis ? "Memproses..." : "Validasi"}
                             </button>
                           ) : null}
 
                           <button
                             type="button"
-                            disabled={validateMutation.isPending}
+                            disabled={isAnyProcessing}
                             onClick={() => {
                               setFeedback(null);
                               if (activeRevisionId === entry.id) {
@@ -382,13 +411,13 @@ export function PenilaianBuktiModal({
                         <div className="flex justify-end gap-2">
                           <button
                             type="button"
-                            disabled={validateMutation.isPending}
+                            disabled={isAnyProcessing}
                             onClick={() => {
                               void handleSubmitRevision(entry.id);
                             }}
                             className="inline-flex min-h-[40px] items-center rounded-full bg-rose-600 px-4 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-60"
                           >
-                            {validateMutation.isPending
+                            {isRevisingThis
                               ? "Mengirim..."
                               : "Kirim permintaan revisi"}
                           </button>
