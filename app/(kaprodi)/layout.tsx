@@ -23,13 +23,17 @@ export default async function KaprodiLayout({
 }: {
   children: ReactNode;
 }) {
-  await requireRoleSession(["KAPRODI"], "/kaprodi/lowongans");
+  const session = await requireRoleSession(["KAPRODI"], "/kaprodi/lowongans");
 
   return (
     <RoleShell
       role="KAPRODI"
       roleLabel="Kaprodi"
       navItems={kaprodiNavItems}
+      initialUser={{
+        name: session.user.name,
+        nipNim: session.user.nipNim,
+      }}
     >
       {children}
     </RoleShell>

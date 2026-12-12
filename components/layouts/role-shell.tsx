@@ -14,6 +14,10 @@ export interface RoleShellProps {
   role: RoleUserType;
   roleLabel: string;
   navItems: NavMenuItem[];
+  initialUser?: {
+    name?: string | null;
+    nipNim?: string | null;
+  };
   children: ReactNode;
 }
 
@@ -21,9 +25,10 @@ export function RoleShell({
   role,
   roleLabel,
   navItems,
+  initialUser,
   children,
 }: RoleShellProps) {
-  const { data: session, status: sessionStatus } = useSession();
+  const { data: session } = useSession();
   const {
     isMobileSidebarOpen,
     isLogoutDialogOpen,
@@ -34,9 +39,8 @@ export function RoleShell({
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isHeaderScrolled, setIsHeaderScrolled] = useState(false);
 
-  const { data: profile } = useCurrentUserProfileQuery(
-    sessionStatus === "authenticated",
-  );
+  // Server Layout sudah memverifikasi sesi via requireRoleSession sehingga profil dapat langsung dimuat tanpa menunggu /api/auth/session.
+  const { data: profile } = useCurrentUserProfileQuery(true);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -52,6 +56,7 @@ export function RoleShell({
     profile?.dosen?.namaBergelar ??
     profile?.user.nama ??
     session?.user?.name ??
+    initialUser?.name ??
     `Akun ${roleLabel}`;
 
   const resolvedRawIdentity =
@@ -59,6 +64,7 @@ export function RoleShell({
     profile?.dosen?.nip ??
     profile?.user.nipNim ??
     session?.user?.nipNim ??
+    initialUser?.nipNim ??
     "";
 
   const handleGlobalLogout = async () => {

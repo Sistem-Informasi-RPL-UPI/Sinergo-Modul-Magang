@@ -30,16 +30,35 @@ export async function GET() {
     if (user.role === "MAHASISWA" && mahasiswa) {
       const pendataan = await prisma.pendataanMagang.findFirst({
         where: { mahasiswaId: mahasiswa.id },
-        include: {
+        select: {
+          id: true,
+          statusPendataan: true,
+          catatanRevisi: true,
+          namaInstansi: true,
+          verifiedAt: true,
+          updatedAt: true,
           verifiedByUser: { select: { nama: true, role: true } },
           logbooks: {
             where: { statusValidasi: StatusValidasiLogbook.PERLU_REVISI },
+            select: {
+              id: true,
+              jenisCatatan: true,
+              mingguKe: true,
+              catatanPembimbing: true,
+              updatedAt: true,
+            },
             orderBy: { updatedAt: "desc" },
             take: 3,
           },
           konversiMks: {
             where: { statusPenilaian: StatusPenilaianKonversi.DIPUBLIKASIKAN },
-            include: { matakuliah: { select: { kodeMk: true, namaMk: true } } },
+            select: {
+              id: true,
+              nilaiHuruf: true,
+              publishedAt: true,
+              updatedAt: true,
+              matakuliah: { select: { kodeMk: true, namaMk: true } },
+            },
             orderBy: { publishedAt: "desc" },
             take: 3,
           },
@@ -107,11 +126,13 @@ export async function GET() {
           matakuliah: { dosenPengampuId: dosen.id },
           pendataan: { statusPendataan: StatusPendataan.TERVERIFIKASI },
         },
-        include: {
+        select: {
+          id: true,
+          createdAt: true,
           matakuliah: { select: { kodeMk: true, namaMk: true } },
           pendataan: {
-            include: {
-              mahasiswa: { include: { user: { select: { nama: true } } } },
+            select: {
+              mahasiswa: { select: { user: { select: { nama: true } } } },
             },
           },
         },
@@ -135,8 +156,13 @@ export async function GET() {
       const basePath = user.role === "KAPRODI" ? "/kaprodi" : "/admin";
       const pendingPendataans = await prisma.pendataanMagang.findMany({
         where: { statusPendataan: StatusPendataan.MENUNGGU },
-        include: {
-          mahasiswa: { include: { user: { select: { nama: true } } } },
+        select: {
+          id: true,
+          namaInstansi: true,
+          posisi: true,
+          submittedAt: true,
+          createdAt: true,
+          mahasiswa: { select: { user: { select: { nama: true } } } },
         },
         orderBy: { submittedAt: "desc" },
         take: 5,

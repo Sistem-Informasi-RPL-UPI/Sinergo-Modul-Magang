@@ -23,10 +23,18 @@ export default async function AdminLayout({
 }: {
   children: ReactNode;
 }) {
-  await requireRoleSession(["ADMIN"], "/admin/lowongans");
+  const session = await requireRoleSession(["ADMIN"], "/admin/lowongans");
 
   return (
-    <RoleShell role="ADMIN" roleLabel="Admin" navItems={adminNavItems}>
+    <RoleShell
+      role="ADMIN"
+      roleLabel="Admin"
+      navItems={adminNavItems}
+      initialUser={{
+        name: session.user.name,
+        nipNim: session.user.nipNim,
+      }}
+    >
       {children}
     </RoleShell>
   );

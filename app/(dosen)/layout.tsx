@@ -19,13 +19,17 @@ export default async function DosenLayout({
 }: {
   children: ReactNode;
 }) {
-  await requireRoleSession(["DOSEN"], "/dosen/penilaian");
+  const session = await requireRoleSession(["DOSEN"], "/dosen/penilaian");
 
   return (
     <RoleShell
       role="DOSEN"
       roleLabel="Dosen Pengampu"
       navItems={dosenNavItems}
+      initialUser={{
+        name: session.user.name,
+        nipNim: session.user.nipNim,
+      }}
     >
       {children}
     </RoleShell>

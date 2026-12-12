@@ -26,7 +26,7 @@ export function Providers({ children }: ProvidersProps) {
   );
 
   return (
-    <SessionProvider>
+    <SessionProvider refetchOnWindowFocus={false} refetchWhenOffline={false}>
       <QueryClientProvider client={queryClient}>
         <HeroUIProvider navigate={router.push}>{children}</HeroUIProvider>
       </QueryClientProvider>

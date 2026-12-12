@@ -35,7 +35,7 @@ export default async function MahasiswaLayout({
 }: {
   children: ReactNode;
 }) {
-  await requireRoleSession(["MAHASISWA"], "/mahasiswa");
+  const session = await requireRoleSession(["MAHASISWA"], "/mahasiswa");
 
   return (
     <div className="flex h-screen w-full overflow-hidden">
@@ -43,6 +43,10 @@ export default async function MahasiswaLayout({
         role="MAHASISWA"
         roleLabel="Mahasiswa"
         navItems={mahasiswaNavItems}
+        initialUser={{
+          name: session.user.name,
+          nipNim: session.user.nipNim,
+        }}
       >
         {children}
       </RoleShell>

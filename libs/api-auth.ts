@@ -66,19 +66,54 @@ export async function requireApiSession(options?: {
     };
   }
 
+  const includeMahasiswa = session.user.role === "MAHASISWA";
+  const includeDosen =
+    session.user.role === "DOSEN" || session.user.role === "KAPRODI";
+
+  const userSelect = {
+    id: true,
+    ssoSub: true,
+    email: true,
+    nama: true,
+    nipNim: true,
+    role: true,
+    ssoRawRole: true,
+    ...(includeMahasiswa
+      ? {
+          mahasiswa: {
+            select: {
+              id: true,
+              nim: true,
+              prodi: true,
+              angkatan: true,
+              statusAktif: true,
+            },
+          },
+        }
+      : {}),
+    ...(includeDosen
+      ? {
+          dosen: {
+            select: {
+              id: true,
+              nip: true,
+              namaBergelar: true,
+              statusAktif: true,
+            },
+          },
+        }
+      : {}),
+  } as const;
+
   let dbUser = await prisma.user.findUnique({
     where: { ssoSub: session.user.ssoSub },
-    include: {
-      mahasiswa: true,
-      dosen: true,
-    },
+    select: userSelect,
   });
 
   // Sinkronisasi otomatis apabila sesi browser diterbitkan sebelum basis data terhubung atau profil role belum terbentuk.
   const needsRoleProfile =
-    (session.user.role === "MAHASISWA" && !dbUser?.mahasiswa) ||
-    ((session.user.role === "DOSEN" || session.user.role === "KAPRODI") &&
-      !dbUser?.dosen);
+    (includeMahasiswa && !("mahasiswa" in (dbUser ?? {}) && dbUser?.mahasiswa)) ||
+    (includeDosen && !("dosen" in (dbUser ?? {}) && dbUser?.dosen));
 
   if (!dbUser || needsRoleProfile) {
     await upsertSsoUserRecord({
@@ -92,10 +127,7 @@ export async function requireApiSession(options?: {
 
     dbUser = await prisma.user.findUnique({
       where: { ssoSub: session.user.ssoSub },
-      include: {
-        mahasiswa: true,
-        dosen: true,
-      },
+      select: userSelect,
     });
   }
 
@@ -109,6 +141,10 @@ export async function requireApiSession(options?: {
     };
   }
 
+  const mahasiswaProfile =
+    "mahasiswa" in dbUser && dbUser.mahasiswa ? dbUser.mahasiswa : null;
+  const dosenProfile = "dosen" in dbUser && dbUser.dosen ? dbUser.dosen : null;
+
   return {
     ok: true,
     context: {
@@ -121,21 +157,21 @@ export async function requireApiSession(options?: {
         role: dbUser.role,
         ssoRawRole: dbUser.ssoRawRole,
       },
-      mahasiswa: dbUser.mahasiswa
+      mahasiswa: mahasiswaProfile
         ? {
-            id: dbUser.mahasiswa.id,
-            nim: dbUser.mahasiswa.nim,
-            prodi: dbUser.mahasiswa.prodi,
-            angkatan: dbUser.mahasiswa.angkatan,
-            statusAktif: dbUser.mahasiswa.statusAktif,
+            id: mahasiswaProfile.id,
+            nim: mahasiswaProfile.nim,
+            prodi: mahasiswaProfile.prodi,
+            angkatan: mahasiswaProfile.angkatan,
+            statusAktif: mahasiswaProfile.statusAktif,
           }
         : null,
-      dosen: dbUser.dosen
+      dosen: dosenProfile
         ? {
-            id: dbUser.dosen.id,
-            nip: dbUser.dosen.nip,
-            namaBergelar: dbUser.dosen.namaBergelar,
-            statusAktif: dbUser.dosen.statusAktif,
+            id: dosenProfile.id,
+            nip: dosenProfile.nip,
+            namaBergelar: dosenProfile.namaBergelar,
+            statusAktif: dosenProfile.statusAktif,
           }
         : null,
     },

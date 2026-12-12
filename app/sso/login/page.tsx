@@ -27,44 +27,14 @@ function SsoAutoRedirectContent() {
     void signIn("sacibiru", { callbackUrl });
   }, [callbackUrl, errorParam, router]);
 
-  return (
-    <main className="flex min-h-dvh items-center justify-center bg-brand-canvas px-4 dark:bg-slate-950">
-      <div
-        role="status"
-        aria-live="polite"
-        className="flex flex-col items-center gap-3 rounded-2xl border border-transparent bg-white px-6 py-6 text-center shadow-sm sm:px-8 dark:border-slate-800 dark:bg-slate-900"
-      >
-        <div
-          className="h-7 w-7 animate-spin rounded-full border-[3px] border-brand-secondary border-t-brand-primary dark:border-slate-700 dark:border-t-blue-400"
-          aria-hidden="true"
-        />
-        <p className="font-heading text-sm font-semibold text-brand-ink dark:text-slate-100">
-          Mengalihkan ke SSO SACIBIRU...
-        </p>
-      </div>
-    </main>
-  );
+  return <main className="min-h-dvh bg-brand-canvas dark:bg-slate-950" />;
 }
 
 export default function SsoLoginPage() {
   return (
     <Suspense
       fallback={
-        <main className="flex min-h-dvh items-center justify-center bg-brand-canvas px-4 dark:bg-slate-950">
-          <div
-            role="status"
-            aria-live="polite"
-            className="flex flex-col items-center gap-3 rounded-2xl border border-transparent bg-white px-6 py-6 text-center shadow-sm sm:px-8 dark:border-slate-800 dark:bg-slate-900"
-          >
-            <div
-              className="h-7 w-7 animate-spin rounded-full border-[3px] border-brand-secondary border-t-brand-primary dark:border-slate-700 dark:border-t-blue-400"
-              aria-hidden="true"
-            />
-            <p className="font-heading text-sm font-semibold text-brand-ink dark:text-slate-100">
-              Mengalihkan ke SSO SACIBIRU...
-            </p>
-          </div>
-        </main>
+        <main className="min-h-dvh bg-brand-canvas dark:bg-slate-950" />
       }
     >
       <SsoAutoRedirectContent />

@@ -19,10 +19,15 @@ export const masterQueryKeys = {
     ["masters", "matakuliahs", params ?? {}] as const,
 };
 
+const MASTER_STALE_TIME_MS = 10 * 60_000;
+const MASTER_GC_TIME_MS = 30 * 60_000;
+
 export function useMasterSemestersQuery(params?: MasterSemestersQueryInput) {
   return useQuery({
     queryKey: masterQueryKeys.semesters(params),
     queryFn: () => getMasterSemesters(params),
+    staleTime: MASTER_STALE_TIME_MS,
+    gcTime: MASTER_GC_TIME_MS,
   });
 }
 
@@ -30,6 +35,8 @@ export function useMasterDosensQuery(params?: MasterDosensQueryInput) {
   return useQuery({
     queryKey: masterQueryKeys.dosens(params),
     queryFn: () => getMasterDosens(params),
+    staleTime: MASTER_STALE_TIME_MS,
+    gcTime: MASTER_GC_TIME_MS,
   });
 }
 
@@ -39,5 +46,7 @@ export function useMasterMatakuliahsQuery(
   return useQuery({
     queryKey: masterQueryKeys.matakuliahs(params),
     queryFn: () => getMasterMatakuliahs(params),
+    staleTime: MASTER_STALE_TIME_MS,
+    gcTime: MASTER_GC_TIME_MS,
   });
 }
