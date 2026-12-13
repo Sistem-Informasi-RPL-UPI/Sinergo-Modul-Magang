@@ -23,10 +23,6 @@ export interface CustomSelectProps {
   triggerClassName?: string;
 }
 
-/**
- * Custom dropdown konsisten bergaya popover rounded-2xl dengan active highlight & checkmark,
- * dirender melalui Portal agar tidak pernah terpotong oleh `overflow-hidden` pada banner/modal.
- */
 export function CustomSelect({
   id,
   value,

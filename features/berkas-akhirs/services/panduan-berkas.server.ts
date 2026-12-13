@@ -6,6 +6,7 @@ import {
 } from "@/features/berkas-akhirs/schemas/panduan-berkas.schema";
 import type { ApiAuthContext } from "@/libs/api-auth";
 import { prisma } from "@/libs/prisma";
+import { deleteStoredFilesByUrls } from "@/libs/storage";
 import { ApiHttpError } from "@/utils/api-error";
 
 const PANDUAN_CONFIG_KODE = "DEFAULT";
@@ -105,6 +106,14 @@ export async function updatePanduanBerkasConfig(
     input.contohPksDeskripsi?.trim() ||
     DEFAULT_PANDUAN_BERKAS.contohPksDeskripsi;
 
+  const existing = await prisma.panduanBerkasConfig.findUnique({
+    where: { kode: PANDUAN_CONFIG_KODE },
+    select: {
+      pedomanUrl: true,
+      contohPksUrl: true,
+    },
+  });
+
   const saved = await prisma.panduanBerkasConfig.upsert({
     where: { kode: PANDUAN_CONFIG_KODE },
     update: {
@@ -135,6 +144,17 @@ export async function updatePanduanBerkasConfig(
       updatedByUserId: context.user.id,
     },
   });
+
+  const staleUrls: string[] = [];
+  if (existing?.pedomanUrl && existing.pedomanUrl !== nextPedomanUrl) {
+    staleUrls.push(existing.pedomanUrl);
+  }
+  if (existing?.contohPksUrl && existing.contohPksUrl !== nextContohPksUrl) {
+    staleUrls.push(existing.contohPksUrl);
+  }
+  if (staleUrls.length > 0) {
+    await deleteStoredFilesByUrls(staleUrls);
+  }
 
   return {
     judulTranskrip: saved.judulTranskrip,

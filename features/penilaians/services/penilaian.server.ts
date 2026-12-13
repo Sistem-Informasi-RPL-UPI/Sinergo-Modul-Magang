@@ -954,7 +954,6 @@ export async function getHasilKonversiData(
       context.dosen && km.matakuliah.dosenPengampuId === context.dosen.id,
     );
 
-    // Samarkan nilai DRAF dari akun Mahasiswa dan Dosen yang bukan pengampu MK tersebut.
     const canSeeUnpublishedScore = isPublished || isStructuralManager || isOwnCourseDosen;
 
     const rawNilaiAkhir =

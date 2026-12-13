@@ -79,7 +79,6 @@ export async function buildSkUsulanDocxBuffer(
   const nomorText =
     params.nomorUsulan?.trim() || "....../UN40.C1.4.4/KM.07.05/2026";
 
-  // Kelompokkan mahasiswa berdasarkan Dosen Pembimbing UPI agar kolom terakhir bisa di-merge vertikal seperti Nota Dinas resmi
   const sortedStudents = [...params.students].sort((a, b) => {
     const dosenCmp = a.dosenPembimbing.localeCompare(b.dosenPembimbing, "id");
     if (dosenCmp !== 0) {
@@ -230,7 +229,6 @@ export async function buildSkUsulanDocxBuffer(
 
   const doc = new Document({
     sections: [
-      // Section (Landscape): Lampiran Nota Dinas + Tabel Daftar Pembimbing
       {
         properties: {
           page: {

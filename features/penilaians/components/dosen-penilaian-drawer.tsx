@@ -155,7 +155,6 @@ function DosenPenilaianDrawerContent({
     text: string;
   } | null>(null);
 
-  // Tutup dengan tombol Escape (jika sub-modal tidak terbuka)
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
@@ -371,7 +370,6 @@ function DosenPenilaianDrawerContent({
           className="flex max-h-[94dvh] w-full max-w-[860px] flex-col overflow-hidden rounded-t-[24px] bg-[#F8FAFF] shadow-2xl sm:max-h-[90dvh] sm:rounded-[24px] dark:border dark:border-slate-800 dark:bg-slate-950"
           onClick={(event) => event.stopPropagation()}
         >
-          {/* Sticky Top Header */}
           <header className="flex shrink-0 items-center justify-between gap-3 border-b border-[#E1E5F2] bg-white px-4 py-3.5 sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex min-w-0 items-center gap-3">
               <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#09198F] text-xs font-bold text-white sm:h-11 sm:w-11 sm:text-sm">
@@ -449,7 +447,6 @@ function DosenPenilaianDrawerContent({
             </div>
           </header>
 
-          {/* Scrollable Body */}
           <div className="flex-1 overflow-y-auto px-4 py-5 sm:px-6">
             {isLoading ? (
               <LoadingStateCard
@@ -481,7 +478,6 @@ function DosenPenilaianDrawerContent({
                   </div>
                 ) : null}
 
-                {/* 1. Ringkasan Informasi Magang */}
                 <section className="rounded-[20px] border border-[#E1E5F2]/85 bg-white p-4 shadow-2xs sm:p-5 dark:border-slate-800 dark:bg-slate-900">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-xs font-bold tracking-wide text-slate-500 uppercase dark:text-slate-400">
@@ -546,7 +542,6 @@ function DosenPenilaianDrawerContent({
                   </div>
                 </section>
 
-                {/* 2. Bukti Pendukung & Dokumen SK */}
                 <section className="rounded-[20px] border border-[#E1E5F2]/85 bg-white p-4 shadow-2xs sm:p-5 dark:border-slate-800 dark:bg-slate-900">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
@@ -692,7 +687,6 @@ function DosenPenilaianDrawerContent({
                   </div>
                 </section>
 
-                {/* 3. Rubrik Penilaian */}
                 <section className="rounded-[20px] border border-[#E1E5F2]/85 bg-white p-4 shadow-2xs sm:p-5 dark:border-slate-800 dark:bg-slate-900">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
@@ -857,7 +851,6 @@ function DosenPenilaianDrawerContent({
                     })}
                   </div>
 
-                  {/* Catatan Dosen */}
                   <div className="mt-4">
                     <label
                       htmlFor="drawer-catatan-dosen"
@@ -879,7 +872,6 @@ function DosenPenilaianDrawerContent({
             )}
           </div>
 
-          {/* Sticky Bottom Footer: Live Grade + Action Buttons */}
           {data ? (
             <footer className="flex shrink-0 flex-col gap-3 border-t border-[#E1E5F2] bg-white px-4 py-3.5 pb-[calc(0.875rem+env(safe-area-inset-bottom))] sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex min-w-0 items-center justify-between gap-3 sm:justify-start">
@@ -920,7 +912,6 @@ function DosenPenilaianDrawerContent({
                   </div>
                 </div>
 
-                {/* Mobile Prev/Next */}
                 {orderedIds.length > 1 ? (
                   <div className="flex shrink-0 items-center gap-1 sm:hidden">
                     <button

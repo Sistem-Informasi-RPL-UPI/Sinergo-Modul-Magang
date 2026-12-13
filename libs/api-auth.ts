@@ -110,7 +110,6 @@ export async function requireApiSession(options?: {
     select: userSelect,
   });
 
-  // Sinkronisasi otomatis apabila sesi browser diterbitkan sebelum basis data terhubung atau profil role belum terbentuk.
   const needsRoleProfile =
     (includeMahasiswa && !("mahasiswa" in (dbUser ?? {}) && dbUser?.mahasiswa)) ||
     (includeDosen && !("dosen" in (dbUser ?? {}) && dbUser?.dosen));

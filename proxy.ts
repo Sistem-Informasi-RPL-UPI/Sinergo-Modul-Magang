@@ -31,7 +31,6 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
     token && token.error !== "RefreshAccessTokenError",
   );
 
-  // Halaman utama tidak berada di Modul 5; langsung arahkan ke dashboard role atau otomatis ke login SSO SACIBIRU.
   if (pathname === "/") {
     if (hasValidSession && token) {
       return NextResponse.redirect(

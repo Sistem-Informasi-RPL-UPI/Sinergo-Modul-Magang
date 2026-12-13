@@ -116,11 +116,10 @@ export async function buildNilaiKonversiExcelBuffer(
     fgColor: { argb: "FFDEEAF6" },
   };
 
-  // Column indices (mulai dari Kolom A / 1 tanpa whitespace kiri)
-  const noCol = 1; // A
-  const nimCol = 2; // B
-  const nameCol = 3; // C
-  const compStartCol = 4; // D
+  const noCol = 1;
+  const nimCol = 2;
+  const nameCol = 3;
+  const compStartCol = 4;
   const compEndCol = compStartCol + components.length - 1;
   const totalCol = compEndCol + 1;
   const gpCol = totalCol + 1;
@@ -133,7 +132,6 @@ export async function buildNilaiKonversiExcelBuffer(
 
   const prodiName = params.prodi?.trim() || "Rekayasa Perangkat Lunak";
 
-  // Row 1: Title
   wsNa.mergeCells(1, noCol, 1, statusCol);
   const titleCell = wsNa.getCell(1, noCol);
   titleCell.value = "Course Result";
@@ -146,7 +144,6 @@ export async function buildNilaiKonversiExcelBuffer(
   titleCell.alignment = { horizontal: "center", vertical: "middle" };
   wsNa.getRow(1).height = 28;
 
-  // Rows 2-5: Metadata Institusi & Periode (lebar penuh sejajar tabel)
   const metaRows: ReadonlyArray<{ row: number; text: string; bold: boolean }> = [
     { row: 2, text: "Universitas Pendidikan Indonesia", bold: true },
     { row: 3, text: prodiName, bold: true },
@@ -179,10 +176,8 @@ export async function buildNilaiKonversiExcelBuffer(
     }
   }
 
-  // Row 6: Baris pemisah antara blok metadata dan tabel utama
   wsNa.getRow(6).height = 12;
 
-  // Rows 7-9: Table Headers
   const headerTopRow = 7;
   const headerCompRow = 8;
   const headerWeightRow = 9;
@@ -208,7 +203,6 @@ export async function buildNilaiKonversiExcelBuffer(
   wsNa.mergeCells(headerTopRow, statusCol, headerWeightRow, statusCol);
   wsNa.getCell(headerTopRow, statusCol).value = "Status (NF / NS)";
 
-  // Dynamic Rubric Component Headers (Row 7) & Weights (Row 8)
   components.forEach((comp, idx) => {
     const col = compStartCol + idx;
 
@@ -232,7 +226,6 @@ export async function buildNilaiKonversiExcelBuffer(
     weightCell.border = thinBorder;
   });
 
-  // Total Header (Row 7) & Total Weight Formula (Row 8)
   const totalHeaderCell = wsNa.getCell(headerCompRow, totalCol);
   totalHeaderCell.value = "Total";
   totalHeaderCell.fill = greenFill;
@@ -255,7 +248,6 @@ export async function buildNilaiKonversiExcelBuffer(
   totalWeightCell.numFmt = "0";
   totalWeightCell.border = thinBorder;
 
-  // Style static merged header cells & full border on all header cells
   for (const col of [noCol, nimCol, nameCol, gpCol, gradeCol, statusCol]) {
     const topCell = wsNa.getCell(headerTopRow, col);
     topCell.fill = greenFill;
@@ -282,7 +274,6 @@ export async function buildNilaiKonversiExcelBuffer(
     cell.border = thinBorder;
   }
 
-  // Row heights (dinamis untuk Row 7 agar teks komponen tidak terpotong)
   const compColWidth = components.length === 1 ? 18 : 22;
   const charsPerLine = Math.max(12, compColWidth - 3);
   const maxCompLines = components.reduce((max, comp) => {
@@ -294,7 +285,6 @@ export async function buildNilaiKonversiExcelBuffer(
   wsNa.getRow(headerCompRow).height = Math.max(30, maxCompLines * 15 + 10);
   wsNa.getRow(headerWeightRow).height = 22;
 
-  // Student Rows (langsung mulai di Row 9 tanpa baris kosong)
   const firstStudentRow = headerWeightRow + 1;
 
   params.students.forEach((student, idx) => {
@@ -398,7 +388,6 @@ export async function buildNilaiKonversiExcelBuffer(
       ? firstStudentRow + params.students.length - 1
       : headerWeightRow;
 
-  // Footer (Legend + Issue Date + Reviewed by)
   const spacerAfterTableRow = lastStudentRow + 1;
   wsNa.getRow(spacerAfterTableRow).height = 10;
 
@@ -462,7 +451,6 @@ export async function buildNilaiKonversiExcelBuffer(
     indent: 1,
   };
 
-  // Column Widths
   const maxStudentNameLen = params.students.reduce(
     (max, s) => Math.max(max, s.nama.trim().length),
     0,

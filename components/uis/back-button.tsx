@@ -16,9 +16,6 @@ const BASE_CLASSES =
 const ICON_BADGE_CLASSES =
   "flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand-royal transition-colors duration-150 group-hover:bg-brand-royal group-hover:text-white dark:bg-slate-700/80 dark:text-blue-400 dark:group-hover:bg-blue-500 dark:group-hover:text-white";
 
-/**
- * Tombol navigasi kembali yang seragam untuk halaman detail dan langkah wizard.
- */
 export function BackButton({
   label,
   href,

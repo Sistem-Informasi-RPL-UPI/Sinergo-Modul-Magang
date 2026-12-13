@@ -1,4 +1,3 @@
-// Hanya izinkan path internal berawalan "/" tunggal untuk mencegah Open Redirect pada alur return_to SSO.
 export function safeReturnPath(
   candidate: string | null | undefined,
   fallback = "/",

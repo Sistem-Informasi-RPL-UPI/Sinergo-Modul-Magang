@@ -20,7 +20,6 @@ interface GradeThreshold {
   bobotMutu: number;
 }
 
-// Skala resmi konversi nilai akademik UPI (mengikuti standar template Excel UPI).
 export const UPI_GRADE_SCALE: readonly GradeThreshold[] = [
   { minScore: 92, nilaiHuruf: "A", bobotMutu: 4.0 },
   { minScore: 86, nilaiHuruf: "A-", bobotMutu: 3.7 },

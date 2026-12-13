@@ -39,7 +39,6 @@ export function RoleShell({
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const [isHeaderScrolled, setIsHeaderScrolled] = useState(false);
 
-  // Server Layout sudah memverifikasi sesi via requireRoleSession sehingga profil dapat langsung dimuat tanpa menunggu /api/auth/session.
   const { data: profile } = useCurrentUserProfileQuery(true);
 
   useEffect(() => {

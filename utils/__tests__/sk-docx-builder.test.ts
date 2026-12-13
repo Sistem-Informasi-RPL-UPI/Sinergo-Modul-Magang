@@ -38,7 +38,6 @@ describe("buildSkUsulanDocxBuffer (Unit Test · Generator DOCX SK Dosen Pembimbi
 
     expect(Buffer.isBuffer(buffer)).toBe(true);
     expect(buffer.byteLength).toBeGreaterThan(1000);
-    // File .docx adalah arsip OOXML ZIP yang selalu diawali magic bytes 'PK' (0x50 0x4B)
     expect(buffer[0]).toBe(0x50);
     expect(buffer[1]).toBe(0x4b);
   });

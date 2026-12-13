@@ -13,7 +13,6 @@ describe("grade-converter (Unit Test · White-box & BVA)", () => {
         { skor: 70, bobotPersen: 35 },
         { skor: 90, bobotPersen: 25 },
       ]);
-      // 32 + 24.5 + 22.5 = 79.00
       expect(score).toBe(79);
     });
 
@@ -96,7 +95,6 @@ describe("grade-converter (Unit Test · White-box & BVA)", () => {
         { skor: 85, bobotPersen: 35 },
         { skor: 88, bobotPersen: 25 },
       ]);
-      // 36 + 29.75 + 22 = 87.75 -> A- (3.7)
       expect(result).toEqual({
         nilaiDosen: 87.75,
         nilaiAkhir: 87.75,

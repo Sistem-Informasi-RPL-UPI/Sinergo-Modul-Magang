@@ -778,7 +778,6 @@ export function MahasiswaLogbooksView() {
         />
       ) : (
         <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)]">
-          {/* Left Card: Catat Kegiatan */}
           <div className="min-w-0 lg:h-full">
             <form
               ref={stickyFormRef}
@@ -841,7 +840,6 @@ export function MahasiswaLogbooksView() {
               ) : null}
             </div>
 
-            {/* Segmented Toggle Mingguan / Rekap Bulanan */}
             <div
               role="tablist"
               aria-label="Jenis catatan logbook"
@@ -1215,7 +1213,6 @@ export function MahasiswaLogbooksView() {
             </form>
           </div>
 
-          {/* Right Card: Riwayat Kegiatan */}
           <section
             aria-label="Riwayat Kegiatan Logbook"
             className="flex flex-col rounded-[24px] border border-brand-border/75 bg-white p-4 shadow-card sm:p-6 lg:h-full dark:border-slate-800 dark:bg-slate-900"
@@ -1448,7 +1445,6 @@ export function MahasiswaLogbooksView() {
                         rowSurfaceClass,
                       )}
                     >
-                      {/* Tanggal & Periode */}
                       <div className="flex items-center justify-between gap-2 sm:block">
                         <div>
                           <p className="text-[13px] font-extrabold tabular-nums text-brand-ink dark:text-slate-100">
@@ -1470,7 +1466,6 @@ export function MahasiswaLogbooksView() {
                           </div>
                         </div>
 
-                        {/* Mobile Bukti trigger */}
                         <button
                           type="button"
                           onClick={() => setPreviewLogbookId(item.id)}
@@ -1486,7 +1481,6 @@ export function MahasiswaLogbooksView() {
                         </button>
                       </div>
 
-                      {/* Kegiatan, Status & Aksi */}
                       <div className="min-w-0">
                         <p className="line-clamp-2 text-[13.5px] leading-relaxed text-brand-ink dark:text-slate-100">
                           {item.deskripsiKegiatan}
@@ -1583,7 +1577,6 @@ export function MahasiswaLogbooksView() {
                         ) : null}
                       </div>
 
-                      {/* Desktop Bukti Button */}
                       <div className="hidden justify-start sm:flex">
                         <button
                           type="button"

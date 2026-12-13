@@ -24,7 +24,7 @@ interface SkAutomationModalProps {
 interface GroupedRow {
   row: RekapPendataanRowDto;
   no: number;
-  dosenRowSpan: number; // 0 jika baris lanjutan dari dosen yang sama
+  dosenRowSpan: number;
 }
 
 function getRowFilterDate(row: RekapPendataanRowDto): string | null {

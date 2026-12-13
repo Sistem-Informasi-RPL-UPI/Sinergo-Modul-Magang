@@ -136,18 +136,16 @@ function wrapTextLines(text: string, maxChars: number): string[] {
   return lines;
 }
 
-// Merakit dokumen multi-halaman PDF 1.4 standar (A4) secara deterministik tanpa dependensi eksternal.
 export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
-  // Margin A4 (595.28 x 841.89 pt) -> 4:3:3:3 cm (kiri 4cm, atas/kanan/bawah 3cm)
   const PAGE_WIDTH = 595.28;
   const PAGE_HEIGHT = 841.89;
-  const MARGIN_LEFT = 113.39; // 4 cm
-  const MARGIN_TOP = 85.04; // 3 cm
-  const MARGIN_RIGHT = 85.04; // 3 cm
-  const MARGIN_BOTTOM = 85.04; // 3 cm
-  const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_LEFT - MARGIN_RIGHT; // 396.85 pt
-  const TOP_Y = PAGE_HEIGHT - MARGIN_TOP; // 756.85 pt
-  const lineHeight = 18; // Spasi 1.5 untuk font 12pt
+  const MARGIN_LEFT = 113.39;
+  const MARGIN_TOP = 85.04;
+  const MARGIN_RIGHT = 85.04;
+  const MARGIN_BOTTOM = 85.04;
+  const CONTENT_WIDTH = PAGE_WIDTH - MARGIN_LEFT - MARGIN_RIGHT;
+  const TOP_Y = PAGE_HEIGHT - MARGIN_TOP;
+  const lineHeight = 18;
 
   const pages: string[][] = [];
   let currentCommands: string[] = [];
@@ -220,7 +218,6 @@ export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
     );
   };
 
-  // Kolom tabel: x=113.39..510.24 (total lebar 396.85)
   const colNo = { x: MARGIN_LEFT, w: 28 };
   const colPeriode = { x: MARGIN_LEFT + 28, w: 82 };
   const colTanggal = { x: MARGIN_LEFT + 110, w: 70 };
@@ -246,7 +243,6 @@ export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
     cursorY = bottomY;
   };
 
-  // Judul Dokumen (Header 14pt, spasi 1.5)
   drawCenteredText(
     "LOGBOOK KEGIATAN MBKM (WEEKLY / BIWEEKLY)",
     cursorY,
@@ -377,7 +373,6 @@ export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
     });
   }
 
-  // Blok tanda tangan
   if (cursorY < MARGIN_BOTTOM + 126) {
     startNewPage(false);
   }
@@ -405,7 +400,6 @@ export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
 
   pages.push(currentCommands);
 
-  // Tambahkan nomor halaman di footer setiap halaman
   const totalPages = pages.length;
   const footerX = PAGE_WIDTH - MARGIN_RIGHT - 95;
   pages.forEach((cmds, idx) => {
@@ -415,9 +409,6 @@ export function buildLogbookPdfBuffer(data: LogbookPdfDocumentData): Buffer {
     );
   });
 
-  // Rakit struktur objek PDF multi-halaman
-  // 1: Catalog, 2: Pages, 3: Font Times-Roman (F1), 4: Font Times-Bold (F2)
-  // Setiap halaman i: Page obj = 5 + i*2, Content obj = 6 + i*2
   const pageObjIds = pages.map((_, i) => 5 + i * 2);
   const objects: string[] = [
     "1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n",

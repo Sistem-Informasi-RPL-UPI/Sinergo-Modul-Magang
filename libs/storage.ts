@@ -36,7 +36,7 @@ const CATEGORY_RULES: Record<UploadCategoryType, CategoryRule> = {
     label: "Foto Bukti Logbook",
   },
   "berkas-akhir": {
-    maxBytes: 10 * 1024 * 1024,
+    maxBytes: 4 * 1024 * 1024,
     allowedMimes: [
       "application/pdf",
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -45,7 +45,7 @@ const CATEGORY_RULES: Record<UploadCategoryType, CategoryRule> = {
     label: "Dokumen Berkas Akhir",
   },
   "berkas-akhir-video": {
-    maxBytes: 50 * 1024 * 1024,
+    maxBytes: 4 * 1024 * 1024,
     allowedMimes: ["video/mp4"],
     allowedRoles: ["MAHASISWA", "ADMIN", "KAPRODI"],
     label: "Video Rekaman Presentasi",
@@ -69,7 +69,7 @@ const CATEGORY_RULES: Record<UploadCategoryType, CategoryRule> = {
     label: "Dokumen Surat Keputusan (SK) Kampus",
   },
   "panduan-berkas": {
-    maxBytes: 15 * 1024 * 1024,
+    maxBytes: 4 * 1024 * 1024,
     allowedMimes: [
       "application/pdf",
       "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -119,7 +119,6 @@ function isManagedVercelBlobUrl(rawUrl: string): boolean {
   }
 }
 
-// Deteksi tipe berkas asli dari magic bytes biner untuk mencegah penyamaran ekstensi file berbahaya.
 function detectMimeFromSignature(buffer: Buffer): SupportedMimeType | null {
   if (
     buffer.length >= 5 &&
@@ -163,7 +162,6 @@ function detectMimeFromSignature(buffer: Buffer): SupportedMimeType | null {
     return "image/webp";
   }
 
-  // DOCX adalah kontainer OOXML (ZIP) yang memuat [Content_Types].xml atau folder word/.
   if (
     buffer.length >= 30 &&
     buffer[0] === 0x50 &&
@@ -180,7 +178,6 @@ function detectMimeFromSignature(buffer: Buffer): SupportedMimeType | null {
     }
   }
 
-  // MP4 menggunakan ISO Base Media File Format dengan signature 'ftyp' pada offset 4..8.
   if (
     buffer.length >= 12 &&
     buffer.subarray(4, 8).toString("ascii") === "ftyp"
@@ -342,7 +339,6 @@ export async function saveGeneratedFileBuffer(params: {
   };
 }
 
-// Hapus berkas lama secara best-effort (Vercel Blob maupun sisa stored_files MySQL) agar storage dan DB tetap bersih.
 export async function deleteStoredFileByUrl(
   rawUrl: string | null | undefined,
 ): Promise<void> {

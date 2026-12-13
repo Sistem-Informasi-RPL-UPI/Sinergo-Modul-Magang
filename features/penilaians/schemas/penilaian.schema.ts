@@ -90,7 +90,6 @@ const optionalScoreSchema = z.coerce
   .optional()
   .nullable();
 
-/** Skema validasi skor per komponen rubrik mata kuliah. */
 export const nilaiRubrikItemSchema = z.object({
   komponenRubrikId: z.string().uuid("ID komponen rubrik tidak valid."),
   skor: z.coerce
@@ -101,7 +100,6 @@ export const nilaiRubrikItemSchema = z.object({
     .max(100, "Skor rubrik maksimal 100."),
 });
 
-/** Skema validasi penilaian konversi mata kuliah oleh dosen pengampu. */
 export const penilaianKonversiSchema = z
   .object({
     pendataanId: z.string().uuid("ID pendataan magang tidak valid."),

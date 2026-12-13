@@ -467,9 +467,7 @@ export function DosenPenilaianListView({
                   ))}
                 </div>
 
-                {/* Filter Angkatan & Rentang Waktu Periode Magang */}
                 <div className="flex flex-wrap items-center gap-2">
-                  {/* Filter Angkatan + Responsive Tooltip */}
                   <div
                     className="group relative flex w-full items-center gap-1 sm:w-auto"
                     onMouseLeave={() =>
@@ -532,7 +530,6 @@ export function DosenPenilaianListView({
                     </div>
                   </div>
 
-                  {/* Filter Rentang Periode Magang + Responsive Tooltip */}
                   <div
                     className="group relative flex w-full items-center gap-1 sm:w-auto"
                     onMouseLeave={() =>
@@ -633,7 +630,6 @@ export function DosenPenilaianListView({
               </div>
             ) : (
               <>
-                {/* Mobile Card List (< md) */}
                 <div className="mt-4 space-y-3 md:hidden">
                   {items.map((item) => {
                     const kesesuaian =
@@ -707,7 +703,6 @@ export function DosenPenilaianListView({
                   })}
                 </div>
 
-                {/* Desktop & Tablet Table (>= md) */}
                 <ResponsiveTableScroll className="mt-5 hidden md:block">
                   <table className="w-full min-w-[720px] border-collapse text-left">
                     <thead>

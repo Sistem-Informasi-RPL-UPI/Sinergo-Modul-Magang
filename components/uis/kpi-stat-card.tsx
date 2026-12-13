@@ -8,12 +8,6 @@ export interface KpiStatCardProps {
   iconClassName?: string;
 }
 
-/**
- * Kartu metrik KPI adaptif:
- * - Mobile (< sm): 2 baris ultra-compact (angka di kiri + ikon 32px di pojok kanan atas, label lebar penuh di bawah)
- *   sehingga tidak ada ruang kosong di kanan atas dan hemat tinggi vertikal.
- * - Desktop (sm+): 1 baris horizontal standar (ikon kiri + angka & label kanan).
- */
 export function KpiStatCard({
   value,
   label,

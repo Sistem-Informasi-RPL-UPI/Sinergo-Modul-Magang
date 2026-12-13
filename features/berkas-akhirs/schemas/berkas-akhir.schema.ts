@@ -139,7 +139,6 @@ const REQUIRED_DOC_FIELDS = [
   { key: "presentasiUrl", label: "Rekaman Presentasi (Tautan)" },
 ] as const;
 
-/** Skema validasi pengumpulan berkas akhir (6 dokumen wajib + 1 sertifikat opsional). */
 export const berkasAkhirSchema = z
   .object({
     pendataanId: z.string().uuid("ID pendataan magang tidak valid."),

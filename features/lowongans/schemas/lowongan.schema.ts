@@ -250,7 +250,6 @@ export const SUMBER_LOWONGAN = ["MITRA_KAMPUS", "BINAAN_DOSEN"] as const;
 
 export const STATUS_LOWONGAN = ["DRAF", "AKTIF", "TUTUP"] as const;
 
-/** Skema validasi input pembuatan atau pembaruan lowongan magang. */
 export const lowonganMagangSchema = z.object({
   dosenPjId: z
     .string()

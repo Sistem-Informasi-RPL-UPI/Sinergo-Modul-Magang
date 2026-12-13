@@ -46,13 +46,11 @@ const ssoClientSecret = process.env.SSO_CLIENT_SECRET ?? "";
 const ssoRedirectUri =
   process.env.SSO_REDIRECT_URI ?? `${resolveAppBaseUrl()}/api/auth/callback/sacibiru`;
 
-// Cache JWKS selama 5 menit sesuai spesifikasi SSO SACIBIRU dan otomatis muat ulang saat bertemu kid baru.
 const jwks = createRemoteJWKSet(new URL("/api/sso/jwks", ssoUrl), {
   cacheMaxAge: 300_000,
   cooldownDuration: 30_000,
 });
 
-// Single-flight lock per sso_sub agar tab paralel tidak memakai refresh_token lama dua kali dan membatalkan rantai sesi.
 const refreshInFlight = new Map<string, Promise<JWT>>();
 
 function deriveEncryptionKey(): Buffer {
@@ -467,7 +465,6 @@ export const authOptions: NextAuthOptions = {
       try {
         const parsed = new URL(url);
         const ssoOrigin = new URL(ssoUrl).origin;
-        // Izinkan pengalihan keluar khusus ke rute logout resmi SSO SACIBIRU agar sesi pusat ikut terhapus.
         if (
           parsed.origin === ssoOrigin &&
           (parsed.pathname === "/logout" || parsed.pathname === "/api/sso/logout")
@@ -489,7 +486,6 @@ export function getAuthSession() {
   return getServerSession(authOptions);
 }
 
-// Guard sisi Server Component agar tidak ada halaman role yang dapat di-render statis atau diakses tanpa sesi SSO sah.
 export async function requireRoleSession(
   allowedRoles: RoleUserType[],
   targetPath: string,

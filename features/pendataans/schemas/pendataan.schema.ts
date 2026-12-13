@@ -219,7 +219,6 @@ export const MODE_KEGIATAN = [
   "FLEKSIBEL",
 ] as const;
 
-/** Skema validasi input pengajuan pendataan magang/MBKM mahasiswa. */
 export const pendataanMagangSchema = z
   .object({
     semesterId: z.string().uuid("ID periode semester tidak valid."),

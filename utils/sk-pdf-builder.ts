@@ -123,7 +123,6 @@ function wrapTextLines(text: string, maxChars: number): string[] {
   return lines;
 }
 
-// Merakit dokumen biner PDF 1.4 standar (A4) secara deterministik tanpa ketergantungan pustaka eksternal agar selalu stabil di Vercel Serverless.
 export function buildOfficialSkPdfBuffer(data: SkPdfDocumentData): Buffer {
   const { heading, perihal } = getSkDocumentTitle(data.jenisSk);
   const isApproved = data.statusPengesahan === StatusPengesahanSk.DISAHKAN;

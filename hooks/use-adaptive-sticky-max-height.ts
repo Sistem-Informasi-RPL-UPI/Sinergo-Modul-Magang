@@ -2,11 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/**
- * Menghitung maxHeight dinamis untuk sticky side card di desktop (`lg+`)
- * agar bagian bawah card selalu menjaga jarak rapi (~32px) dari tepi bawah
- * layar baik saat awal dibuka maupun ketika sedang di-scroll.
- */
 export function useAdaptiveStickyMaxHeight<T extends HTMLElement>(
   bottomGapPx = 32,
   stickyTopPx = 106,

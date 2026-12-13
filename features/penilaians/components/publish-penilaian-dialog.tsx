@@ -117,7 +117,6 @@ function PublishPenilaianDialogContent({
             </button>
           </div>
 
-          {/* Ringkasan Nilai Akhir */}
           <div className="mt-4 flex items-center justify-between rounded-2xl border border-[#E1E5F2] bg-[#F8FAFF] px-4 py-3 dark:border-slate-800 dark:bg-slate-800/60">
             <div>
               <p className="text-[11px] font-semibold uppercase tracking-wide text-[#71809B] dark:text-slate-400">
@@ -135,7 +134,6 @@ function PublishPenilaianDialogContent({
             </span>
           </div>
 
-          {/* Crosscheck Kelengkapan */}
           <div className="mt-4 space-y-2">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Crosscheck Kelengkapan

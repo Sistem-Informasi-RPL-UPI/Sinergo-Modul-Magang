@@ -26,7 +26,7 @@ describe("logbook-period utilities", () => {
     });
 
     const crossYear = getInternshipPeriodMetrics("2026-11-15", "2027-02-10");
-    expect(crossYear.totalMonths).toBe(4); // Nov, Des, Jan, Feb
+    expect(crossYear.totalMonths).toBe(4);
     expect(crossYear.totalWeeks).toBe(13);
   });
 

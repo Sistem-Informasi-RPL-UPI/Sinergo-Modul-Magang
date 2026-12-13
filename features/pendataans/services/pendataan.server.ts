@@ -459,7 +459,6 @@ export async function saveOrSubmitMahasiswaPendataan(
       });
     }
 
-    // Isi otomatis Slot 01 Letter of Acceptance pada Berkas Akhir apabila berkas LOA awal berformat PDF.
     if (mode === "SUBMIT" && isPdfFileUrl(input.fileLoaAwalUrl)) {
       const existingBerkas = await tx.berkasAkhir.findUnique({
         where: { pendataanId: pendataan.id },

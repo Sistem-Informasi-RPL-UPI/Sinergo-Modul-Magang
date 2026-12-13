@@ -40,7 +40,6 @@ const PROGRAM_MBKM_ORDER: ReadonlyArray<{
   { jenisProgram: JenisProgramMbkm.RISET, labelProgram: "Riset / Penelitian MBKM" },
 ];
 
-// Bandingkan batas tanggal menggunakan akhir hari zona waktu WIB (UTC+7) agar tanggal jatuh tempo tetap berlaku penuh sepanjang hari tersebut.
 function isDeadlinePassedWib(batasTanggal: Date | null): boolean {
   if (!batasTanggal) {
     return false;

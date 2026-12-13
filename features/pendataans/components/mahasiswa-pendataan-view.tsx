@@ -507,7 +507,6 @@ export function MahasiswaPendataanView() {
                 </div>
               ) : null}
 
-              {/* STEP 1: DATA INSTANSI */}
               {currentStep === 1 ? (
                 <div className="space-y-5 lg:flex lg:flex-1 lg:flex-col">
                   <div className="flex items-center gap-3.5">
@@ -659,7 +658,6 @@ export function MahasiswaPendataanView() {
                 </div>
               ) : null}
 
-              {/* STEP 2: PROGRAM & PERIODE */}
               {currentStep === 2 ? (
                 <div className="space-y-6 lg:flex lg:flex-1 lg:flex-col">
                   <div className="flex items-center gap-3.5">
@@ -758,7 +756,6 @@ export function MahasiswaPendataanView() {
                     </div>
                   </div>
 
-                  {/* Upload LOA */}
                   <div className="rounded-[15px] border border-[#E7EBF6] bg-white p-4 sm:p-5 dark:border-slate-700 dark:bg-slate-800/50">
                     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5">
@@ -982,7 +979,6 @@ export function MahasiswaPendataanView() {
                 </div>
               ) : null}
 
-              {/* STEP 3: KONVERSI MATA KULIAH */}
               {currentStep === 3 ? (
                 <div className="space-y-5 lg:flex lg:flex-1 lg:flex-col">
                   <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1125,7 +1121,6 @@ export function MahasiswaPendataanView() {
                 </div>
               ) : null}
 
-              {/* STEP 4: KONFIRMASI PENDATAAN */}
               {currentStep === 4 ? (
                 <div className="space-y-5 lg:flex lg:flex-1 lg:flex-col">
                   <div className="flex items-center gap-3.5">

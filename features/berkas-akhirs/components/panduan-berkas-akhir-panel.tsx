@@ -117,13 +117,11 @@ export function PanduanBerkasAkhirPanel({
 
       {isExpanded ? (
         <div className="mt-5 space-y-5 border-t border-[#EAEEF8] pt-5 dark:border-slate-800">
-          {/* Lampiran Dokumen Resmi */}
           <div>
             <p className="text-[11px] font-bold uppercase tracking-wider text-[#71809B] dark:text-slate-400">
               Lampiran Dokumen &amp; Template Resmi
             </p>
             <div className="mt-2.5 grid grid-cols-1 gap-4 md:grid-cols-2">
-              {/* Kartu 1: Dokumen Pedoman */}
               {(() => {
                 const isPedomanPdf = isPdfDocument(
                   panduan.pedomanUrl,
@@ -245,7 +243,6 @@ export function PanduanBerkasAkhirPanel({
                 );
               })()}
 
-              {/* Kartu 2: Contoh Template PKS / MoU (DOCX atau PDF) */}
               {(() => {
                 const isContohPksPdf = isPdfDocument(
                   panduan.contohPksUrl,
@@ -397,7 +394,6 @@ export function PanduanBerkasAkhirPanel({
             </div>
           </div>
 
-          {/* Catatan Ketentuan */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="rounded-2xl border border-[#EAEEF8] bg-white p-4 dark:border-slate-800 dark:bg-slate-900/60">
               <h3 className="text-[13px] font-bold text-[#14213D] dark:text-slate-100">

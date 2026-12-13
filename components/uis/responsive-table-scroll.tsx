@@ -10,11 +10,6 @@ export interface ResponsiveTableScrollProps {
   hintText?: string;
 }
 
-/**
- * Wrapper tabel responsif yang otomatis menampilkan petunjuk geser (micro-hint)
- * dan bayangan fade dinamis di tepi kiri/kanan hanya ketika konten tabel
- * meluber secara horizontal.
- */
 export function ResponsiveTableScroll({
   children,
   className,

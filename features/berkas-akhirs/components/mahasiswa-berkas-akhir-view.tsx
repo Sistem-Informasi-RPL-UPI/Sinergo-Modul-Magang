@@ -25,7 +25,7 @@ import { getApiErrorMessage } from "@/libs/axios";
 import type { UploadCategoryType } from "@/types";
 import { cn } from "@/utils/cn";
 
-const MAX_DOC_BYTES = 10 * 1024 * 1024;
+const MAX_DOC_BYTES = 4 * 1024 * 1024;
 
 type SlotDraftField =
   | "loaUrl"
@@ -111,7 +111,7 @@ export function MahasiswaBerkasAkhirView() {
       if (file.size > MAX_DOC_BYTES) {
         setFeedback({
           tone: "error",
-          text: "Ukuran berkas Draft PKS maksimal 10 MB.",
+          text: "Ukuran berkas Draft PKS maksimal 4 MB.",
         });
         return;
       }
@@ -128,7 +128,7 @@ export function MahasiswaBerkasAkhirView() {
       if (file.size > MAX_DOC_BYTES) {
         setFeedback({
           tone: "error",
-          text: "Ukuran berkas maksimal 10 MB per dokumen.",
+          text: "Ukuran berkas maksimal 4 MB per dokumen.",
         });
         return;
       }
@@ -294,7 +294,7 @@ export function MahasiswaBerkasAkhirView() {
             One-Stop Submission (6 Berkas Wajib + 1 Opsional)
           </h2>
           <p className="mt-0.5 text-xs text-[#71809B] dark:text-slate-400">
-            Ikuti format subject file pada tiap kartu: PDF (maks. 10 MB),
+            Ikuti format subject file pada tiap kartu: PDF (maks. 4 MB),
             DOCX/PDF untuk Draft PKS, serta tautan video (Google Drive, YouTube,
             dll.) untuk rekaman presentasi.
           </p>

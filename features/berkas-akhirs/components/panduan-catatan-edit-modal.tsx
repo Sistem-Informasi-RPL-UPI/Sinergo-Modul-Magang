@@ -12,7 +12,7 @@ import {
 import { useUploadFileMutation } from "@/features/uploads/hooks/use-upload-file";
 import { getApiErrorMessage } from "@/libs/axios";
 
-const MAX_PANDUAN_BYTES = 15 * 1024 * 1024;
+const MAX_PANDUAN_BYTES = 4 * 1024 * 1024;
 
 interface PanduanCatatanEditModalProps {
   isOpen: boolean;
@@ -98,7 +98,7 @@ export function PanduanCatatanEditModal({
       return;
     }
     if (file.size > MAX_PANDUAN_BYTES) {
-      setErrorMsg("Ukuran file panduan maksimal 15 MB.");
+      setErrorMsg("Ukuran file panduan maksimal 4 MB.");
       return;
     }
 
@@ -224,11 +224,10 @@ export function PanduanCatatanEditModal({
               </div>
             ) : null}
 
-            {/* Lampiran 2 File Panduan Resmi */}
             <div className="space-y-3 rounded-2xl border border-[#EAEEF8] bg-[#F8FAFF]/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
               <div>
                 <h3 className="text-xs font-bold text-[#14213D] dark:text-slate-100">
-                  Lampiran 2 Dokumen Panduan (PDF / DOCX, maks. 15 MB)
+                  Lampiran 2 Dokumen Panduan (PDF / DOCX, maks. 4 MB)
                 </h3>
                 <p className="mt-0.5 text-[11px] text-[#71809B] dark:text-slate-400">
                   Unggah file baru untuk mengganti dokumen pedoman atau contoh
@@ -237,7 +236,6 @@ export function PanduanCatatanEditModal({
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                {/* Dokumen 1: Pedoman */}
                 <div className="space-y-2.5 rounded-xl border border-[#EAEEF8] bg-white p-3.5 dark:border-slate-700/80 dark:bg-slate-900">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#14213D] dark:text-slate-100">
@@ -321,7 +319,6 @@ export function PanduanCatatanEditModal({
                   </div>
                 </div>
 
-                {/* Dokumen 2: Contoh PKS */}
                 <div className="space-y-2.5 rounded-xl border border-[#EAEEF8] bg-white p-3.5 dark:border-slate-700/80 dark:bg-slate-900">
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#14213D] dark:text-slate-100">
@@ -407,7 +404,6 @@ export function PanduanCatatanEditModal({
               </div>
             </div>
 
-            {/* Kartu 1: Transkrip Nilai */}
             <div className="space-y-3 rounded-2xl border border-[#EAEEF8] bg-[#F8FAFF]/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
               <div>
                 <label
@@ -475,7 +471,6 @@ export function PanduanCatatanEditModal({
               </div>
             </div>
 
-            {/* Kartu 2: PKS */}
             <div className="space-y-3 rounded-2xl border border-[#EAEEF8] bg-[#F8FAFF]/60 p-4 dark:border-slate-800 dark:bg-slate-800/40">
               <div>
                 <label

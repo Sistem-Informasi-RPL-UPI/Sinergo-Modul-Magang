@@ -50,7 +50,6 @@ export const prismaMock = {
   $disconnect: vi.fn(),
 };
 
-/** Mengembalikan semua fungsi mock Prisma ke state awal di antara test case. */
 export function resetPrismaMock(): void {
   for (const entry of Object.values(prismaMock)) {
     if (typeof entry === "function") {

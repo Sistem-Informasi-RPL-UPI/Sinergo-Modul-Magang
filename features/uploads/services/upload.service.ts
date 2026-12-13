@@ -14,7 +14,6 @@ export async function uploadProtectedFile(input: {
     "/uploads",
     formData,
     {
-      // Kosongkan default application/json agar browser menyertakan boundary multipart secara otomatis.
       headers: {
         "Content-Type": undefined,
       },

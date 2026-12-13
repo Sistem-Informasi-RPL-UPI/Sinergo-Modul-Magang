@@ -314,7 +314,6 @@ async function upsertSeedDosen(input: {
 async function main(): Promise<void> {
   const now = new Date();
 
-  // 1. Bersihkan HANYA data transaksi testing mahasiswa (tanpa menghapus lowongan, logo instansi, & poster lowongan).
   await prisma.nilaiRubrikMahasiswa.deleteMany();
   await prisma.konversiMataKuliah.deleteMany();
   await prisma.berkasAkhir.deleteMany();
@@ -327,7 +326,6 @@ async function main(): Promise<void> {
     },
   });
 
-  // 2. Sinkronkan hanya akun-akun resmi sesuai SSO.
   const dosenByKey = new Map<string, { id: string }>();
 
   for (const acc of SSO_ACCOUNTS) {
@@ -381,7 +379,6 @@ async function main(): Promise<void> {
     }
   }
 
-  // 3. Seed periode semester master (1 aktif untuk form pendataan).
   await prisma.periodeSemester.upsert({
     where: { kodeSemester: "20252" },
     update: {
@@ -420,7 +417,6 @@ async function main(): Promise<void> {
     },
   });
 
-  // 4. Hapus mata kuliah lama yang tidak ada di daftar 16 MK resmi, lalu upsert 16 MK baru + rubrik default (100%).
   const validKodeMks = MATAKULIAH_SPECS.map((m) => m.kodeMk);
   await prisma.mataKuliah.deleteMany({
     where: {
@@ -466,7 +462,6 @@ async function main(): Promise<void> {
     });
   }
 
-  // 5. Hapus akun dummy lama yang tidak ada di SSO (bila ada).
   const validEmails = SSO_ACCOUNTS.map((a) => a.email);
   const staleUsers = await prisma.user.findMany({
     where: { email: { notIn: validEmails } },

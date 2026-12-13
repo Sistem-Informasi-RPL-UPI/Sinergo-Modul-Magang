@@ -126,7 +126,6 @@ export const STATUS_VALIDASI_LOGBOOK = [
   "PERLU_REVISI",
 ] as const;
 
-/** Skema validasi input pencatatan logbook kegiatan magang mahasiswa. */
 export const logbookSchema = z.object({
   pendataanId: z.string().uuid("ID pendataan magang tidak valid."),
   jenisCatatan: z
@@ -160,7 +159,6 @@ export const logbookSchema = z.object({
     .max(150, "Nama file bukti maksimal 150 karakter."),
 });
 
-/** Skema validasi keputusan dosen pembimbing terhadap catatan logbook. */
 export const validasiLogbookSchema = z
   .object({
     statusValidasi: z.enum(["TERVALIDASI", "PERLU_REVISI"], {

@@ -154,7 +154,6 @@ export function BerkasSlotCard({
         />
       ) : null}
 
-      {/* Baris atas: ikon, badge format/opsional, dan nomor slot */}
       <div className="flex items-start justify-between gap-3">
         <div
           aria-hidden="true"
@@ -212,7 +211,6 @@ export function BerkasSlotCard({
         </div>
       </div>
 
-      {/* Konten tengah: rata atas agar semua kartu sejajar rapi */}
       <div className="mt-4 flex-1 space-y-2">
         <h3 className="font-heading text-[15px] font-semibold leading-snug text-[#14213D] dark:text-slate-100">
           {slot.label}
@@ -290,7 +288,6 @@ export function BerkasSlotCard({
         )}
       </div>
 
-      {/* Aksi khusus slot Logbook */}
       {isLogbookSlot ? (
         <div className="mt-3 grid grid-cols-2 gap-2 pt-1 sm:flex sm:flex-wrap sm:items-center">
           {isEditable && onSyncLogbook ? (
@@ -326,7 +323,6 @@ export function BerkasSlotCard({
         </div>
       ) : null}
 
-      {/* Footer: selalu rata bawah */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#F0F3FA] pt-3 dark:border-slate-800">
         {isUploaded ? (
           <>

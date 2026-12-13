@@ -705,7 +705,6 @@ export async function updateMahasiswaLogbook(
       ...(input.namaFileBukti !== undefined
         ? { namaFileBukti: input.namaFileBukti }
         : {}),
-      // Kembalikan ke antrean pemeriksaan pembimbing saat mahasiswa memperbaiki catatan yang perlu revisi.
       statusValidasi: StatusValidasiLogbook.MENUNGGU_VALIDASI,
       validatedAt: null,
     },
