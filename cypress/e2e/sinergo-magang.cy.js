@@ -1,11 +1,24 @@
 /* global describe, it, cy, expect, Cypress */
 
 function setSessionCookie(rawCookie) {
-  const isHttps = (Cypress.config("baseUrl") || "").startsWith("https://");
+  const baseUrl = Cypress.config("baseUrl") || "http://localhost:3000";
+  const parsedUrl = new URL(baseUrl);
+  const isHttps = parsedUrl.protocol === "https:";
   const cookieName = isHttps
     ? "__Secure-next-auth.session-token"
     : "next-auth.session-token";
-  cy.setCookie(cookieName, rawCookie);
+  const tokenValue = String(rawCookie)
+    .trim()
+    .replace(/^(__Secure-)?next-auth\.session-token=/i, "");
+
+  cy.clearCookies();
+  cy.setCookie(cookieName, tokenValue, {
+    domain: parsedUrl.hostname,
+    path: "/",
+    secure: isHttps,
+    httpOnly: true,
+    sameSite: "lax",
+  });
 }
 
 describe("Sinergo Modul Magang - System & UI Automation (Cypress)", () => {
