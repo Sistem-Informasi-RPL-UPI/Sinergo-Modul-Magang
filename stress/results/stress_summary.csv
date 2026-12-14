@@ -1,0 +1,33 @@
+ID TC,Role,Endpoint / Skenario,Jumlah VU,Total Request,Expected HTTP,Actual p50 (ms),Actual p95 (ms),Actual Max (ms),Throughput (req/s),Error Rate (%),Status
+ST-01,Umum,1. Health Check & Koneksi DB Aiven (GET /api/health),1,20,200 OK,34.84,55.15,62.43,22.68,0.0,PASS
+ST-02,Umum,1. Health Check & Koneksi DB Aiven (GET /api/health),10,20,200 OK,54.17,130.76,131.04,131.87,0.0,PASS
+ST-03,Umum,1. Health Check & Koneksi DB Aiven (GET /api/health),50,50,200 OK,342.17,349.07,350.2,130.13,0.0,PASS
+ST-04,Umum,1. Health Check & Koneksi DB Aiven (GET /api/health),100,100,200 OK,186.91,323.89,340.8,248.98,0.0,PASS
+ST-05,Mahasiswa,2. Bursa Lowongan Aktif (GET /api/lowongans),1,20,401 Guard,15.63,17.7,19.8,75.27,0.0,PASS
+ST-06,Mahasiswa,2. Bursa Lowongan Aktif (GET /api/lowongans),10,20,401 Guard,22.38,27.53,27.67,378.56,0.0,PASS
+ST-07,Mahasiswa,2. Bursa Lowongan Aktif (GET /api/lowongans),50,50,401 Guard,45.67,74.72,77.21,487.07,0.0,PASS
+ST-08,Mahasiswa,2. Bursa Lowongan Aktif (GET /api/lowongans),100,100,401 Guard,105.47,165.02,170.29,455.35,0.0,PASS
+ST-09,Mahasiswa,3. Riwayat Logbook Kegiatan (GET /api/logbooks),1,20,401 Guard,16.85,30.96,31.03,54.88,0.0,PASS
+ST-10,Mahasiswa,3. Riwayat Logbook Kegiatan (GET /api/logbooks),10,20,401 Guard,18.49,27.75,28.98,308.77,0.0,PASS
+ST-11,Mahasiswa,3. Riwayat Logbook Kegiatan (GET /api/logbooks),50,50,401 Guard,42.08,65.91,67.73,514.11,0.0,PASS
+ST-12,Mahasiswa,3. Riwayat Logbook Kegiatan (GET /api/logbooks),100,100,401 Guard,99.19,144.84,147.87,491.5,0.0,PASS
+ST-13,Mahasiswa,4. Berkas Akhir 7 Slot (GET /api/berkas-akhirs),1,20,401 Guard,14.82,18.89,31.95,81.04,0.0,PASS
+ST-14,Mahasiswa,4. Berkas Akhir 7 Slot (GET /api/berkas-akhirs),10,20,401 Guard,14.5,32.81,35.94,460.42,0.0,PASS
+ST-15,Mahasiswa,4. Berkas Akhir 7 Slot (GET /api/berkas-akhirs),50,50,401 Guard,35.98,50.67,52.11,591.99,0.0,PASS
+ST-16,Mahasiswa,4. Berkas Akhir 7 Slot (GET /api/berkas-akhirs),100,100,401 Guard,109.81,148.5,149.7,456.54,0.0,PASS
+ST-17,Admin,5. Daftar Verifikasi Pendataan (GET /api/verifikasis/pendataans),1,20,401 Guard,15.64,27.5,32.59,65.07,0.0,PASS
+ST-18,Admin,5. Daftar Verifikasi Pendataan (GET /api/verifikasis/pendataans),10,20,401 Guard,18.55,22.87,22.98,430.71,0.0,PASS
+ST-19,Admin,5. Daftar Verifikasi Pendataan (GET /api/verifikasis/pendataans),50,50,401 Guard,46.62,63.64,65.36,553.53,0.0,PASS
+ST-20,Admin,5. Daftar Verifikasi Pendataan (GET /api/verifikasis/pendataans),100,100,401 Guard,105.45,167.48,174.69,462.15,0.0,PASS
+ST-21,Admin,6. Daftar & Status SK Pembimbing (GET /api/sks),1,20,401 Guard,16.63,34.61,36.2,55.52,0.0,PASS
+ST-22,Admin,6. Daftar & Status SK Pembimbing (GET /api/sks),10,20,401 Guard,20.88,30.63,36.73,346.61,0.0,PASS
+ST-23,Admin,6. Daftar & Status SK Pembimbing (GET /api/sks),50,50,401 Guard,37.07,52.45,54.63,569.44,0.0,PASS
+ST-24,Admin,6. Daftar & Status SK Pembimbing (GET /api/sks),100,100,401 Guard,62.24,90.3,93.14,651.07,0.0,PASS
+ST-25,Kaprodi,7. Analitik & Monitoring MBKM (GET /api/kaprodi/analitik-mbkm),1,20,401 Guard,18.48,32.1,33.37,45.78,0.0,PASS
+ST-26,Kaprodi,7. Analitik & Monitoring MBKM (GET /api/kaprodi/analitik-mbkm),10,20,401 Guard,12.87,16.45,27.02,570.27,0.0,PASS
+ST-27,Kaprodi,7. Analitik & Monitoring MBKM (GET /api/kaprodi/analitik-mbkm),50,50,401 Guard,44.59,59.44,60.85,535.53,0.0,PASS
+ST-28,Kaprodi,7. Analitik & Monitoring MBKM (GET /api/kaprodi/analitik-mbkm),100,100,401 Guard,72.44,110.24,187.71,399.7,0.0,PASS
+ST-29,Dosen,8. Daftar Penilaian Rubrik & SK (GET /api/penilaians),1,20,401 Guard,15.66,17.18,23.9,74.11,0.0,PASS
+ST-30,Dosen,8. Daftar Penilaian Rubrik & SK (GET /api/penilaians),10,20,401 Guard,16.73,21.69,26.53,440.84,0.0,PASS
+ST-31,Dosen,8. Daftar Penilaian Rubrik & SK (GET /api/penilaians),50,50,401 Guard,47.44,78.97,80.32,447.85,0.0,PASS
+ST-32,Dosen,8. Daftar Penilaian Rubrik & SK (GET /api/penilaians),100,100,401 Guard,88.53,115.91,120.81,483.03,0.0,PASS
