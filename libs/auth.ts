@@ -40,7 +40,7 @@ function resolveAppBaseUrl(): string {
   return "http://localhost:3000";
 }
 
-const ssoUrl = (process.env.SSO_URL ?? "https://verval-two.vercel.app").replace(/\/+$/, "");
+const ssoUrl = (process.env.SSO_URL ?? "https://sacibiru.vercel.app").replace(/\/+$/, "");
 const ssoClientId = process.env.SSO_CLIENT_ID ?? "sinergo-modul-magang";
 const ssoClientSecret = process.env.SSO_CLIENT_SECRET ?? "";
 const ssoRedirectUri =
